@@ -8,46 +8,42 @@
 import SwiftUI
 
 struct ImplicitNoteView: View {
-    let number: Note.Number
-    let suite: Note.Suite
+    let numbers: [Note.Number]
+    let suites: [Note.Suite]
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .aspectRatio(0.707, contentMode: .fit)
-            .foregroundStyle(suite.color)
-            .overlay {
-                VStack {
-                    Text(number.description)
-                        .font(.headline)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Spacer()
-
-                    suite.icon
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxHeight: 20)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-
-                }
-                .padding()
+        HStack {
+            ForEach(numbers, id: \.self) {
+                Text($0.description)
+                    .font(.caption)
+                    .fontWeight(.semibold)
             }
-            .frame(
-                minWidth: 30,
-                idealWidth: 60,
-                maxWidth: 80,
-                minHeight: 50,
-                idealHeight: 90,
-                maxHeight: 120
-            )
+
+            Spacer()
+
+            ForEach(suites, id: \.self) {
+                $0
+                    .icon
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 20)
+            }
+
+        }
+        .padding(8)
+        .background {
+            RoundedRectangle(cornerRadius: 8)
+                .foregroundStyle(suites.first?.color ?? .clear)
+        }
+
     }
 }
 
 #Preview {
     VStack {
-        ImplicitNoteView(number: .one, suite: .white)
-        ImplicitNoteView(number: .three, suite: .green)
+        ImplicitNoteView(numbers: [.one], suites: [.white])
+        ImplicitNoteView(numbers: [.three], suites: [.green, .white, .blue])
+        ImplicitNoteView(numbers: [.three, .four], suites: [.green])
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

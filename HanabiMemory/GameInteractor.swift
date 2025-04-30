@@ -16,15 +16,18 @@ protocol GameInteractor {
     /// Discard or play a card and advance the round.
     /// Remaining cards will fill the missing position, and a new card will be added to the hand.
     /// - Parameter position: card position in hand
-    func playCard(position: Int)
+    func playCard(id: Card.ID)
 
 
-    /// Marks the cards in a specific hand position with an explicit hint.
+    /// Marks cards with an explicit hint.
+    /// Other hand cards are marked negatively.
     /// This does not advance the round.
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardPositions: [Int])
+    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: [Card.ID])
 
     /// Marks a card in a specific hand position with player assumptions.
-    func markImplicitHints(_ hints: [(Note.Suite, Note.Number)], cardPosition: Int)
+    func markImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID)
+
+    func unmarkImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID)
 
     func startGame(handSize: Int)
 }

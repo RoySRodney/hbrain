@@ -8,12 +8,12 @@
 import Foundation
 import SwiftUI
 
-struct Note: Hashable {
-    enum Suite: CaseIterable {
+struct Note: Hashable, Codable {
+    enum Suite: CaseIterable, Codable {
         case green, blue, yellow, white, red, multi
     }
 
-    enum Number: Int, CaseIterable {
+    enum Number: Int, CaseIterable, Codable {
         case one = 1, two, three, four, five
 
         var description: String {
@@ -21,12 +21,12 @@ struct Note: Hashable {
         }
     }
 
-    enum ExplicitHint: Hashable {
+    enum ExplicitHint: Hashable, Codable {
         case suite(Suite)
         case number(Number)
     }
 
-    enum Hint: Hashable {
+    enum Hint: Hashable, Codable {
         case implicit(Suite, Number)
         case explicitHint(ExplicitHint)
         /// An explicit hint did not apply to this card

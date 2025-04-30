@@ -10,9 +10,8 @@ import Foundation
 import SwiftUI
 
 struct CardView: View {
-    @State private var isHighlightingRound: Round? = nil
-
     var card: Card
+    let onTapNotes: () -> Void
 
     var body: some View {
         cardShape
@@ -150,9 +149,17 @@ struct CardView: View {
     }
 
     @ViewBuilder private var implicitsOverlay: some View {
-        ForEach(card.implicitTips, id: \.self) {
-            ImplicitNoteView(number: $0.number, suite: $0.suite)
+        Button {
+            onTapNotes()
+        } label: {
+            ForEach(card.implicitTips, id: \.self) {
+                ImplicitNoteView(numbers: $0.numbers, suites: $0.suites)
+            }
+            if card.implicitTips.isEmpty {
+                Text("Add note")
+            }
         }
+        .tint(.black)
     }
 }
 
@@ -162,134 +169,59 @@ struct CardView: View {
             card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.number(.one))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.blue))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.suite(.green))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.yellow))
-                    ),
+                    .init(round: 1, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                    .init(round: 1, hint: .explicitHint(.suite(.green))),
+                    .init(round: 1, hint: .negativeHint(.suite(.yellow))),
                 ]
             )
-        )
+        ) {}
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.number(.four))
-                ),
-                .init(
-                    round: 1,
-                    hint: .implicit(.red, .four)
-                ),
-                .init(
-                    round: 1,
-                    hint: .implicit(.blue, .four)
-                ),
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.suite(.blue))
-                ),
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.suite(.green))
-                ),
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.suite(.yellow))
-                ),
+                .init(round: 1, hint: .explicitHint(.number(.four))),
+                .init(round: 1, hint: .implicit(.red, .four)),
+                .init(round: 1, hint: .implicit(.blue, .four)),
+                .init(round: 1, hint: .explicitHint(.suite(.blue))),
+                .init(round: 1, hint: .explicitHint(.suite(.green))),
+                .init(round: 1, hint: .explicitHint(.suite(.yellow))),
             ]
-        ))
+        )) {}
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.number(.one))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.blue))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.green))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.yellow))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.white))
-                ),
+                .init(round: 1, hint: .explicitHint(.number(.one))),
+                .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                .init(round: 1, hint: .negativeHint(.suite(.green))),
+                .init(round: 1, hint: .negativeHint(.suite(.yellow))),
+                .init(round: 1, hint: .negativeHint(.suite(.white))),
             ]
-        ))
+        )) {}
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(
-                    round: 1,
-                    hint: .explicitHint(.number(.one))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.blue))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.green))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.suite(.yellow))
-                )
+                .init(round: 1, hint: .explicitHint(.number(.one))),
+                .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                .init(round: 1, hint: .negativeHint(.suite(.green))),
+                .init(round: 1, hint: .negativeHint(.suite(.yellow)))
             ]
-        ))
+        )) {}
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.four))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.one))
-                )
+                .init(round: 1, hint: .negativeHint(.number(.four))),
+                .init(round: 1, hint: .negativeHint(.number(.one)))
             ]
-        ))
+        )) {}
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.four))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.one))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.three))
-                ),
-                .init(
-                    round: 1,
-                    hint: .negativeHint(.number(.two))
-                )
+                .init(round: 1, hint: .negativeHint(.number(.four))),
+                .init(round: 1, hint: .negativeHint(.number(.one))),
+                .init(round: 1, hint: .negativeHint(.number(.three))),
+                .init(round: 1, hint: .negativeHint(.number(.two)))
             ]
-        ))
+        )) {}
     }
 }
 
@@ -300,134 +232,59 @@ struct CardView: View {
                 card: Card(
                     id: 0,
                     notes: [
-                        .init(
-                            round: 1,
-                            hint: .explicitHint(.number(.one))
-                        ),
-                        .init(
-                            round: 1,
-                            hint: .negativeHint(.suite(.blue))
-                        ),
-                        .init(
-                            round: 1,
-                            hint: .explicitHint(.suite(.green))
-                        ),
-                        .init(
-                            round: 1,
-                            hint: .negativeHint(.suite(.yellow))
-                        ),
+                        .init(round: 1, hint: .explicitHint(.number(.one))),
+                        .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                        .init(round: 1, hint: .explicitHint(.suite(.green))),
+                        .init(round: 1, hint: .negativeHint(.suite(.yellow))),
                     ]
                 )
-            )
+            ) {}
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.number(.four))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .implicit(.red, .four)
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .implicit(.blue, .four)
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.suite(.blue))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.suite(.green))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.suite(.yellow))
-                    ),
+                    .init(round: 1, hint: .explicitHint(.number(.four))),
+                    .init(round: 1, hint: .implicit(.red, .four)),
+                    .init(round: 1, hint: .implicit(.blue, .four)),
+                    .init(round: 1, hint: .explicitHint(.suite(.blue))),
+                    .init(round: 1, hint: .explicitHint(.suite(.green))),
+                    .init(round: 1, hint: .explicitHint(.suite(.yellow))),
                 ]
-            ))
+            )) {}
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.number(.one))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.blue))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.green))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.yellow))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.white))
-                    ),
+                    .init(round: 1, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                    .init(round: 1, hint: .negativeHint(.suite(.green))),
+                    .init(round: 1, hint: .negativeHint(.suite(.yellow))),
+                    .init(round: 1, hint: .negativeHint(.suite(.white))),
                 ]
-            ))
+            )) {}
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .explicitHint(.number(.one))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.blue))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.green))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.suite(.yellow))
-                    )
+                    .init(round: 1, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
+                    .init(round: 1, hint: .negativeHint(.suite(.green))),
+                    .init(round: 1, hint: .negativeHint(.suite(.yellow)))
                 ]
-            ))
+            )) {}
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.four))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.one))
-                    )
+                    .init(round: 1, hint: .negativeHint(.number(.four))),
+                    .init(round: 1, hint: .negativeHint(.number(.one)))
                 ]
-            ))
+            )) {}
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.four))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.one))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.three))
-                    ),
-                    .init(
-                        round: 1,
-                        hint: .negativeHint(.number(.two))
-                    )
+                    .init(round: 1, hint: .negativeHint(.number(.four))),
+                    .init(round: 1, hint: .negativeHint(.number(.one))),
+                    .init(round: 1, hint: .negativeHint(.number(.three))),
+                    .init(round: 1, hint: .negativeHint(.number(.two)))
                 ]
-            ))
+            )) {}
         }
     }
     .padding()

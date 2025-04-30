@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 
-struct Card: Identifiable {
+struct Card: Identifiable, Codable {
     /// Historical drawing time
     let id: Int
     var notes: [Note] = []
@@ -146,19 +146,114 @@ extension Card {
 
 extension Card {
     struct ImplicitHintViewModel: Hashable {
-        var suite: Note.Suite
-        var number: Note.Number
+        var suites: [Note.Suite]
+        var numbers: [Note.Number]
     }
 
     var implicitTips: [ImplicitHintViewModel] {
-        notes.compactMap { note in
+        let implicitTips: [(Note.Suite, Note.Number)] = notes.compactMap { note in
             switch note.hint {
             case let .implicit(suite, number):
-                return ImplicitHintViewModel(suite: suite, number: number)
+                return (suite, number)
             default:
                 return nil
             }
         }
+
+        let implicitTipsGroupedBySuite = groupBySuite(implicitTips)
+        let implicitTipsGroupedByNumber = groupByNumber(implicitTips)
+
+        if implicitTipsGroupedBySuite.count < implicitTipsGroupedByNumber.count {
+            return implicitTipsGroupedBySuite
+        } else {
+            return implicitTipsGroupedByNumber
+        }
+    }
+
+    private func groupBySuite(_ tips: [(Note.Suite, Note.Number)]) -> [ImplicitHintViewModel] {
+        var implicitTipsGroupedBySuite: [ImplicitHintViewModel] = []
+
+        Note.Suite.allCases.forEach { suite in
+            implicitTipsGroupedBySuite.append(
+                (
+                    .init(
+                        suites: [suite],
+                        numbers: tips
+                            .filter { tipSuite, tipNumber in
+                                tipSuite == suite
+                            }.map { tipSuite, tipNumber in
+                                tipNumber
+                            }
+                    )
+                )
+            )
+        }
+
+        implicitTipsGroupedBySuite.removeAll { $0.numbers.isEmpty }
+
+        return implicitTipsGroupedBySuite
+    }
+
+    private func groupByNumber(_ tips: [(Note.Suite, Note.Number)]) -> [ImplicitHintViewModel] {
+        var implicitTipsGroupedByNumber: [ImplicitHintViewModel] = []
+
+        Note.Number.allCases.forEach { number in
+            implicitTipsGroupedByNumber.append(
+                (
+                    .init(
+                        suites: tips
+                            .filter { tipSuite, tipNumber in
+                                tipNumber == number
+                            }.map { tipSuite, tipNumber in
+                                tipSuite
+                            },
+                        numbers: [number]
+                    )
+                )
+            )
+        }
+
+        implicitTipsGroupedByNumber.removeAll { $0.suites.isEmpty }
+
+        return implicitTipsGroupedByNumber
     }
 }
 
+extension Card {
+    var remainingPossibilities: [(Note.Suite, Note.Number)] {
+        let allPossibilities = Note.Suite.allCases.flatMap { suite in
+            Note.Number.allCases.map { number in
+                (suite, number)
+            }
+        }
+
+        var possibilities = allPossibilities
+
+        for tip in numberTips {
+            if tip.isNegativeTip {
+                possibilities.removeAll { suite, number in
+                    number == tip.number
+                }
+            } else {
+                possibilities.removeAll { suite, number in
+                    number != tip.number
+                }
+            }
+        }
+
+        for tip in suiteTips {
+            if tip.isNegativeTip {
+                possibilities.removeAll { suite, number in
+                    suite == tip.suite || suite == .multi
+                }
+            } else {
+                possibilities.removeAll { suite, number in
+                    suite != tip.suite && suite != .multi
+                }
+            }
+        }
+
+        return possibilities
+    }
+
+}

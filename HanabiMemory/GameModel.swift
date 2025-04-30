@@ -11,7 +11,8 @@ import SwiftUI
 
 typealias Round = Int
 
-class GameModel: Observable {
+@Observable
+class GameModel {
     var currentRound: Round = 1
     /// All cards tracked by the game so far
     /// Card's ID corresponds to their index, so never remove from this array lol :)
@@ -24,12 +25,21 @@ class GameModel: Observable {
         self.cards.append(.init(id: cards.count))
         self.handCards.append(cards.count - 1)
     }
+
+    var resolvedHandCards: [Card] {
+        handCards.map {
+            cards[$0]
+        }
+    }
 }
 
 
 extension GameModel: GameInteractor {
     func startGame(handSize: Int) {
         self.cards = []
+        self.currentRound = 1
+        self.handCards = []
+        
         while handCards.count < handSize {
             drawNewCard()
         }
@@ -39,15 +49,15 @@ extension GameModel: GameInteractor {
         self.currentRound += 1
     }
     
-    func playCard(position: Int) {
-        handCards.remove(at: position)
+    func playCard(id: Card.ID) {
+        handCards.removeAll {  $0 == id }
         drawNewCard()
         self.currentRound += 1
     }
     
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardPositions: [Int]) {
-        for (index, handCardRef) in self.handCards.enumerated() {
-            if cardPositions.contains(index) {
+    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: [Card.ID]) {
+        for handCardRef in self.handCards{
+            if cardIds.contains(handCardRef) {
                 // Touched
                 self.cards[handCardRef].notes.append(
                     .init(
@@ -67,15 +77,23 @@ extension GameModel: GameInteractor {
         }
     }
     
-    func markImplicitHints(_ hints: [(Note.Suite, Note.Number)], cardPosition: Int) {
-        let handCardRef = self.handCards[cardPosition]
-        for hint in hints {
-            self.cards[handCardRef].notes.append(
-                .init(
-                    round: self.currentRound,
-                    hint: .implicit(hint.0, hint.1)
-                )
+    func markImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID) {
+        self.cards[cardId].notes.append(
+            .init(
+                round: self.currentRound,
+                hint: .implicit(hint.0, hint.1)
             )
+        )
+
+    }
+
+    func unmarkImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID) {
+        self.cards[cardId].notes.removeAll { note in
+            if case .implicit(hint.0, hint.1) = note.hint {
+                true
+            } else {
+                false
+            }
         }
     }
 }
