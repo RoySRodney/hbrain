@@ -114,7 +114,7 @@ extension Card {
 
             return tips.sorted()
         }
-        if includedSuites.count > 1 {
+        if includedSuites.count >= 1 {
             /// Is multi - add is multi tip
             tips.insert(
                 SuiteHintViewModel(
