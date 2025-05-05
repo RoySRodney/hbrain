@@ -27,9 +27,9 @@ struct GameView: View {
                 handContent
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .safeAreaInset(edge: .top) {
+        .padding(.horizontal)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if focusCard == nil {
                 suiteSelection
             }
@@ -48,9 +48,6 @@ struct GameView: View {
             selectingCardsForTip = []
         }
         .tint(.black)
-//        .overlay(alignment: .topTrailing) {
-//
-//        }
     }
 
     @ViewBuilder private func cardFocusContent(focusCard: Card) -> some View {

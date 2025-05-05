@@ -21,7 +21,7 @@ struct HanabiMemoryApp: App {
             .onAppear {
                 gameModel.startGame(handSize: 5)
             }
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .topLeading) {
                 Button("New game") {
                     isPresentingNewGameMenu.toggle()
                 }
