@@ -101,6 +101,22 @@ struct CardView: View {
                     miniColorView($0)
                 }
             }
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    ForEach(card.suiteTips.enumerated().filter {
+                        $0.0 % 2 == 0
+                    }, id: \.1.self) {
+                        miniColorView($0.1)
+                    }
+                }
+                HStack(spacing: 0) {
+                    ForEach(card.suiteTips.enumerated().filter {
+                        $0.0 % 2 == 1
+                    }, id: \.1.self) {
+                        miniColorView($0.1)
+                    }
+                }
+            }
         }
         .frame(
             maxWidth: .infinity,
