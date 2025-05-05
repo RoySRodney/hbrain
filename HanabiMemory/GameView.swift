@@ -20,6 +20,7 @@ struct GameView: View {
     @State private var selectingCardToPlay = false
 
     @State private var isPresentingUndoConfirmation = false
+    @State private var isPresentingNewGameMenu = false
 
     var body: some View {
         HStack {
@@ -61,6 +62,27 @@ struct GameView: View {
             selectingCardsForTip = []
         }
         .tint(.black)
+        .overlay(alignment: .topTrailing) {
+            Button("New game") {
+                isPresentingNewGameMenu.toggle()
+            }
+            .tint(.cyan)
+            .padding()
+        }
+        .confirmationDialog(
+            "Start new game?",
+            isPresented: $isPresentingNewGameMenu) {
+                Button("4 Cards") {
+                    withAnimation {
+                        gameModel.startGame(handSize: 4)
+                    }
+                }
+                Button("5 Cards") {
+                    withAnimation {
+                        gameModel.startGame(handSize: 5)
+                    }
+                }
+            }
     }
 
     @ViewBuilder private func cardFocusContent(focusCard: Card) -> some View {
@@ -76,53 +98,58 @@ struct GameView: View {
                 let remainingPossibilities = focusCard.remainingPossibilities
 
                 ForEach(Note.Suite.allCases, id: \.self) { suite in
-                    Spacer()
-                    VStack {
-                        ForEach(Note.Number.allCases, id: \.self) { number in
-                            let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
-                                validSuite == suite && validNumber == number
-                            }
+                    let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
+                        validSuite == suite
+                    }
+                    if isAvailable {
+                        Spacer()
+                        VStack {
+                            ForEach(Note.Number.allCases, id: \.self) { number in
+                                let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
+                                    validSuite == suite && validNumber == number
+                                }
 
-                            if isAvailable {
+                                if isAvailable {
 
-                                Button {
-                                    if focusCard.notes.contains(where: { note in
-                                        if case .implicit(suite, number) = note.hint {
-                                            true
-                                        } else {
-                                            false
-                                        }
-                                    }) {
-                                        self.focusCard?.notes.removeAll(where: { note in
+                                    Button {
+                                        if focusCard.notes.contains(where: { note in
                                             if case .implicit(suite, number) = note.hint {
                                                 true
                                             } else {
                                                 false
                                             }
-                                        })
-                                        gameModel.unmarkImplicitHint(
-                                            (suite, number),
-                                            cardId: focusCard.id
-                                        )
-                                    } else {
-                                        self.focusCard?.notes.append(
-                                            Note(
-                                                round: 0,
-                                                hint: .implicit(suite, number)
+                                        }) {
+                                            self.focusCard?.notes.removeAll(where: { note in
+                                                if case .implicit(suite, number) = note.hint {
+                                                    true
+                                                } else {
+                                                    false
+                                                }
+                                            })
+                                            gameModel.unmarkImplicitHint(
+                                                (suite, number),
+                                                cardId: focusCard.id
                                             )
-                                        )
-                                        gameModel.markImplicitHint(
-                                            (suite, number),
-                                            cardId: focusCard.id
-                                        )
+                                        } else {
+                                            self.focusCard?.notes.append(
+                                                Note(
+                                                    round: 0,
+                                                    hint: .implicit(suite, number)
+                                                )
+                                            )
+                                            gameModel.markImplicitHint(
+                                                (suite, number),
+                                                cardId: focusCard.id
+                                            )
+                                        }
+                                    } label: {
+                                        ImplicitNotePickerView(number: number, suite: suite)
                                     }
-                                } label: {
-                                    ImplicitNotePickerView(number: number, suite: suite)
+                                    .disabled(!isAvailable)
+                                    .opacity(isAvailable ? 1 : 0.5)
+                                    .fixedSize()
+                                    .tint(.black)
                                 }
-                                .disabled(!isAvailable)
-                                .opacity(isAvailable ? 1 : 0.5)
-                                .fixedSize()
-                                .tint(.black)
                             }
                         }
                     }
@@ -236,7 +263,9 @@ struct GameView: View {
                         .toggleStyle(ButtonToggleStyle())
                 }
             }
-
+        }
+        .padding()
+        .overlay {
             if let selectingTip {
                 Button("Confirm tip", systemImage: "checkmark.circle.fill") {
                     gameModel.markExplicitHint(selectingTip, cardIds: selectingCardsForTip)
@@ -244,7 +273,6 @@ struct GameView: View {
                 }
             }
         }
-        .padding()
     }
 
     @ViewBuilder private var playCardButton: some View {
