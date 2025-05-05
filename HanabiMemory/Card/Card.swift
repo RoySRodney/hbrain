@@ -103,7 +103,7 @@ extension Card {
             }
         }
 
-        if includedSuites.count == 1 && !excludedSuites.isEmpty {
+        if includedSuites.count <= 1 && !excludedSuites.isEmpty {
             // Not multi - add negative tips with "not multi"
             tips.insert(
                 SuiteHintViewModel(
