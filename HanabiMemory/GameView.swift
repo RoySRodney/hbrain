@@ -19,6 +19,8 @@ struct GameView: View {
 
     @State private var selectingCardToPlay = false
 
+    @State private var isPresentingUndoConfirmation = false
+
     var body: some View {
         HStack {
             if let focusCard {
@@ -31,16 +33,26 @@ struct GameView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if focusCard == nil {
-                suiteSelection
+                actionBar
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            if focusCard == nil && selectingTip == nil {
-                Button("Play card") {
-                    withAnimation {
-                        self.selectingCardToPlay.toggle()
-                    }
+        .overlay(alignment: .topLeading) {
+            if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
+                Button("", systemImage: "arrow.uturn.backward.circle") {
+                    isPresentingUndoConfirmation = true
                 }
+                .padding()
+                .confirmationDialog(
+                    "Undo last tip/played card?",
+                    isPresented: $isPresentingUndoConfirmation,
+                    titleVisibility: .visible
+                ) {
+                        Button("👌🏻") {
+                            withAnimation {
+                                gameModel.undo()
+                            }
+                        }
+                    }
             }
         }
         .background(Color.secondary)
@@ -148,7 +160,7 @@ struct GameView: View {
         }
     }
 
-    @ViewBuilder private var suiteSelection: some View {
+    @ViewBuilder private var actionBar: some View {
         HStack {
             ForEach(Note.Suite.allCases, id: \.self) { suite in
                 if suite != .multi && (selectingTip == nil || selectingTip == .suite(suite)) {
@@ -170,6 +182,10 @@ struct GameView: View {
                         .toggleStyle(ButtonToggleStyle())
                 }
             }
+
+            Spacer()
+
+            playCardButton
 
             Spacer()
 
@@ -202,6 +218,16 @@ struct GameView: View {
             }
         }
         .padding()
+    }
+
+    @ViewBuilder private var playCardButton: some View {
+        if focusCard == nil && selectingTip == nil {
+            Button("Play card") {
+                withAnimation {
+                    self.selectingCardToPlay.toggle()
+                }
+            }
+        }
     }
 }
 

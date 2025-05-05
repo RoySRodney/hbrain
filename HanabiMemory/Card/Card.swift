@@ -75,7 +75,7 @@ extension Card {
     }
 
     var suiteTips: [SuiteHintViewModel] {
-        var tips = notes.compactMap { note in
+        var unfilteredTips = notes.compactMap { note in
             switch note.hint {
             case .explicitHint(.suite(let suite)):
                 SuiteHintViewModel(
@@ -92,6 +92,7 @@ extension Card {
             }
         }
 
+        var tips = Set(unfilteredTips)
         var includedSuites = Set<Note.Suite>()
         var excludedSuites = Set<Note.Suite>()
 
@@ -104,27 +105,26 @@ extension Card {
         }
 
         if includedSuites.count == 1 && !excludedSuites.isEmpty {
-            // Not multi - replace all negative tips with "not multi"
-            tips = tips.filter {
-                !$0.isNegativeTip
-            }
-            tips.append(
+            // Not multi - add negative tips with "not multi"
+            tips.insert(
                 SuiteHintViewModel(
                     suite: .multi,
                     isNegativeTip: true
                 )
             )
 
-            return tips
+            return tips.sorted()
         }
         if includedSuites.count > 1 {
-            /// Is multi - replace all tips with is multi
-            return [
+            /// Is multi - add is multi tip
+            tips.insert(
                 SuiteHintViewModel(
                     suite: .multi,
                     isNegativeTip: false
                 )
-            ]
+            )
+
+            return tips.sorted()
         }
 
 
@@ -140,7 +140,7 @@ extension Card {
         }
 
         // No special multi handling
-        return tips
+        return tips.sorted()
     }
 }
 
@@ -256,4 +256,25 @@ extension Card {
         return possibilities
     }
 
+}
+
+extension Card.SuiteHintViewModel: Comparable {
+    static func < (lhs: Card.SuiteHintViewModel, rhs: Card.SuiteHintViewModel) -> Bool {
+        if lhs.isNegativeTip && !rhs.isNegativeTip {
+                return true
+
+        }
+
+        if rhs.isNegativeTip && !lhs.isNegativeTip {
+            return false
+        }
+
+        return lhs.suite < rhs.suite
+    }
+}
+
+extension Note.Suite: Comparable {
+    static func < (lhs: Note.Suite, rhs: Note.Suite) -> Bool {
+        return lhs.rawValue < rhs.rawValue
+    }
 }

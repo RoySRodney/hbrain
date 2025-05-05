@@ -20,12 +20,14 @@ struct HanabiMemoryApp: App {
             )
             .onAppear {
                 gameModel.startGame(handSize: 5)
+                UIApplication.shared.isIdleTimerDisabled = true
             }
-            .overlay(alignment: .topLeading) {
+            .overlay(alignment: .topTrailing) {
                 Button("New game") {
                     isPresentingNewGameMenu.toggle()
                 }
                 .tint(.cyan)
+                .padding()
             }
             .confirmationDialog(
                 "Start new game?",

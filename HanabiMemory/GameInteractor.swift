@@ -10,9 +10,6 @@ import Foundation
 import SwiftUI
 
 protocol GameInteractor {
-    /// Advance the game round without any changes to hand
-    func giveTip()
-
     /// Discard or play a card and advance the round.
     /// Remaining cards will fill the missing position, and a new card will be added to the hand.
     /// - Parameter position: card position in hand
@@ -30,4 +27,7 @@ protocol GameInteractor {
     func unmarkImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID)
 
     func startGame(handSize: Int)
+
+    /// Undo last action
+    func undo()
 }

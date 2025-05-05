@@ -9,8 +9,8 @@ import Foundation
 import SwiftUI
 
 struct Note: Hashable, Codable {
-    enum Suite: CaseIterable, Codable {
-        case green, blue, yellow, white, red, multi
+    enum Suite: Int, CaseIterable, Codable {
+        case green = 1, blue, yellow, white, red, multi
     }
 
     enum Number: Int, CaseIterable, Codable {
