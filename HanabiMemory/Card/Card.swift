@@ -29,7 +29,6 @@ struct Card: Identifiable, Codable {
 
 extension Card {
     struct NumberHintViewModel: Hashable {
-        let round: Round
         let number: Note.Number
         let isNegativeTip: Bool
     }
@@ -45,18 +44,17 @@ extension Card {
             return false
         }
 
-        return notes.compactMap { note in
+
+        let unfilteredTips = notes.compactMap { note in
             switch note.hint {
             case let .explicitHint(.number(number)):
                 NumberHintViewModel(
-                    round: note.round,
                     number: number,
                     isNegativeTip: false
                 )
             case let .negativeHint(.number(number)):
                 hasExplicitNumberHint ?
                 nil : NumberHintViewModel(
-                    round: note.round,
                     number: number,
                     isNegativeTip: true
                 )
@@ -65,6 +63,7 @@ extension Card {
             }
         }
 
+        return Set(unfilteredTips).sorted()
     }
 }
 
@@ -75,7 +74,7 @@ extension Card {
     }
 
     var suiteTips: [SuiteHintViewModel] {
-        var unfilteredTips = notes.compactMap { note in
+        let unfilteredTips = notes.compactMap { note in
             switch note.hint {
             case .explicitHint(.suite(let suite)):
                 SuiteHintViewModel(
@@ -275,6 +274,28 @@ extension Card.SuiteHintViewModel: Comparable {
 
 extension Note.Suite: Comparable {
     static func < (lhs: Note.Suite, rhs: Note.Suite) -> Bool {
+        return lhs.rawValue < rhs.rawValue
+    }
+}
+
+
+extension Card.NumberHintViewModel: Comparable {
+    static func < (lhs: Card.NumberHintViewModel, rhs: Card.NumberHintViewModel) -> Bool {
+        if lhs.isNegativeTip && !rhs.isNegativeTip {
+            return true
+
+        }
+
+        if rhs.isNegativeTip && !lhs.isNegativeTip {
+            return false
+        }
+
+        return lhs.number < rhs.number
+    }
+}
+
+extension Note.Number: Comparable {
+    static func < (lhs: Note.Number, rhs: Note.Number) -> Bool {
         return lhs.rawValue < rhs.rawValue
     }
 }
