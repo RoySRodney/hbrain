@@ -63,11 +63,13 @@ struct GameView: View {
         }
         .tint(.black)
         .overlay(alignment: .topTrailing) {
-            Button("New game") {
-                isPresentingNewGameMenu.toggle()
+            if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
+                Button("New game") {
+                    isPresentingNewGameMenu.toggle()
+                }
+                .tint(.cyan)
+                .padding()
             }
-            .tint(.cyan)
-            .padding()
         }
         .confirmationDialog(
             "Start new game?",
