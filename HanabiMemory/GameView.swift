@@ -25,6 +25,7 @@ struct GameView: View {
         HStack {
             if let focusCard {
                 cardFocusContent(focusCard: focusCard)
+                    .padding(.vertical)
             } else {
                 handContent
             }
@@ -63,100 +64,126 @@ struct GameView: View {
     }
 
     @ViewBuilder private func cardFocusContent(focusCard: Card) -> some View {
-        CardView(card: focusCard, onTapNotes: {
-            withAnimation {
-                self.focusCard = nil
+        CardView(card: focusCard)
+            .onTapGesture {
+                withAnimation {
+                    self.focusCard = nil
+                }
             }
-        })
-        .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
-        Spacer()
+            .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
         ScrollView {
             HStack {
                 let remainingPossibilities = focusCard.remainingPossibilities
 
                 ForEach(Note.Suite.allCases, id: \.self) { suite in
+                    Spacer()
                     VStack {
                         ForEach(Note.Number.allCases, id: \.self) { number in
                             let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
                                 validSuite == suite && validNumber == number
                             }
 
-                            Button {
-                                if focusCard.notes.contains(where: { note in
-                                    if case .implicit(suite, number) = note.hint {
-                                        true
-                                    } else {
-                                        false
-                                    }
-                                }) {
-                                    self.focusCard?.notes.removeAll(where: { note in
+                            if isAvailable {
+
+                                Button {
+                                    if focusCard.notes.contains(where: { note in
                                         if case .implicit(suite, number) = note.hint {
                                             true
                                         } else {
                                             false
                                         }
-                                    })
-                                    gameModel.unmarkImplicitHint(
-                                        (suite, number),
-                                        cardId: focusCard.id
-                                    )
-                                } else {
-                                    self.focusCard?.notes.append(
-                                        Note(
-                                            round: 0,
-                                            hint: .implicit(suite, number)
+                                    }) {
+                                        self.focusCard?.notes.removeAll(where: { note in
+                                            if case .implicit(suite, number) = note.hint {
+                                                true
+                                            } else {
+                                                false
+                                            }
+                                        })
+                                        gameModel.unmarkImplicitHint(
+                                            (suite, number),
+                                            cardId: focusCard.id
                                         )
-                                    )
-                                    gameModel.markImplicitHint(
-                                        (suite, number),
-                                        cardId: focusCard.id
-                                    )
+                                    } else {
+                                        self.focusCard?.notes.append(
+                                            Note(
+                                                round: 0,
+                                                hint: .implicit(suite, number)
+                                            )
+                                        )
+                                        gameModel.markImplicitHint(
+                                            (suite, number),
+                                            cardId: focusCard.id
+                                        )
+                                    }
+                                } label: {
+                                    ImplicitNotePickerView(number: number, suite: suite)
                                 }
-                            } label: {
-                                ImplicitNotePickerView(number: number, suite: suite)
+                                .disabled(!isAvailable)
+                                .opacity(isAvailable ? 1 : 0.5)
+                                .fixedSize()
+                                .tint(.black)
                             }
-                            .disabled(!isAvailable)
-                            .opacity(isAvailable ? 1 : 0.5)
-                            .tint(.black)
                         }
                     }
                 }
+                Spacer()
+            }
+            .padding(.trailing, 8)
+            .frame(maxWidth: .infinity)
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation {
+                            self.focusCard = nil
+                        }
+                    }
             }
         }
+        .padding(.trailing, -8)
     }
 
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
-            CardView(card: card) {
-                withAnimation {
-                    self.focusCard = card
-                }
-            }
-            .overlay {
-                if selectingTip != nil {
-                    Button {
-                        selectingCardsForTip.append(card.id)
-                    } label: {
-                        RoundedRectangle(cornerRadius: 8)
-                            .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                            .opacity(0.9)
-                    }
-                }
-
-                if selectingCardToPlay {
-                    Button {
+            CardView(card: card)
+                .modifier(SwipeableViewModifier(
+                    triggerOnPress: {
                         withAnimation {
-                            selectingCardToPlay = false
+                            self.focusCard = card
+                        }
+                    },
+                    removeViewOnSwipeUp: {
+                        withAnimation {
                             gameModel.playCard(id: card.id)
                         }
-                    } label: {
-                        RoundedRectangle(cornerRadius: 8)
-                            .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                            .opacity(0.9)
+                    })
+                )
+                .overlay {
+                    if selectingTip != nil {
+                        Button {
+                            selectingCardsForTip.append(card.id)
+                        } label: {
+                            RoundedRectangle(cornerRadius: 8)
+                                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                                .opacity(0.9)
+                        }
+                    }
+
+                    if selectingCardToPlay {
+                        Button {
+                            withAnimation {
+                                selectingCardToPlay = false
+                                gameModel.playCard(id: card.id)
+                            }
+                        } label: {
+                            RoundedRectangle(cornerRadius: 8)
+                                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                                .opacity(0.9)
+                        }
                     }
                 }
-            }
-            .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+                .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
         }
     }
 
