@@ -8,8 +8,29 @@
 
 import Foundation
 import SwiftUI
+import Combine
+
+class CardViewVisibilityViewModel: ObservableObject {
+    init() {
+        TiltObserver.shared.tiltOpacity
+            .receive(on: DispatchQueue.main)
+            .map { opacity in
+                if TiltObserver.shared.isTiltDisabled {
+                    1
+                } else {
+                    opacity
+                }
+            }
+            .assign(to: &$opacity)
+    }
+
+    @Published var opacity: CGFloat = 0
+
+    var cancleables = Set<AnyCancellable>()
+}
 
 struct CardView: View {
+    @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
     var card: Card
 
     var body: some View {
@@ -19,6 +40,7 @@ struct CardView: View {
                     VStack {
                         colorsOverlay
                         implicitsOverlay
+                            .opacity(visibilityViewModel.opacity)
                         numbersOverlay
                     }
                     .padding(8)

@@ -8,11 +8,22 @@
 
 import Foundation
 import SwiftUI
+import Combine
 
 typealias Round = Int
 
 @Observable
 class GameModel {
+    init() {
+        TiltObserver.shared
+            .$isTiltDisabled
+            .receive(on: DispatchQueue.main)
+            .sink {
+                self.isTiltDisabled = $0
+            }
+            .store(in: &cancellables)
+    }
+
     private(set) var currentRound: Round = 1
     /// All cards tracked by the game so far
     /// Card's ID corresponds to their index, so never remove from this array lol :)
@@ -23,6 +34,12 @@ class GameModel {
     private(set) var gameHistory: [RoundState] = []
 
     private(set) var lastAction: String = ""
+
+    /// Set-only because observing SoT
+    private(set) var isTiltDisabled: Bool = TiltObserver.shared.isTiltDisabled
+
+    @ObservationIgnored
+    private var cancellables = Set<AnyCancellable>()
 
     struct RoundState {
         let currentRound: Round
@@ -135,7 +152,7 @@ extension GameModel: GameInteractor {
         
         saveCurrentRound()
         self.cards[index] = card
-        lastAction = "Implicit hint for card slot \(getPositionInHand(of: card.id)) (from left)"
+        lastAction = "Note for card slot \(getPositionInHand(of: card.id)) (from left)"
     }
 
 

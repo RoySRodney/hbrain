@@ -39,23 +39,12 @@ struct GameView: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
-                Button("Undo", systemImage: "arrow.uturn.backward.circle") {
-                    isPresentingUndoConfirmation = true
-                }
-                .padding()
-                .confirmationDialog(
-                    gameModel.lastAction,
-                    isPresented: $isPresentingUndoConfirmation,
-                    titleVisibility: .visible
-                ) {
-                    Button("Undo") {
-                        withAnimation {
-                            gameModel.undo()
-                        }
-                    }
-                }
+            HStack {
+                undoButton
+                opacityToggle
             }
+            .buttonStyle(.bordered)
+            .padding()
         }
         .background(Color.secondary)
         .onChange(of: selectingTip) {
@@ -63,29 +52,11 @@ struct GameView: View {
         }
         .tint(.black)
         .overlay(alignment: .topTrailing) {
-            if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
-                Button("New game") {
-                    isPresentingNewGameMenu.toggle()
-                }
-                .tint(.cyan)
-                .padding()
-            }
+            newGameButton
         }
-        .confirmationDialog(
-            "Start new game?",
-            isPresented: $isPresentingNewGameMenu) {
-                Button("4 Cards") {
-                    withAnimation {
-                        gameModel.startGame(handSize: 4)
-                    }
-                }
-                Button("5 Cards") {
-                    withAnimation {
-                        gameModel.startGame(handSize: 5)
-                    }
-                }
-            }
     }
+
+    // MARK: - Cards
 
     @ViewBuilder private func cardFocusContent(focusCard: Card) -> some View {
         FocusedCardView(
@@ -167,6 +138,8 @@ struct GameView: View {
         }
     }
 
+    // MARK: - Buttons
+
     @ViewBuilder private var actionBar: some View {
         HStack {
             ForEach(Note.Suite.allCases, id: \.self) { suite in
@@ -235,6 +208,60 @@ struct GameView: View {
                     self.selectingCardToPlay.toggle()
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var undoButton: some View {
+        if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
+            Button("Undo", systemImage: "arrow.uturn.backward.circle") {
+                isPresentingUndoConfirmation = true
+            }
+            .confirmationDialog(
+                gameModel.lastAction,
+                isPresented: $isPresentingUndoConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Undo") {
+                    withAnimation {
+                        gameModel.undo()
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var opacityToggle: some View {
+        if focusCard == nil && selectingTip == nil {
+            Button(
+                gameModel.isTiltDisabled ? "Always show notes" : "Tilt hides notes",
+                systemImage: gameModel.isTiltDisabled ? "eye.fill" : "eye.slash.fill"
+            ) {
+                TiltObserver.shared.isTiltDisabled.toggle()
+            }
+        }
+    }
+    
+    @ViewBuilder private var newGameButton: some View {
+        if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
+            Button("New game") {
+                isPresentingNewGameMenu.toggle()
+            }
+            .tint(.cyan)
+            .padding()
+            .confirmationDialog(
+                "Start new game?",
+                isPresented: $isPresentingNewGameMenu) {
+                    Button("4 Cards") {
+                        withAnimation {
+                            gameModel.startGame(handSize: 4)
+                        }
+                    }
+                    Button("5 Cards") {
+                        withAnimation {
+                            gameModel.startGame(handSize: 5)
+                        }
+                    }
+                }
         }
     }
 }

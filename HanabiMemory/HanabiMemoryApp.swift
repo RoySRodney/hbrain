@@ -19,8 +19,8 @@ struct HanabiMemoryApp: App {
             .onAppear {
                 gameModel.startGame(handSize: 5)
                 UIApplication.shared.isIdleTimerDisabled = true
+                TiltObserver.shared.startDeviceMotion()
             }
         }
     }
 }
-

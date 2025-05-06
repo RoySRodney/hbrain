@@ -13,6 +13,7 @@ struct FocusedCardView: View {
 
     @Binding var focusCard: Card
 
+    @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
 
     var body: some View {
         HStack {
@@ -87,6 +88,23 @@ struct FocusedCardView: View {
             }
         } label: {
             ImplicitNotePickerView(number: number, suite: suite)
+                .overlay {
+                    let isSelected = focusCard.notes.contains { note in
+                        switch note.hint {
+                        case .implicit(suite, number):
+                            true
+                        default:
+                            false
+                        }
+                    }
+
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.black)
+                            .aspectRatio(0.707, contentMode: .fit)
+                            .opacity(visibilityViewModel.opacity)
+                    }
+                }
         }
         .fixedSize()
         .tint(.black)
