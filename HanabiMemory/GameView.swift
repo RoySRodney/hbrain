@@ -15,7 +15,7 @@ struct GameView: View {
     @State private var focusCard: Card? = nil
 
     @State private var selectingTip: Note.ExplicitHint? = nil
-    @State private var selectingCardsForTip: [Card.ID] = []
+    @State private var selectingCardsForTip: Set<Card.ID> = []
 
     @State private var selectingCardToPlay = false
 
@@ -117,6 +117,8 @@ struct GameView: View {
                         .italic()
                 }
 
+                let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
+
                 CardView(card: card)
                     .modifier(SwipeableViewModifier(
                         triggerOnPress: {
@@ -133,12 +135,17 @@ struct GameView: View {
                     .overlay {
                         if selectingTip != nil {
                             Button {
-                                selectingCardsForTip.append(card.id)
+                                if selectingCardsForTip.contains(card.id) {
+                                    selectingCardsForTip.remove(card.id)
+                                } else {
+                                    selectingCardsForTip.insert(card.id)
+                                }
                             } label: {
                                 RoundedRectangle(cornerRadius: 8)
                                     .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
                                     .opacity(0.9)
                             }
+                            .disabled(!isPlayable)
                         }
 
                         if selectingCardToPlay {
@@ -154,6 +161,7 @@ struct GameView: View {
                             }
                         }
                     }
+                    .opacity(selectingTip == nil || isPlayable ? 1 : 0.5)
                     .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
             }
         }

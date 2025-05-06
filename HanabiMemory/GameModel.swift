@@ -78,7 +78,7 @@ extension GameModel: GameInteractor {
         lastAction = "Played card in slot \(cardPosition) (from left)"
     }
     
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: [Card.ID]) {
+    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>) {
         saveCurrentRound()
 
         for handCardRef in self.handCards{
