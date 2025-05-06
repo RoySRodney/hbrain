@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 
-struct Card: Identifiable, Codable {
+struct Card: Identifiable, Codable, Hashable {
     /// Historical drawing time
     let id: Int
     var notes: [Note] = []

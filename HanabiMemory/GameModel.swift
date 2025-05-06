@@ -22,10 +22,13 @@ class GameModel {
 
     private(set) var gameHistory: [RoundState] = []
 
+    private(set) var lastAction: String = ""
+
     struct RoundState {
         let currentRound: Round
         let cards: [Card]
         let handCards: [Array.Index]
+        let lastAction: String
     }
 
     private func drawNewCard() {
@@ -44,7 +47,8 @@ class GameModel {
             RoundState(
                 currentRound: currentRound,
                 cards: cards,
-                handCards: handCards
+                handCards: handCards,
+                lastAction: lastAction
             )
         )
     }
@@ -66,10 +70,12 @@ extension GameModel: GameInteractor {
     func playCard(id: Card.ID) {
         saveCurrentRound()
 
+        let cardPosition = getPositionInHand(of: id)
         handCards.removeAll {  $0 == id }
         drawNewCard()
 
         currentRound += 1
+        lastAction = "Played card in slot \(cardPosition) (from left)"
     }
     
     func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: [Card.ID]) {
@@ -96,15 +102,36 @@ extension GameModel: GameInteractor {
         }
 
         currentRound += 1
+
+        lastAction = switch cardIds.count {
+        case 0: hint.description + " touching no cards."
+        case 1: hint.description + " touching card in slot " + cardIds.map {
+            "\(getPositionInHand(of: $0))"
+        }.joined(separator: ", ") + " (from left)"
+        default: hint.description + " touching cards in slots " + cardIds.map {
+            "\(getPositionInHand(of: $0))"
+        }.joined(separator: ", ") + " (from left)"
+        }
     }
-    
+
+    /// Returns position in hand (as slot, from left, as per h-group https://hanabi.github.io/beginner/card-layout)
+    private func getPositionInHand(of cardId: Card.ID) -> Int {
+        resolvedHandCards.count - (self.resolvedHandCards.firstIndex(where: { $0.id == cardId }) ?? 0)
+    }
+
     func updateCard(card: Card) {
         guard let index = cards.firstIndex(where: { $0.id == card.id}) else {
             return
         }
 
+        if self.cards[index].hashValue == card.hashValue {
+            // skip update if nothing happens
+            return
+        }
+        
         saveCurrentRound()
         self.cards[index] = card
+        lastAction = "Implicit hint for card slot \(getPositionInHand(of: card.id)) (from left)"
     }
 
 
@@ -116,5 +143,6 @@ extension GameModel: GameInteractor {
         self.currentRound = restoredState.currentRound
         self.handCards = restoredState.handCards
         self.cards = restoredState.cards
+        self.lastAction = restoredState.lastAction
     }
 }

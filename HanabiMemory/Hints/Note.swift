@@ -24,6 +24,41 @@ struct Note: Hashable, Codable {
     enum ExplicitHint: Hashable, Codable {
         case suite(Suite)
         case number(Number)
+
+        var description: String {
+            switch self {
+            case .suite(let suite):
+                let suiteString = switch suite {
+                case .green:
+                    "green"
+                case .blue:
+                    "blue"
+                case .yellow:
+                    "yellow"
+                case .white:
+                    "white"
+                case .red:
+                    "red"
+                case .multi:
+                    "multi"
+                }
+                return "Suite hint: " + suiteString
+            case .number(let number):
+                let rankString = switch number {
+                case .one:
+                    "one"
+                case .two:
+                    "two"
+                case .three:
+                    "three"
+                case .four:
+                    "four"
+                case .five:
+                    "five"
+                }
+                return "Rank hint: " + rankString
+            }
+        }
     }
 
     enum Hint: Hashable, Codable {

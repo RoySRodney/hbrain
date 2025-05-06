@@ -40,16 +40,16 @@ struct GameView: View {
         }
         .overlay(alignment: .topLeading) {
             if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
-                Button("", systemImage: "arrow.uturn.backward.circle") {
+                Button("Undo", systemImage: "arrow.uturn.backward.circle") {
                     isPresentingUndoConfirmation = true
                 }
                 .padding()
                 .confirmationDialog(
-                    "Undo last tip/played card?",
+                    gameModel.lastAction,
                     isPresented: $isPresentingUndoConfirmation,
                     titleVisibility: .visible
                 ) {
-                        Button("👌🏻") {
+                        Button("Undo") {
                             withAnimation {
                                 gameModel.undo()
                             }
