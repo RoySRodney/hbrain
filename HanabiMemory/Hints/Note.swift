@@ -70,6 +70,8 @@ struct Note: Hashable, Codable {
 
     /// Round this note was taken
     let round: Round
+    /// This tip was given to a chop :)
+    let touchedWhileChop: Bool
     /// Source of note
     let hint: Hint
 }

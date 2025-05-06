@@ -9,7 +9,11 @@ import Foundation
 
 extension GameModel {
     func isChop(card: Card) -> Bool {
-        resolvedHandCards.firstIndex(of: card) == chopPosition
+        isChop(cardId: card.id)
+    }
+
+    func isChop(cardId: Card.ID) -> Bool {
+        resolvedHandCards.firstIndex { $0.id == cardId } == chopPosition
     }
 
     var chopPosition: Int? {

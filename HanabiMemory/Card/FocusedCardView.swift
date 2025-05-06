@@ -76,21 +76,14 @@ struct FocusedCardView: View {
                         false
                     }
                 })
-                //                gameInteractor.unmarkImplicitHint(
-                //                    (suite, number),
-                //                    cardId: focusCard.id
-                //                )
             } else {
                 self.focusCard.notes.append(
                     Note(
                         round: 0,
+                        touchedWhileChop: false,
                         hint: .implicit(suite, number)
                     )
                 )
-                //                gameInteractor.markImplicitHint(
-                //                    (suite, number),
-                //                    cardId: focusCard.id
-                //                )
             }
         } label: {
             ImplicitNotePickerView(number: number, suite: suite)

@@ -30,6 +30,8 @@ struct Card: Identifiable, Codable, Hashable {
 extension Card {
     struct NumberHintViewModel: Hashable {
         let number: Note.Number
+        /// This tip was given to a chop :)
+        var touchedWhileChop: Bool
         let isNegativeTip: Bool
     }
 
@@ -50,12 +52,14 @@ extension Card {
             case let .explicitHint(.number(number)):
                 NumberHintViewModel(
                     number: number,
+                    touchedWhileChop: note.touchedWhileChop,
                     isNegativeTip: false
                 )
             case let .negativeHint(.number(number)):
                 hasExplicitNumberHint ?
                 nil : NumberHintViewModel(
                     number: number,
+                    touchedWhileChop: false, // negative tips are untouched
                     isNegativeTip: true
                 )
             default:
@@ -70,6 +74,8 @@ extension Card {
 extension Card {
     struct SuiteHintViewModel: Hashable {
         let suite: Note.Suite
+        /// This tip was given to a chop :)
+        var touchedWhileChop: Bool
         let isNegativeTip: Bool
     }
 
@@ -79,11 +85,13 @@ extension Card {
             case .explicitHint(.suite(let suite)):
                 SuiteHintViewModel(
                     suite: suite,
+                    touchedWhileChop: note.touchedWhileChop,
                     isNegativeTip: false
                 )
             case .negativeHint(.suite(let suite)):
                 SuiteHintViewModel(
                     suite: suite,
+                    touchedWhileChop: false,  // negative tips are untouched
                     isNegativeTip: true
                 )
             default:
@@ -108,6 +116,7 @@ extension Card {
             tips.insert(
                 SuiteHintViewModel(
                     suite: .multi,
+                    touchedWhileChop: false, // implicit multi can not be traced to any touch
                     isNegativeTip: true
                 )
             )
@@ -118,6 +127,7 @@ extension Card {
             tips.insert(
                 SuiteHintViewModel(
                     suite: .multi,
+                    touchedWhileChop: false, // implicit multi can not be traced to any touch
                     isNegativeTip: false
                 )
             )
@@ -245,7 +255,6 @@ extension Card {
 
         return possibilities
     }
-
 }
 
 extension Card.SuiteHintViewModel: Comparable {

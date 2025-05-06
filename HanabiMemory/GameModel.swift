@@ -81,12 +81,15 @@ extension GameModel: GameInteractor {
     func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>) {
         saveCurrentRound()
 
+        let chopPositionBeforeIteration = self.chopPosition
+
         for handCardRef in self.handCards{
             if cardIds.contains(handCardRef) {
                 // Touched
                 self.cards[handCardRef].notes.append(
                     .init(
                         round: self.currentRound,
+                        touchedWhileChop: chopPositionBeforeIteration == self.handCards.firstIndex(of: handCardRef),
                         hint: .explicitHint(hint)
                     )
                 )
@@ -95,6 +98,7 @@ extension GameModel: GameInteractor {
                 self.cards[handCardRef].notes.append(
                     .init(
                         round: self.currentRound,
+                        touchedWhileChop: false, // not touched
                         hint: .negativeHint(hint)
                     )
                 )
