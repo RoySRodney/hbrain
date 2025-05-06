@@ -150,10 +150,16 @@ extension Card {
     }
 
     var implicitTips: [ImplicitHintViewModel] {
+        let remainingPossibilities = remainingPossibilities
         let implicitTips: [(Note.Suite, Note.Number)] = notes.compactMap { note in
             switch note.hint {
             case let .implicit(suite, number):
-                return (suite, number)
+                if remainingPossibilities.contains(where: { (validSuite, validNumber) in
+                    suite == validSuite && number == validNumber
+                }) {
+                    return (suite, number)
+                }
+                return nil
             default:
                 return nil
             }
@@ -241,6 +247,7 @@ extension Card {
         }
 
         for tip in suiteTips {
+            if tip.suite == .multi { continue } // multi tips are derived from other tips and should not imply anything else
             if tip.isNegativeTip {
                 possibilities.removeAll { suite, number in
                     suite == tip.suite || suite == .multi
