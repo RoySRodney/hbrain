@@ -23,7 +23,7 @@ struct GameView: View {
     @State private var isPresentingNewGameMenu = false
 
     var body: some View {
-        HStack {
+        HStack(alignment: .bottom) {
             if let focusCard {
                 cardFocusContent(focusCard: focusCard)
                     .padding(.vertical)
@@ -49,12 +49,12 @@ struct GameView: View {
                     isPresented: $isPresentingUndoConfirmation,
                     titleVisibility: .visible
                 ) {
-                        Button("Undo") {
-                            withAnimation {
-                                gameModel.undo()
-                            }
+                    Button("Undo") {
+                        withAnimation {
+                            gameModel.undo()
                         }
                     }
+                }
             }
         }
         .background(Color.secondary)
@@ -111,44 +111,51 @@ struct GameView: View {
 
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
-            CardView(card: card)
-                .modifier(SwipeableViewModifier(
-                    triggerOnPress: {
-                        withAnimation {
-                            self.focusCard = card
-                        }
-                    },
-                    removeViewOnSwipeUp: {
-                        withAnimation {
-                            gameModel.playCard(id: card.id)
-                        }
-                    })
-                )
-                .overlay {
-                    if selectingTip != nil {
-                        Button {
-                            selectingCardsForTip.append(card.id)
-                        } label: {
-                            RoundedRectangle(cornerRadius: 8)
-                                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                                .opacity(0.9)
-                        }
-                    }
+            VStack {
+                if gameModel.isChop(card: card) {
+                    Text("Chop")
+                        .italic()
+                }
 
-                    if selectingCardToPlay {
-                        Button {
+                CardView(card: card)
+                    .modifier(SwipeableViewModifier(
+                        triggerOnPress: {
                             withAnimation {
-                                selectingCardToPlay = false
+                                self.focusCard = card
+                            }
+                        },
+                        removeViewOnSwipeUp: {
+                            withAnimation {
                                 gameModel.playCard(id: card.id)
                             }
-                        } label: {
-                            RoundedRectangle(cornerRadius: 8)
-                                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                                .opacity(0.9)
+                        })
+                    )
+                    .overlay {
+                        if selectingTip != nil {
+                            Button {
+                                selectingCardsForTip.append(card.id)
+                            } label: {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                                    .opacity(0.9)
+                            }
+                        }
+
+                        if selectingCardToPlay {
+                            Button {
+                                withAnimation {
+                                    selectingCardToPlay = false
+                                    gameModel.playCard(id: card.id)
+                                }
+                            } label: {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                                    .opacity(0.9)
+                            }
                         }
                     }
-                }
-                .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+                    .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+            }
         }
     }
 
