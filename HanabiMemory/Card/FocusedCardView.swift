@@ -31,7 +31,6 @@ struct FocusedCardView: View {
                             validSuite == suite
                         }
                         if isAvailable {
-                            Spacer()
                             VStack {
                                 ForEach(Note.Number.allCases, id: \.self) { number in
                                     let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
@@ -49,15 +48,34 @@ struct FocusedCardView: View {
                 }
                 .padding(.trailing, 8)
                 .frame(maxWidth: .infinity)
-                .background {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            onDismiss()
-                        }
+            }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+//                    Button("If...") {
+//
+//                    }
+                    Spacer()
+                    Button("Remove all", systemImage: "trash") {
+                        self.focusCard.notes.removeAll(where: {
+                            switch $0.hint {
+                            case .implicit:
+                                true
+                            default:
+                                false
+                            }
+                        })
+                    }
                 }
             }
             .padding(.trailing, -8)
+        }
+        .background {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    onDismiss()
+                }
         }
     }
 
@@ -99,14 +117,12 @@ struct FocusedCardView: View {
                     }
 
                     if isSelected {
-                        RoundedRectangle(cornerRadius: 8)
+                        Capsule()
                             .stroke(Color.black)
-                            .aspectRatio(0.707, contentMode: .fit)
                             .opacity(visibilityViewModel.opacity)
                     }
                 }
         }
-        .fixedSize()
         .tint(.black)
     }
 }
@@ -121,5 +137,6 @@ struct FocusedCardView: View {
         focusCard: $focusCard
     )
     .padding()
+    .background(Color.secondary)
 }
 

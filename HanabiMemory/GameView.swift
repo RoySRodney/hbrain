@@ -233,7 +233,7 @@ struct GameView: View {
     @ViewBuilder private var opacityToggle: some View {
         if focusCard == nil && selectingTip == nil {
             Button(
-                gameModel.isTiltDisabled ? "Always show notes" : "Tilt hides notes",
+                gameModel.isTiltDisabled ? "Notes always visible" : "Tilt hides notes",
                 systemImage: gameModel.isTiltDisabled ? "eye.fill" : "eye.slash.fill"
             ) {
                 TiltObserver.shared.isTiltDisabled.toggle()
