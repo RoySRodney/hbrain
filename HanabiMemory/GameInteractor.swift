@@ -21,10 +21,8 @@ protocol GameInteractor {
     /// This does not advance the round.
     func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: [Card.ID])
 
-    /// Marks a card in a specific hand position with player assumptions.
-    func markImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID)
-
-    func unmarkImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID)
+    /// Updates the selected card without affecting any others (e.g for implicit hints)
+    func updateCard(card: Card)
 
     func startGame(handSize: Int)
 

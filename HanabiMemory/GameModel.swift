@@ -98,24 +98,15 @@ extension GameModel: GameInteractor {
         currentRound += 1
     }
     
-    func markImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID) {
-        self.cards[cardId].notes.append(
-            .init(
-                round: self.currentRound,
-                hint: .implicit(hint.0, hint.1)
-            )
-        )
+    func updateCard(card: Card) {
+        guard let index = cards.firstIndex(where: { $0.id == card.id}) else {
+            return
+        }
+
+        saveCurrentRound()
+        self.cards[index] = card
     }
 
-    func unmarkImplicitHint(_ hint: (Note.Suite, Note.Number), cardId: Card.ID) {
-        self.cards[cardId].notes.removeAll { note in
-            if case .implicit(hint.0, hint.1) = note.hint {
-                true
-            } else {
-                false
-            }
-        }
-    }
 
     func undo() {
         guard let restoredState = gameHistory.popLast() else {
