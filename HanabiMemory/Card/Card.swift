@@ -111,10 +111,9 @@ extension Card {
                     isNegativeTip: true
                 )
             )
-
-            return tips.sorted()
         }
-        if includedSuites.count >= 1 {
+
+        if includedSuites.count >= 1 && excludedSuites.isEmpty {
             /// Is multi - add is multi tip
             tips.insert(
                 SuiteHintViewModel(
@@ -122,23 +121,8 @@ extension Card {
                     isNegativeTip: false
                 )
             )
-
-            return tips.sorted()
         }
 
-
-        let remainingOptions = Set(Note.Suite.allCases).subtracting(excludedSuites).subtracting([.multi])
-        if remainingOptions.count == 1 {
-            // Only one option remains
-            return [
-                SuiteHintViewModel(
-                    suite: remainingOptions.first!,
-                    isNegativeTip: false
-                )
-            ]
-        }
-
-        // No special multi handling
         return tips.sorted()
     }
 }
