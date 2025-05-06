@@ -268,6 +268,10 @@ extension Card.SuiteHintViewModel: Comparable {
             return false
         }
 
+        if lhs.suite == rhs.suite {
+            return lhs.touchedWhileChop
+        }
+
         return lhs.suite < rhs.suite
     }
 }
