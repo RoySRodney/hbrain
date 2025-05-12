@@ -17,11 +17,6 @@ struct FocusedCardView: View {
 
     var body: some View {
         HStack {
-            CardView(card: focusCard)
-                .onTapGesture {
-                    onDismiss()
-                }
-                .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
             ScrollView {
                 HStack {
                     let remainingPossibilities = focusCard.remainingPossibilities
@@ -46,14 +41,14 @@ struct FocusedCardView: View {
                     }
                     Spacer()
                 }
-                .padding(.trailing, 8)
                 .frame(maxWidth: .infinity)
             }
+            .scrollClipDisabled()
             .safeAreaInset(edge: .bottom) {
                 HStack {
-//                    Button("If...") {
-//
-//                    }
+                    Button("Close") {
+                        self.onDismiss()
+                    }
                     Spacer()
                     Button("Remove all", systemImage: "trash") {
                         self.focusCard.notes.removeAll(where: {
@@ -67,7 +62,13 @@ struct FocusedCardView: View {
                     }
                 }
             }
-            .padding(.trailing, -8)
+            .padding(.trailing, 8)
+
+            CardView(card: focusCard)
+                .onTapGesture {
+                    onDismiss()
+                }
+                .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
         }
         .background {
             Color.clear
@@ -138,5 +139,6 @@ struct FocusedCardView: View {
     )
     .padding()
     .background(Color.secondary)
+    .tint(.black)
 }
 
