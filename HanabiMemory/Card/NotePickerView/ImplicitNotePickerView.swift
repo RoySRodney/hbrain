@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct ImplicitNotePickerView: View {
-    let number: Note.Number
+    let rank: Note.Rank
     let suite: Note.Suite
 
     var body: some View {
         HStack {
-            Text(number.description)
+            Text(rank.description)
                 .font(.headline)
                 .fontWeight(.semibold)
 
@@ -29,8 +29,8 @@ struct ImplicitNotePickerView: View {
 
 #Preview {
     VStack {
-        ImplicitNotePickerView(number: .one, suite: .white)
-        ImplicitNotePickerView(number: .three, suite: .green)
+        ImplicitNotePickerView(rank: .one, suite: .white)
+        ImplicitNotePickerView(rank: .three, suite: .green)
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

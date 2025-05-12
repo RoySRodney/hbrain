@@ -28,19 +28,19 @@ struct Card: Identifiable, Codable, Hashable {
 }
 
 extension Card {
-    struct NumberHintViewModel: Hashable {
-        let number: Note.Number
+    struct RankHintViewModel: Hashable {
+        let rank: Note.Rank
         /// This tip was given to a chop :)
         var touchedWhileChop: Bool
         let isNegativeTip: Bool
     }
 
-    var numberTips: [NumberHintViewModel] {
-        // Negative number hints are only displayed if there is no explicit hints.
+    var rankTips: [RankHintViewModel] {
+        // Negative rank hints are only displayed if there is no explicit hints.
         // ("not 2" is redundant given "is 3")
         // NOTE: implicit tips are displayed elsewhere
-        let hasExplicitNumberHint = notes.contains { note in
-            if case .explicitHint(.number) = note.hint {
+        let hasExplicitRankHint = notes.contains { note in
+            if case .explicitHint(.rank) = note.hint {
                 return true
             }
             return false
@@ -49,16 +49,16 @@ extension Card {
 
         let unfilteredTips = notes.compactMap { note in
             switch note.hint {
-            case let .explicitHint(.number(number)):
-                NumberHintViewModel(
-                    number: number,
+            case let .explicitHint(.rank(rank)):
+                RankHintViewModel(
+                    rank: rank,
                     touchedWhileChop: note.touchedWhileChop,
                     isNegativeTip: false
                 )
-            case let .negativeHint(.number(number)):
-                hasExplicitNumberHint ?
-                nil : NumberHintViewModel(
-                    number: number,
+            case let .negativeHint(.rank(rank)):
+                hasExplicitRankHint ?
+                nil : RankHintViewModel(
+                    rank: rank,
                     touchedWhileChop: false, // negative tips are untouched
                     isNegativeTip: true
                 )
@@ -140,18 +140,18 @@ extension Card {
 extension Card {
     struct ImplicitHintViewModel: Hashable {
         var suites: [Note.Suite]
-        var numbers: [Note.Number]
+        var ranks: [Note.Rank]
     }
 
     var implicitTips: [ImplicitHintViewModel] {
         let remainingPossibilities = remainingPossibilities
-        let implicitTips: [(Note.Suite, Note.Number)] = notes.compactMap { note in
+        let implicitTips: [(Note.Suite, Note.Rank)] = notes.compactMap { note in
             switch note.hint {
-            case let .implicit(suite, number):
-                if remainingPossibilities.contains(where: { (validSuite, validNumber) in
-                    suite == validSuite && number == validNumber
+            case let .implicit(suite, rank):
+                if remainingPossibilities.contains(where: { (validSuite, validRank) in
+                    suite == validSuite && rank == validRank
                 }) {
-                    return (suite, number)
+                    return (suite, rank)
                 }
                 return nil
             default:
@@ -160,16 +160,16 @@ extension Card {
         }
 
         let implicitTipsGroupedBySuite = groupBySuite(implicitTips)
-        let implicitTipsGroupedByNumber = groupByNumber(implicitTips)
+        let implicitTipsGroupedByRank = groupByRank(implicitTips)
 
-        if implicitTipsGroupedBySuite.count < implicitTipsGroupedByNumber.count {
+        if implicitTipsGroupedBySuite.count < implicitTipsGroupedByRank.count {
             return implicitTipsGroupedBySuite
         } else {
-            return implicitTipsGroupedByNumber
+            return implicitTipsGroupedByRank
         }
     }
 
-    private func groupBySuite(_ tips: [(Note.Suite, Note.Number)]) -> [ImplicitHintViewModel] {
+    private func groupBySuite(_ tips: [(Note.Suite, Note.Rank)]) -> [ImplicitHintViewModel] {
         var implicitTipsGroupedBySuite: [ImplicitHintViewModel] = []
 
         Note.Suite.allCases.forEach { suite in
@@ -177,65 +177,65 @@ extension Card {
                 (
                     .init(
                         suites: [suite],
-                        numbers: tips
-                            .filter { tipSuite, tipNumber in
+                        ranks: tips
+                            .filter { tipSuite, tipRank in
                                 tipSuite == suite
-                            }.map { tipSuite, tipNumber in
-                                tipNumber
+                            }.map { tipSuite, tipRank in
+                                tipRank
                             }
                     )
                 )
             )
         }
 
-        implicitTipsGroupedBySuite.removeAll { $0.numbers.isEmpty }
+        implicitTipsGroupedBySuite.removeAll { $0.ranks.isEmpty }
 
         return implicitTipsGroupedBySuite
     }
 
-    private func groupByNumber(_ tips: [(Note.Suite, Note.Number)]) -> [ImplicitHintViewModel] {
-        var implicitTipsGroupedByNumber: [ImplicitHintViewModel] = []
+    private func groupByRank(_ tips: [(Note.Suite, Note.Rank)]) -> [ImplicitHintViewModel] {
+        var implicitTipsGroupedByRank: [ImplicitHintViewModel] = []
 
-        Note.Number.allCases.forEach { number in
-            implicitTipsGroupedByNumber.append(
+        Note.Rank.allCases.forEach { rank in
+            implicitTipsGroupedByRank.append(
                 (
                     .init(
                         suites: tips
-                            .filter { tipSuite, tipNumber in
-                                tipNumber == number
-                            }.map { tipSuite, tipNumber in
+                            .filter { tipSuite, tipRank in
+                                tipRank == rank
+                            }.map { tipSuite, tipRank in
                                 tipSuite
                             },
-                        numbers: [number]
+                        ranks: [rank]
                     )
                 )
             )
         }
 
-        implicitTipsGroupedByNumber.removeAll { $0.suites.isEmpty }
+        implicitTipsGroupedByRank.removeAll { $0.suites.isEmpty }
 
-        return implicitTipsGroupedByNumber
+        return implicitTipsGroupedByRank
     }
 }
 
 extension Card {
-    var remainingPossibilities: [(Note.Suite, Note.Number)] {
+    var remainingPossibilities: [(Note.Suite, Note.Rank)] {
         let allPossibilities = Note.Suite.allCases.flatMap { suite in
-            Note.Number.allCases.map { number in
-                (suite, number)
+            Note.Rank.allCases.map { rank in
+                (suite, rank)
             }
         }
 
         var possibilities = allPossibilities
 
-        for tip in numberTips {
+        for tip in rankTips {
             if tip.isNegativeTip {
-                possibilities.removeAll { suite, number in
-                    number == tip.number
+                possibilities.removeAll { suite, rank in
+                    rank == tip.rank
                 }
             } else {
-                possibilities.removeAll { suite, number in
-                    number != tip.number
+                possibilities.removeAll { suite, rank in
+                    rank != tip.rank
                 }
             }
         }
@@ -243,11 +243,11 @@ extension Card {
         for tip in suiteTips {
             if tip.suite == .multi { continue } // multi tips are derived from other tips and should not imply anything else
             if tip.isNegativeTip {
-                possibilities.removeAll { suite, number in
+                possibilities.removeAll { suite, rank in
                     suite == tip.suite || suite == .multi
                 }
             } else {
-                possibilities.removeAll { suite, number in
+                possibilities.removeAll { suite, rank in
                     suite != tip.suite && suite != .multi
                 }
             }
@@ -283,8 +283,8 @@ extension Note.Suite: Comparable {
 }
 
 
-extension Card.NumberHintViewModel: Comparable {
-    static func < (lhs: Card.NumberHintViewModel, rhs: Card.NumberHintViewModel) -> Bool {
+extension Card.RankHintViewModel: Comparable {
+    static func < (lhs: Card.RankHintViewModel, rhs: Card.RankHintViewModel) -> Bool {
         if lhs.isNegativeTip && !rhs.isNegativeTip {
             return true
 
@@ -294,12 +294,12 @@ extension Card.NumberHintViewModel: Comparable {
             return false
         }
 
-        return lhs.number < rhs.number
+        return lhs.rank < rhs.rank
     }
 }
 
-extension Note.Number: Comparable {
-    static func < (lhs: Note.Number, rhs: Note.Number) -> Bool {
+extension Note.Rank: Comparable {
+    static func < (lhs: Note.Rank, rhs: Note.Rank) -> Bool {
         return lhs.rawValue < rhs.rawValue
     }
 }

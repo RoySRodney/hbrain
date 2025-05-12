@@ -13,7 +13,7 @@ struct Note: Hashable, Codable {
         case green = 1, blue, yellow, white, red, multi
     }
 
-    enum Number: Int, CaseIterable, Codable {
+    enum Rank: Int, CaseIterable, Codable {
         case one = 1, two, three, four, five
 
         var description: String {
@@ -23,7 +23,7 @@ struct Note: Hashable, Codable {
 
     enum ExplicitHint: Hashable, Codable {
         case suite(Suite)
-        case number(Number)
+        case rank(Rank)
 
         var description: String {
             switch self {
@@ -43,8 +43,8 @@ struct Note: Hashable, Codable {
                     "multi"
                 }
                 return "Suite hint: " + suiteString
-            case .number(let number):
-                let rankString = switch number {
+            case .rank(let rank):
+                let rankString = switch rank {
                 case .one:
                     "one"
                 case .two:
@@ -62,7 +62,7 @@ struct Note: Hashable, Codable {
     }
 
     enum Hint: Hashable, Codable {
-        case implicit(Suite, Number)
+        case implicit(Suite, Rank)
         case explicitHint(ExplicitHint)
         /// An explicit hint did not apply to this card
         case negativeHint(ExplicitHint)
@@ -81,16 +81,16 @@ extension Note.ExplicitHint {
         switch self {
         case .suite:
             true
-        case .number:
+        case .rank:
             false
         }
     }
 
-    var isNumber: Bool {
+    var isRank: Bool {
         switch self {
         case .suite:
             false
-        case .number:
+        case .rank:
             true
         }
     }

@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct ImplicitNoteView: View {
-    let numbers: [Note.Number]
+    let ranks: [Note.Rank]
     let suites: [Note.Suite]
 
     var body: some View {
         HStack {
-            ForEach(numbers, id: \.self) {
+            ForEach(ranks, id: \.self) {
                 Text($0.description)
                     .font(.caption)
                     .fontWeight(.semibold)
@@ -41,9 +41,9 @@ struct ImplicitNoteView: View {
 
 #Preview {
     VStack {
-        ImplicitNoteView(numbers: [.one], suites: [.white])
-        ImplicitNoteView(numbers: [.three], suites: [.green, .white, .blue])
-        ImplicitNoteView(numbers: [.three, .four], suites: [.green])
+        ImplicitNoteView(ranks: [.one], suites: [.white])
+        ImplicitNoteView(ranks: [.three], suites: [.green, .white, .blue])
+        ImplicitNoteView(ranks: [.three, .four], suites: [.green])
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

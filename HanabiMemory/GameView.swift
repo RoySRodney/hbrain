@@ -169,19 +169,19 @@ struct GameView: View {
 
             Spacer()
 
-            ForEach(Note.Number.allCases, id: \.self) { number in
-                if selectingTip == nil || selectingTip == .number(number) {
+            ForEach(Note.Rank.allCases, id: \.self) { rank in
+                if selectingTip == nil || selectingTip == .rank(rank) {
                     Toggle(
                         isOn: .init(get: {
-                            selectingTip == .number(number)
+                            selectingTip == .rank(rank)
                         }, set: { newValue in
                             if newValue {
-                                selectingTip = .number(number)
+                                selectingTip = .rank(rank)
                             } else {
                                 selectingTip = nil
                             }
                         })) {
-                            Text(number.description)
+                            Text(rank.description)
                                 .font(.title)
                                 .fontWeight(.semibold)
                                 .frame(width: 30, height: 30)

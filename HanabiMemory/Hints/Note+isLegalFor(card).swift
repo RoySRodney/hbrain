@@ -12,8 +12,8 @@ extension Note.ExplicitHint {
         switch self {
         case .suite(let suite):
             suite.isLegalFor(card: card)
-        case .number(let number):
-            number.isLegalFor(card: card)
+        case .rank(let rank):
+            rank.isLegalFor(card: card)
         }
     }
 }
@@ -33,17 +33,14 @@ private extension Note.Suite {
     }
 }
 
-private extension Note.Number {
+private extension Note.Rank {
     func isLegalFor(card: Card) -> Bool {
-        var knownRanks = Set<Note.Number>()
-        var negativeRanks = Set<Note.Number>()
-
         for note in card.notes {
             switch note.hint {
-            case .explicitHint(.number(let number)):
-                if number != self { return false }
-            case .negativeHint(.number(let number)):
-                if number == self { return false }
+            case .explicitHint(.rank(let rank)):
+                if rank != self { return false }
+            case .negativeHint(.rank(let rank)):
+                if rank == self { return false }
             default:
                 break
             }

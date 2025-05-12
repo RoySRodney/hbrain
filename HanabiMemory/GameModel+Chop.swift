@@ -22,7 +22,7 @@ extension GameModel {
                 switch $0.hint {
                 case .implicit, .negativeHint:
                     return true
-                case .explicitHint(let explicitHint):
+                case .explicitHint:
                     return false
                 }
             }

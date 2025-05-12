@@ -27,18 +27,18 @@ struct FocusedCardView: View {
                     let remainingPossibilities = focusCard.remainingPossibilities
 
                     ForEach(Note.Suite.allCases, id: \.self) { suite in
-                        let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
+                        let isAvailable = remainingPossibilities.contains { validSuite, validRank in
                             validSuite == suite
                         }
                         if isAvailable {
                             VStack {
-                                ForEach(Note.Number.allCases, id: \.self) { number in
-                                    let isAvailable = remainingPossibilities.contains { validSuite, validNumber in
-                                        validSuite == suite && validNumber == number
+                                ForEach(Note.Rank.allCases, id: \.self) { rank in
+                                    let isAvailable = remainingPossibilities.contains { validSuite, validRank in
+                                        validSuite == suite && validRank == rank
                                     }
 
                                     if isAvailable {
-                                        tipPicker(suite: suite, number: number)
+                                        tipPicker(suite: suite, rank: rank)
                                     }
                                 }
                             }
@@ -79,17 +79,17 @@ struct FocusedCardView: View {
         }
     }
 
-    @ViewBuilder private func tipPicker(suite: Note.Suite, number: Note.Number) -> some View {
+    @ViewBuilder private func tipPicker(suite: Note.Suite, rank: Note.Rank) -> some View {
         Button {
             if focusCard.notes.contains(where: { note in
-                if case .implicit(suite, number) = note.hint {
+                if case .implicit(suite, rank) = note.hint {
                     true
                 } else {
                     false
                 }
             }) {
                 self.focusCard.notes.removeAll(where: { note in
-                    if case .implicit(suite, number) = note.hint {
+                    if case .implicit(suite, rank) = note.hint {
                         true
                     } else {
                         false
@@ -100,16 +100,16 @@ struct FocusedCardView: View {
                     Note(
                         round: 0,
                         touchedWhileChop: false,
-                        hint: .implicit(suite, number)
+                        hint: .implicit(suite, rank)
                     )
                 )
             }
         } label: {
-            ImplicitNotePickerView(number: number, suite: suite)
+            ImplicitNotePickerView(rank: rank, suite: suite)
                 .overlay {
                     let isSelected = focusCard.notes.contains { note in
                         switch note.hint {
-                        case .implicit(suite, number):
+                        case .implicit(suite, rank):
                             true
                         default:
                             false

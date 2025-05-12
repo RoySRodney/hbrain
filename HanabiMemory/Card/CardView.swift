@@ -41,7 +41,7 @@ struct CardView: View {
                         colorsOverlay
                         implicitsOverlay
                             .opacity(visibilityViewModel.opacity)
-                        numbersOverlay
+                        ranksOverlay
                     }
                     .padding(8)
 
@@ -62,25 +62,25 @@ struct CardView: View {
             .stroke(.yellow, lineWidth: 4)
     }
 
-    @ViewBuilder private var numbersOverlay: some View {
+    @ViewBuilder private var ranksOverlay: some View {
         ViewThatFits {
             HStack(spacing: 4) {
-                ForEach(card.numberTips, id: \.self) { numberTip in
-                    if numberTip.isNegativeTip {
+                ForEach(card.rankTips, id: \.self) { rankTip in
+                    if rankTip.isNegativeTip {
                         Image(systemName: "circle.slash")
                             .resizable()
                             .scaledToFit()
                             .opacity(0.5)
                             .background {
-                                Text(numberTip.number.description)
+                                Text(rankTip.rank.description)
                                     .padding(.horizontal, 5)
                             }
                             .padding(.horizontal, -1)
                     } else {
                         VStack(spacing: 0) {
-                            Text(numberTip.number.description)
+                            Text(rankTip.rank.description)
                                 .font(.title)
-                            if numberTip.touchedWhileChop {
+                            if rankTip.touchedWhileChop {
                                 Text("C")
                             }
                         }
@@ -89,23 +89,23 @@ struct CardView: View {
             }
 
             HStack(spacing: 2) {
-                ForEach(card.numberTips, id: \.self) { numberTip in
-                    if numberTip.isNegativeTip {
+                ForEach(card.rankTips, id: \.self) { rankTip in
+                    if rankTip.isNegativeTip {
                         Image(systemName: "circle.slash")
                             .resizable()
                             .scaledToFit()
                             .opacity(0.5)
                             .background {
-                                Text(numberTip.number.description)
+                                Text(rankTip.rank.description)
                                     .font(.footnote)
                                     .padding(.horizontal, 1)
                             }
                             .padding(.horizontal, -1)
                     } else {
                         VStack(spacing: 0) {
-                            Text(numberTip.number.description)
+                            Text(rankTip.rank.description)
                                 .font(.title)
-                            if numberTip.touchedWhileChop {
+                            if rankTip.touchedWhileChop {
                                 Text("C")
                             }
                         }
@@ -208,7 +208,7 @@ struct CardView: View {
 
     @ViewBuilder private var implicitsOverlay: some View {
         ForEach(card.implicitTips, id: \.self) {
-            ImplicitNoteView(numbers: $0.numbers, suites: $0.suites)
+            ImplicitNoteView(ranks: $0.ranks, suites: $0.suites)
         }
     }
 }
@@ -219,7 +219,7 @@ struct CardView: View {
             card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                     .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.suite(.green))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow))),
@@ -229,7 +229,7 @@ struct CardView: View {
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.four))),
+                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.four))),
                 .init(round: 1, touchedWhileChop: false, hint: .implicit(.red, .four)),
                 .init(round: 1, touchedWhileChop: false, hint: .implicit(.blue, .four)),
                 .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.suite(.blue))),
@@ -240,7 +240,7 @@ struct CardView: View {
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.green))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow))),
@@ -250,7 +250,7 @@ struct CardView: View {
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.green))),
                 .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow)))
@@ -259,17 +259,17 @@ struct CardView: View {
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.four))),
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.one)))
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.four))),
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.one)))
             ]
         ))
         CardView(card: Card(
             id: 0,
             notes: [
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.four))),
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.one))),
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.three))),
-                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.two)))
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.four))),
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.one))),
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.three))),
+                .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.two)))
             ]
         ))
     }
@@ -282,7 +282,7 @@ struct CardView: View {
                 card: Card(
                     id: 0,
                     notes: [
-                        .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                        .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                         .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                         .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.suite(.green))),
                         .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow))),
@@ -292,7 +292,7 @@ struct CardView: View {
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.four))),
+                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.four))),
                     .init(round: 1, touchedWhileChop: false, hint: .implicit(.red, .four)),
                     .init(round: 1, touchedWhileChop: false, hint: .implicit(.blue, .four)),
                     .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.suite(.blue))),
@@ -303,7 +303,7 @@ struct CardView: View {
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.green))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow))),
@@ -313,7 +313,7 @@ struct CardView: View {
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.number(.one))),
+                    .init(round: 1, touchedWhileChop: false, hint: .explicitHint(.rank(.one))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.blue))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.green))),
                     .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.suite(.yellow)))
@@ -322,17 +322,17 @@ struct CardView: View {
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.four))),
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.one)))
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.four))),
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.one)))
                 ]
             ))
             CardView(card: Card(
                 id: 0,
                 notes: [
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.four))),
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.one))),
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.three))),
-                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.number(.two)))
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.four))),
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.one))),
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.three))),
+                    .init(round: 1, touchedWhileChop: false, hint: .negativeHint(.rank(.two)))
                 ]
             ))
         }
