@@ -53,10 +53,11 @@ class TiltObserver: ObservableObject {
     }
 
     private func setOpacity(forUserTilt userTilt: Double) {
-        if userTilt > 0.1 {
-            self.tiltOpacity.send(CGFloat(min(1, userTilt * 1.5)))
-        } else {
-            self.tiltOpacity.send(0)
-        }
+        let nudgedTilt = userTilt - 0.1
+        let adjustedOpacity = nudgedTilt * 1.5
+
+        self.tiltOpacity.send(
+            CGFloat(adjustedOpacity).clamped(in: 0..<1)
+        )
     }
 }
