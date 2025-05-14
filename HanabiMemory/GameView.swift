@@ -105,18 +105,8 @@ struct GameView: View {
                     )
                     .overlay {
                         if selectingTip != nil {
-                            Button {
-                                if selectingCardsForTip.contains(card.id) {
-                                    selectingCardsForTip.remove(card.id)
-                                } else {
-                                    selectingCardsForTip.insert(card.id)
-                                }
-                            } label: {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                                    .opacity(0.9)
-                            }
-                            .disabled(!isPlayable)
+                            selectingTipOverlay(card: card)
+                                .disabled(!isPlayable)
                         }
 
                         if selectingCardToPlay {
@@ -134,6 +124,29 @@ struct GameView: View {
                     }
                     .opacity(selectingTip == nil || isPlayable ? 1 : 0.5)
                     .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+            }
+        }
+    }
+
+    @ViewBuilder private func selectingTipOverlay(card: Card) -> some View {
+        let isRequired = selectingTip?.isRequiredFor(card: card) ?? false
+
+        Button {
+            if selectingCardsForTip.contains(card.id) {
+                if !isRequired {
+                    selectingCardsForTip.remove(card.id)
+                }
+            } else {
+                selectingCardsForTip.insert(card.id)
+            }
+        } label: {
+            RoundedRectangle(cornerRadius: 8)
+                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                .opacity(0.9)
+        }
+        .onAppear {
+            if isRequired {
+                selectingCardsForTip.insert(card.id)
             }
         }
     }
