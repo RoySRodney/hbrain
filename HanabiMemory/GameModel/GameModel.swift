@@ -23,15 +23,14 @@ class GameModel {
     /// Cards held in hand
     var handCards: [Array.Index] = []
 
-    private(set) var gameHistory: [RoundState] = []
 
-    private(set) var lastAction: String = ""
-
+    private(set) var gameHistory: GameHistory = []
 
     @ObservationIgnored
     private var cancellables = Set<AnyCancellable>()
 
-    struct RoundState {
+    typealias GameHistory = [RoundState]
+    struct RoundState: Hashable {
         let currentRound: Round
         let cards: [Card]
         let handCards: [Array.Index]
@@ -49,7 +48,7 @@ class GameModel {
         }
     }
 
-    private func saveCurrentRound() {
+    private func saveCurrentRound(lastAction: String) {
         self.gameHistory.append(
             RoundState(
                 currentRound: currentRound,
@@ -73,24 +72,20 @@ extension GameModel: GameInteractor {
             drawNewCard()
         }
 
-        lastAction = "Started game."
-        saveCurrentRound()
+        saveCurrentRound(lastAction: "Started game.")
     }
 
     func playCard(id: Card.ID) {
-        saveCurrentRound()
-
         let cardPosition = getPositionInHand(of: id)
         handCards.removeAll {  $0 == id }
         drawNewCard()
 
         currentRound += 1
-        lastAction = "Played card in slot \(cardPosition) (from left)"
+
+        saveCurrentRound(lastAction: "Played card in slot \(cardPosition) (from left)")
     }
     
     func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>) {
-        saveCurrentRound()
-
         let chopPositionBeforeIteration = self.chopPosition
 
         for handCardRef in self.handCards{
@@ -117,7 +112,7 @@ extension GameModel: GameInteractor {
 
         currentRound += 1
 
-        lastAction = switch cardIds.count {
+        let lastAction = switch cardIds.count {
         case 0: hint.description + " touching no cards."
         case 1: hint.description + " touching card in slot " + cardIds.map {
             "\(getPositionInHand(of: $0))"
@@ -126,6 +121,8 @@ extension GameModel: GameInteractor {
             "\(getPositionInHand(of: $0))"
         }.joined(separator: ", ") + " (from left)"
         }
+
+        saveCurrentRound(lastAction: lastAction)
     }
 
     /// Returns position in hand (as slot, from left, as per h-group https://hanabi.github.io/beginner/card-layout)
@@ -142,21 +139,22 @@ extension GameModel: GameInteractor {
             // skip update if nothing happens
             return
         }
-        
-        saveCurrentRound()
+
         self.cards[index] = card
-        lastAction = "Note for card slot \(getPositionInHand(of: card.id)) (from left)"
+
+        saveCurrentRound(lastAction: "Note for card slot \(getPositionInHand(of: card.id)) (from left)")
     }
 
 
     func undo() {
-        guard let restoredState = gameHistory.popLast() else {
+        gameHistory.removeLast(1)
+
+        guard let restoredState = gameHistory.last else {
             return
         }
 
         self.currentRound = restoredState.currentRound
         self.handCards = restoredState.handCards
         self.cards = restoredState.cards
-        self.lastAction = restoredState.lastAction
     }
 }

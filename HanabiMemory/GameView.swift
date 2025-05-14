@@ -34,13 +34,19 @@ struct GameView: View {
         .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if focusCard == nil {
-                actionBar
+            if isPresentingHistory {
+                HistoryView(history: gameModel.gameHistory)
+                    .frame(height: 100)
+            } else {
+                if focusCard == nil {
+                    actionBar
+                }
             }
         }
         .overlay(alignment: .topLeading) {
             HStack {
                 undoButton
+                showHistoryButton
                 opacityToggle
             }
             .buttonStyle(.bordered)
@@ -235,7 +241,7 @@ struct GameView: View {
                 isPresentingUndoConfirmation = true
             }
             .confirmationDialog(
-                gameModel.lastAction,
+                gameModel.gameHistory.last?.lastAction ?? "",
                 isPresented: $isPresentingUndoConfirmation,
                 titleVisibility: .visible
             ) {
@@ -266,7 +272,19 @@ struct GameView: View {
             }
         }
     }
-    
+
+    @State private var isPresentingHistory = false
+
+    @ViewBuilder private var showHistoryButton: some View {
+        if focusCard == nil && selectingTip == nil {
+            Button("Show history") {
+                withAnimation {
+                    isPresentingHistory.toggle()
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var newGameButton: some View {
         if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
             Button("New game") {
