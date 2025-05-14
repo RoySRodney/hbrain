@@ -87,6 +87,11 @@ struct GameView: View {
                     Text("Chop")
                         .italic()
                 }
+                if gameModel.wasInStartingHand(card) {
+                    Text("Starting hand")
+                        .italic()
+                        .font(.caption2)
+                }
 
                 let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
 
@@ -225,7 +230,7 @@ struct GameView: View {
     }
 
     @ViewBuilder private var undoButton: some View {
-        if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
+        if gameModel.gameHistory.count > 1 && focusCard == nil && selectingTip == nil {
             Button("Undo", systemImage: "arrow.uturn.backward.circle") {
                 isPresentingUndoConfirmation = true
             }

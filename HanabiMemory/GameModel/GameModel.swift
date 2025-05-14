@@ -72,6 +72,9 @@ extension GameModel: GameInteractor {
         while handCards.count < handSize {
             drawNewCard()
         }
+
+        lastAction = "Started game."
+        saveCurrentRound()
     }
 
     func playCard(id: Card.ID) {
