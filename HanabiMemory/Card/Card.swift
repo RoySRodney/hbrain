@@ -27,6 +27,8 @@ struct Card: Identifiable, Codable, Hashable {
     }
 }
 
+// MARK: - Rank Hints
+
 extension Card {
     struct RankHintViewModel: Hashable {
         let rank: Note.Rank
@@ -70,6 +72,8 @@ extension Card {
         return Set(unfilteredTips).sorted()
     }
 }
+
+// MARK: - Suite Hints
 
 extension Card {
     struct SuiteHintViewModel: Hashable {
@@ -136,6 +140,8 @@ extension Card {
         return tips.sorted()
     }
 }
+
+// MARK: Implicit Hints
 
 extension Card {
     struct ImplicitHintViewModel: Hashable {
@@ -218,6 +224,8 @@ extension Card {
     }
 }
 
+// MARK: remainingPossibilities
+
 extension Card {
     var remainingPossibilities: [(Note.Suite, Note.Rank)] {
         let allPossibilities = Note.Suite.allCases.flatMap { suite in
@@ -257,6 +265,8 @@ extension Card {
     }
 }
 
+// MARK: Sorting
+
 extension Card.SuiteHintViewModel: Comparable {
     static func < (lhs: Card.SuiteHintViewModel, rhs: Card.SuiteHintViewModel) -> Bool {
         if lhs.isNegativeTip && !rhs.isNegativeTip {
@@ -292,6 +302,10 @@ extension Card.RankHintViewModel: Comparable {
 
         if rhs.isNegativeTip && !lhs.isNegativeTip {
             return false
+        }
+
+        if lhs.rank == rhs.rank {
+            return lhs.touchedWhileChop
         }
 
         return lhs.rank < rhs.rank
