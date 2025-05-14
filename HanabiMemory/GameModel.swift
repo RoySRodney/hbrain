@@ -14,15 +14,7 @@ typealias Round = Int
 
 @Observable
 class GameModel {
-    init() {
-        TiltObserver.shared
-            .$isTiltDisabled
-            .receive(on: DispatchQueue.main)
-            .sink {
-                self.isTiltDisabled = $0
-            }
-            .store(in: &cancellables)
-    }
+    init() {}
 
     private(set) var currentRound: Round = 1
     /// All cards tracked by the game so far
@@ -35,8 +27,6 @@ class GameModel {
 
     private(set) var lastAction: String = ""
 
-    /// Set-only because observing SoT
-    private(set) var isTiltDisabled: Bool = TiltObserver.shared.isTiltDisabled
 
     @ObservationIgnored
     private var cancellables = Set<AnyCancellable>()

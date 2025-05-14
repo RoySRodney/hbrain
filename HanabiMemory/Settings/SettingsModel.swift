@@ -1,0 +1,17 @@
+//
+//  SettingsModel.swift
+//  HanabiMemory
+//
+//  Created by Rodney, Roy on 14.05.25.
+//
+
+import SwiftUI
+
+@Observable
+class SettingsModel {
+    public static var shared: SettingsModel = .init()
+
+    private init() {}
+    
+    var tiltSetting: TiltSetting = .tiltHidesAll
+}

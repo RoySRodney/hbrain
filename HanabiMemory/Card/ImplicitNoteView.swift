@@ -35,7 +35,6 @@ struct ImplicitNoteView: View {
             RoundedRectangle(cornerRadius: 8)
                 .foregroundStyle(suites.first?.color ?? .clear)
         }
-
     }
 }
 

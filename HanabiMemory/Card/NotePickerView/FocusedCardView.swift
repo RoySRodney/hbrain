@@ -17,52 +17,8 @@ struct FocusedCardView: View {
 
     var body: some View {
         HStack {
-            ScrollView {
-                HStack {
-                    let remainingPossibilities = focusCard.remainingPossibilities
-
-                    ForEach(Note.Suite.allCases, id: \.self) { suite in
-                        let isAvailable = remainingPossibilities.contains { validSuite, validRank in
-                            validSuite == suite
-                        }
-                        if isAvailable {
-                            VStack {
-                                ForEach(Note.Rank.allCases, id: \.self) { rank in
-                                    let isAvailable = remainingPossibilities.contains { validSuite, validRank in
-                                        validSuite == suite && validRank == rank
-                                    }
-
-                                    if isAvailable {
-                                        tipPicker(suite: suite, rank: rank)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .scrollClipDisabled()
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Button("Close") {
-                        self.onDismiss()
-                    }
-                    Spacer()
-                    Button("Remove all", systemImage: "trash") {
-                        self.focusCard.notes.removeAll(where: {
-                            switch $0.hint {
-                            case .implicit:
-                                true
-                            default:
-                                false
-                            }
-                        })
-                    }
-                }
-            }
-            .padding(.trailing, 8)
+            notesSelection
+                .padding(.trailing, 8)
 
             CardView(card: focusCard)
                 .onTapGesture {
@@ -80,51 +36,66 @@ struct FocusedCardView: View {
         }
     }
 
-    @ViewBuilder private func tipPicker(suite: Note.Suite, rank: Note.Rank) -> some View {
-        Button {
-            if focusCard.notes.contains(where: { note in
-                if case .implicit(suite, rank) = note.hint {
-                    true
-                } else {
-                    false
+    @ViewBuilder private var notesSelection: some View {
+        ScrollView {
+            HStack {
+                ForEach(Note.Suite.allCases, id: \.self) {
+                    suiteColumn($0)
                 }
-            }) {
-                self.focusCard.notes.removeAll(where: { note in
-                    if case .implicit(suite, rank) = note.hint {
-                        true
-                    } else {
-                        false
-                    }
-                })
-            } else {
-                self.focusCard.notes.append(
-                    Note(
-                        round: 0,
-                        touchedWhileChop: false,
-                        hint: .implicit(suite, rank)
-                    )
-                )
+                Spacer()
             }
-        } label: {
-            ImplicitNotePickerView(rank: rank, suite: suite)
-                .overlay {
-                    let isSelected = focusCard.notes.contains { note in
-                        switch note.hint {
-                        case .implicit(suite, rank):
+            .frame(maxWidth: .infinity)
+        }
+        .scrollClipDisabled()
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Button("Close") {
+                    self.onDismiss()
+                }
+                Spacer()
+                Button("Remove all", systemImage: "trash") {
+                    self.focusCard.notes.removeAll(where: {
+                        switch $0.hint {
+                        case .implicit:
                             true
                         default:
                             false
                         }
-                    }
-
-                    if isSelected {
-                        Capsule()
-                            .stroke(Color.black)
-                            .opacity(visibilityViewModel.opacity)
-                    }
+                    })
                 }
+            }
         }
-        .tint(.black)
+    }
+
+    @ViewBuilder private func suiteColumn(_ suite: Note.Suite) -> some View {
+        let isSuiteAvailable = focusCard.remainingPossibilities
+            .contains { validSuite, validRank in
+                validSuite == suite
+            }
+
+        if isSuiteAvailable {
+            VStack {
+                ForEach(Note.Rank.allCases, id: \.self) {
+                    noteSelectionItem(suite, $0)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func noteSelectionItem(_ suite: Note.Suite, _ rank: Note.Rank) -> some View {
+
+        let isAvailable = focusCard.remainingPossibilities
+            .contains { validSuite, validRank in
+                validSuite == suite && validRank == rank
+            }
+
+        if isAvailable {
+            ImplicitNotePickerView(
+                rank: rank,
+                suite: suite,
+                notes: $focusCard.notes
+            )
+        }
     }
 }
 

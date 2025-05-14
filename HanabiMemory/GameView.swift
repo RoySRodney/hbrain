@@ -125,7 +125,7 @@ struct GameView: View {
                                     selectingCardToPlay = false
                                     gameModel.playCard(id: card.id)
                                 }
-                            } label: {
+                        } label: {
                                 RoundedRectangle(cornerRadius: 8)
                                     .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
                                     .opacity(0.9)
@@ -230,13 +230,21 @@ struct GameView: View {
         }
     }
 
+    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+
     @ViewBuilder private var opacityToggle: some View {
+        @Bindable var settingsModel = settingsModel
+
         if focusCard == nil && selectingTip == nil {
-            Button(
-                gameModel.isTiltDisabled ? "Notes always visible" : "Tilt hides notes",
-                systemImage: gameModel.isTiltDisabled ? "eye.fill" : "eye.slash.fill"
-            ) {
-                TiltObserver.shared.isTiltDisabled.toggle()
+            Picker(selection: $settingsModel.tiltSetting) {
+                ForEach(TiltSetting.allCases, id: \.self) {
+                    Label($0.title, systemImage: $0.systemImageName)
+                }
+            } label: {
+                Label(
+                    settingsModel.tiltSetting.title,
+                    systemImage: settingsModel.tiltSetting.systemImageName
+                )
             }
         }
     }

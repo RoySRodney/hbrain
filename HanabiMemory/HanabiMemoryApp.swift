@@ -10,6 +10,7 @@ import SwiftUI
 @main
 struct HanabiMemoryApp: App {
     @State private var gameModel = GameModel()
+    @State private var settingsModel = SettingsModel.shared
 
     var body: some Scene {
         WindowGroup {
@@ -21,6 +22,7 @@ struct HanabiMemoryApp: App {
                 UIApplication.shared.isIdleTimerDisabled = true
                 TiltObserver.shared.startDeviceMotion()
             }
+            .environment(settingsModel)
         }
     }
 }
