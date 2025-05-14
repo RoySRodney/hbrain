@@ -38,7 +38,6 @@ private extension Note.Suite {
         } else {
             return suiteTips.contains(self)
         }
-
     }
 }
 
