@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct GameView: View {
+    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+
     var gameModel: GameModel
 
     @Namespace private var gameViewNamespace
@@ -34,14 +36,20 @@ struct GameView: View {
         .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if focusCard == nil {
-                actionBar
+            if isPresentingHistory {
+                HistoryView(history: gameModel.gameHistory)
+                    .frame(height: 100)
+            } else {
+                if focusCard == nil {
+                    actionBar
+                }
             }
         }
         .overlay(alignment: .topLeading) {
             HStack {
                 undoButton
-                opacityToggle
+                showHistoryButton
+                settingsButton
             }
             .buttonStyle(.bordered)
             .padding()
@@ -83,9 +91,14 @@ struct GameView: View {
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
             VStack {
-                if gameModel.isChop(card: card) {
+                if settingsModel.chopSetting && gameModel.isChop(card: card) {
                     Text("Chop")
                         .italic()
+                }
+                if settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) {
+                    Text("Starting hand")
+                        .italic()
+                        .font(.caption2)
                 }
 
                 let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
@@ -105,18 +118,8 @@ struct GameView: View {
                     )
                     .overlay {
                         if selectingTip != nil {
-                            Button {
-                                if selectingCardsForTip.contains(card.id) {
-                                    selectingCardsForTip.remove(card.id)
-                                } else {
-                                    selectingCardsForTip.insert(card.id)
-                                }
-                            } label: {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                                    .opacity(0.9)
-                            }
-                            .disabled(!isPlayable)
+                            selectingTipOverlay(card: card)
+                                .disabled(!isPlayable)
                         }
 
                         if selectingCardToPlay {
@@ -125,7 +128,7 @@ struct GameView: View {
                                     selectingCardToPlay = false
                                     gameModel.playCard(id: card.id)
                                 }
-                            } label: {
+                        } label: {
                                 RoundedRectangle(cornerRadius: 8)
                                     .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
                                     .opacity(0.9)
@@ -134,6 +137,29 @@ struct GameView: View {
                     }
                     .opacity(selectingTip == nil || isPlayable ? 1 : 0.5)
                     .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+            }
+        }
+    }
+
+    @ViewBuilder private func selectingTipOverlay(card: Card) -> some View {
+        let isRequired = selectingTip?.isRequiredFor(card: card) ?? false
+
+        Button {
+            if selectingCardsForTip.contains(card.id) {
+                if !isRequired {
+                    selectingCardsForTip.remove(card.id)
+                }
+            } else {
+                selectingCardsForTip.insert(card.id)
+            }
+        } label: {
+            RoundedRectangle(cornerRadius: 8)
+                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
+                .opacity(0.9)
+        }
+        .onAppear {
+            if isRequired {
+                selectingCardsForTip.insert(card.id)
             }
         }
     }
@@ -212,12 +238,12 @@ struct GameView: View {
     }
 
     @ViewBuilder private var undoButton: some View {
-        if !gameModel.gameHistory.isEmpty && focusCard == nil && selectingTip == nil {
+        if gameModel.gameHistory.count > 1 && focusCard == nil && selectingTip == nil {
             Button("Undo", systemImage: "arrow.uturn.backward.circle") {
                 isPresentingUndoConfirmation = true
             }
             .confirmationDialog(
-                gameModel.lastAction,
+                gameModel.gameHistory.last?.lastAction ?? "",
                 isPresented: $isPresentingUndoConfirmation,
                 titleVisibility: .visible
             ) {
@@ -230,17 +256,32 @@ struct GameView: View {
         }
     }
 
-    @ViewBuilder private var opacityToggle: some View {
+    @State private var isPresentingSettings = false
+
+    @ViewBuilder private var settingsButton: some View {
         if focusCard == nil && selectingTip == nil {
-            Button(
-                gameModel.isTiltDisabled ? "Notes always visible" : "Tilt hides notes",
-                systemImage: gameModel.isTiltDisabled ? "eye.fill" : "eye.slash.fill"
-            ) {
-                TiltObserver.shared.isTiltDisabled.toggle()
+            Image(systemName: "gear")
+                .onTapGesture {
+                    isPresentingSettings.toggle()
+                }
+                .sheet(isPresented: $isPresentingSettings) {
+                    SettingsView()
+                }
+        }
+    }
+
+    @State private var isPresentingHistory = false
+
+    @ViewBuilder private var showHistoryButton: some View {
+        if focusCard == nil && selectingTip == nil {
+            Button(isPresentingHistory ? "Hide history" : "Show history") {
+                withAnimation {
+                    isPresentingHistory.toggle()
+                }
             }
         }
     }
-    
+
     @ViewBuilder private var newGameButton: some View {
         if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
             Button("New game") {

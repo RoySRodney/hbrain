@@ -20,7 +20,6 @@ class TiltObserver: ObservableObject {
     var timer: Timer?
 
     var tiltOpacity: CurrentValueSubject<CGFloat, Never> = .init(0)
-    @Published var isTiltDisabled = false
 
     func startDeviceMotion() {
         let interval: Double = 1.0 / 20 // (1 / times per second)

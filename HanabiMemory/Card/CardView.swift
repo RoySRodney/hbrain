@@ -15,9 +15,10 @@ class CardViewVisibilityViewModel: ObservableObject {
         TiltObserver.shared.tiltOpacity
             .receive(on: DispatchQueue.main)
             .map { opacity in
-                if TiltObserver.shared.isTiltDisabled {
+                switch SettingsModel.shared.tiltSetting {
+                case .alwaysVisible:
                     1
-                } else {
+                case .tiltHidesAll, .selectionButtonVisible:
                     opacity
                 }
             }
@@ -25,8 +26,6 @@ class CardViewVisibilityViewModel: ObservableObject {
     }
 
     @Published var opacity: CGFloat = 0
-
-    var cancleables = Set<AnyCancellable>()
 }
 
 struct CardView: View {
