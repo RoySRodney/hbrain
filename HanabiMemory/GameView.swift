@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct GameView: View {
+    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+
     var gameModel: GameModel
 
     @Namespace private var gameViewNamespace
@@ -89,11 +91,11 @@ struct GameView: View {
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
             VStack {
-                if gameModel.isChop(card: card) {
+                if settingsModel.chopSetting && gameModel.isChop(card: card) {
                     Text("Chop")
                         .italic()
                 }
-                if gameModel.wasInStartingHand(card) {
+                if settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) {
                     Text("Starting hand")
                         .italic()
                         .font(.caption2)

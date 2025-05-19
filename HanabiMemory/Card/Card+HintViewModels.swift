@@ -35,7 +35,7 @@ extension Card {
             case let .explicitHint(.rank(rank)):
                 RankHintViewModel(
                     rank: rank,
-                    touchedWhileChop: note.touchedWhileChop,
+                    touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
                     isNegativeTip: false
                 )
             case let .negativeHint(.rank(rank)):
@@ -70,7 +70,7 @@ extension Card {
             case .explicitHint(.suite(let suite)):
                 SuiteHintViewModel(
                     suite: suite,
-                    touchedWhileChop: note.touchedWhileChop,
+                    touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
                     isNegativeTip: false
                 )
             case .negativeHint(.suite(let suite)):
