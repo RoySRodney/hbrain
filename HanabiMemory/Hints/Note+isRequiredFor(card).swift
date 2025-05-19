@@ -31,7 +31,7 @@ private extension Note.Suite {
             }
         )
 
-        let isMultiVariant = true // Explicit change for later lmao
+        let isMultiVariant = SettingsModel.shared.multiSetting
 
         if isMultiVariant {
             return suiteTips.contains(self) || suiteTips.count > 1

@@ -96,6 +96,11 @@ extension Card {
             }
         }
 
+        guard SettingsModel.shared.multiSetting else {
+            // Skip multi implications if multi is off :)
+            return tips.sorted()
+        }
+
         if includedSuites.count <= 1 && !excludedSuites.isEmpty {
             // Not multi - add negative tips with "not multi"
             tips.insert(

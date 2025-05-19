@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct FocusedCardView: View {
+    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+
     let gameViewNamespace: Namespace.ID
     let onDismiss: () -> Void
 
@@ -40,7 +42,9 @@ struct FocusedCardView: View {
         ScrollView {
             HStack {
                 ForEach(Note.Suite.allCases, id: \.self) {
-                    suiteColumn($0)
+                    if $0 != .multi || settingsModel.multiSetting {
+                        suiteColumn($0)
+                    }
                 }
                 Spacer()
             }
