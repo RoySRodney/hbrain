@@ -47,7 +47,7 @@ struct GameView: View {
             HStack {
                 undoButton
                 showHistoryButton
-                opacityToggle
+                settingsButton
             }
             .buttonStyle(.bordered)
             .padding()
@@ -254,22 +254,17 @@ struct GameView: View {
         }
     }
 
-    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+    @State private var isPresentingSettings = false
 
-    @ViewBuilder private var opacityToggle: some View {
-        @Bindable var settingsModel = settingsModel
-
+    @ViewBuilder private var settingsButton: some View {
         if focusCard == nil && selectingTip == nil {
-            Picker(selection: $settingsModel.tiltSetting) {
-                ForEach(TiltSetting.allCases, id: \.self) {
-                    Label($0.title, systemImage: $0.systemImageName)
+            Image(systemName: "gear")
+                .onTapGesture {
+                    isPresentingSettings.toggle()
                 }
-            } label: {
-                Label(
-                    settingsModel.tiltSetting.title,
-                    systemImage: settingsModel.tiltSetting.systemImageName
-                )
-            }
+                .sheet(isPresented: $isPresentingSettings) {
+                    SettingsView()
+                }
         }
     }
 
@@ -277,7 +272,7 @@ struct GameView: View {
 
     @ViewBuilder private var showHistoryButton: some View {
         if focusCard == nil && selectingTip == nil {
-            Button("Show history") {
+            Button(isPresentingHistory ? "Hide history" : "Show history") {
                 withAnimation {
                     isPresentingHistory.toggle()
                 }

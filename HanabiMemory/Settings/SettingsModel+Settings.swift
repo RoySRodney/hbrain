@@ -8,7 +8,8 @@
 
 import SwiftUI
 
-enum TiltSetting: Hashable, CaseIterable {
+extension SettingsModel {
+    enum TiltSetting: Hashable, CaseIterable {
         case alwaysVisible, tiltHidesAll, selectionButtonVisible
 
         var title: String {
@@ -33,3 +34,8 @@ enum TiltSetting: Hashable, CaseIterable {
             }
         }
     }
+
+    typealias ChopSetting = Bool
+    typealias MultiSetting = Bool
+    typealias MarkStartingHandSetting = Bool
+}

@@ -8,14 +8,58 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(SettingsModel.self) var settingsModel: SettingsModel
+
     var body: some View {
+        @Bindable var settingsModel = settingsModel
+
         Form {
-            Text("Hello, World!")
-            // mark game starting cards
-            // select tilt behaviour
-            // toggle chop
-            // select variants (toggle multi for now)
+            Section("UI") {
+                tiltPicker
+            }
+
+            Section("Convention aides") {
+                chopToggle
+                markStartingHandToggle
+            }
+
+            Section("Game variants") {
+                multiToggle
+            }
         }
+    }
+
+    @ViewBuilder private var tiltPicker: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Picker(selection: $settingsModel.tiltSetting) {
+            ForEach(SettingsModel.TiltSetting.allCases, id: \.self) {
+                Label($0.title, systemImage: $0.systemImageName)
+            }
+        } label: {
+            Label(
+                settingsModel.tiltSetting.title,
+                systemImage: settingsModel.tiltSetting.systemImageName
+            )
+        }
+    }
+
+    @ViewBuilder private var multiToggle: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Toggle("Multi variant", isOn: $settingsModel.multiSetting)
+    }
+
+    @ViewBuilder private var chopToggle: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Toggle("Mark chop?", isOn: $settingsModel.chopSetting)
+    }
+
+    @ViewBuilder private var markStartingHandToggle: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Toggle("Mark starting hand?", isOn: $settingsModel.markStartingHandSetting)
     }
 }
 
@@ -23,5 +67,6 @@ struct SettingsView: View {
     Color.clear
         .sheet(isPresented: .constant(true)) {
             SettingsView()
+                .environment(SettingsModel.shared)
         }
 }
