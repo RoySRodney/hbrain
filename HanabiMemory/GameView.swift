@@ -57,7 +57,9 @@ struct GameView: View {
                     settingsButton
                     Spacer()
 
-                    newGameButton
+                    if !settingsModel.isShowingHistory {
+                        newGameButton
+                    }
                 }
             }
             .buttonStyle(.bordered)

@@ -10,12 +10,24 @@ import SwiftUI
 struct HistoryView: View {
     var history: GameModel.GameHistory
 
+    private let scrollEndId = "SCROLL_END"
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack {
-                ForEach(history, id: \.self) { round in
-                    Text(round.lastAction)
-                        .background(.secondary, in: Capsule())
+            ScrollViewReader { proxy in
+                HStack {
+                    ForEach(history, id: \.self) { round in
+                        Text(round.lastAction)
+                            .padding(8)
+                            .background(.tertiary, in: Capsule())
+                    }
+                    Color.clear
+                        .id(scrollEndId)
+                }
+                .onAppear {
+                    withAnimation {
+                        proxy.scrollTo(scrollEndId, anchor: .trailing)
+                    }
                 }
             }
         }
