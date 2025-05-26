@@ -16,6 +16,7 @@ extension Card {
         /// This tip was given to a chop :)
         var touchedWhileChop: Bool
         let isNegativeTip: Bool
+        let givenInRound: Round?
     }
 
     var rankTips: [RankHintViewModel] {
@@ -36,14 +37,16 @@ extension Card {
                 RankHintViewModel(
                     rank: rank,
                     touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
-                    isNegativeTip: false
+                    isNegativeTip: false,
+                    givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
             case let .negativeHint(.rank(rank)):
                 hasExplicitRankHint ?
                 nil : RankHintViewModel(
                     rank: rank,
                     touchedWhileChop: false, // negative tips are untouched
-                    isNegativeTip: true
+                    isNegativeTip: true,
+                    givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
             default:
                 nil
@@ -62,6 +65,7 @@ extension Card {
         /// This tip was given to a chop :)
         var touchedWhileChop: Bool
         let isNegativeTip: Bool
+        let givenInRound: Round?
     }
 
     var suiteTips: [SuiteHintViewModel] {
@@ -71,13 +75,15 @@ extension Card {
                 SuiteHintViewModel(
                     suite: suite,
                     touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
-                    isNegativeTip: false
+                    isNegativeTip: false,
+                    givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
             case .negativeHint(.suite(let suite)):
                 SuiteHintViewModel(
                     suite: suite,
                     touchedWhileChop: false,  // negative tips are untouched
-                    isNegativeTip: true
+                    isNegativeTip: true,
+                    givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
             default:
                 nil
@@ -107,7 +113,8 @@ extension Card {
                 SuiteHintViewModel(
                     suite: .multi,
                     touchedWhileChop: false, // implicit multi can not be traced to any touch
-                    isNegativeTip: true
+                    isNegativeTip: true,
+                    givenInRound: nil
                 )
             )
         }
@@ -118,7 +125,8 @@ extension Card {
                 SuiteHintViewModel(
                     suite: .multi,
                     touchedWhileChop: false, // implicit multi can not be traced to any touch
-                    isNegativeTip: false
+                    isNegativeTip: false,
+                    givenInRound: nil
                 )
             )
         }

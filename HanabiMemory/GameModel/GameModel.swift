@@ -110,8 +110,6 @@ extension GameModel: GameInteractor {
             }
         }
 
-        currentRound += 1
-
         let lastAction = switch cardIds.count {
         case 0: hint.description + " touching no cards."
         case 1: hint.description + " touching card in slot " + cardIds.map {
@@ -156,5 +154,10 @@ extension GameModel: GameInteractor {
         self.currentRound = restoredState.currentRound
         self.handCards = restoredState.handCards
         self.cards = restoredState.cards
+    }
+
+    func giveTip() {
+        self.currentRound += 1
+        self.saveCurrentRound(lastAction: "Gave tip")
     }
 }

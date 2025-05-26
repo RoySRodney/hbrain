@@ -36,7 +36,7 @@ struct GameView: View {
         .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isPresentingHistory {
+            if settingsModel.isShowingHistory {
                 HistoryView(history: gameModel.gameHistory)
                     .frame(height: 100)
             } else {
@@ -45,23 +45,30 @@ struct GameView: View {
                 }
             }
         }
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .top) {
             HStack {
-                undoButton
-                showHistoryButton
-                settingsButton
+                if focusCard == nil && selectingTip == nil {
+                    Text("Round \(gameModel.currentRound)")
+                        .contentTransition(.numericText())
+                        .animation(.default, value: gameModel.currentRound)
+                    undoButton
+                    showHistoryButton
+                    giveTipButton
+                    settingsButton
+                    Spacer()
+
+                    newGameButton
+                }
             }
             .buttonStyle(.bordered)
-            .padding()
+            .padding(.bottom)
         }
         .background(Color.secondary)
         .onChange(of: selectingTip) {
             selectingCardsForTip = []
         }
         .tint(.black)
-        .overlay(alignment: .topTrailing) {
-            newGameButton
-        }
+        .environment(gameModel)
     }
 
     // MARK: - Cards
@@ -238,7 +245,7 @@ struct GameView: View {
     }
 
     @ViewBuilder private var undoButton: some View {
-        if gameModel.gameHistory.count > 1 && focusCard == nil && selectingTip == nil {
+        if gameModel.gameHistory.count > 1 {
             Button("Undo", systemImage: "arrow.uturn.backward.circle") {
                 isPresentingUndoConfirmation = true
             }
@@ -259,31 +266,31 @@ struct GameView: View {
     @State private var isPresentingSettings = false
 
     @ViewBuilder private var settingsButton: some View {
-        if focusCard == nil && selectingTip == nil {
-            Image(systemName: "gear")
-                .onTapGesture {
-                    isPresentingSettings.toggle()
-                }
-                .sheet(isPresented: $isPresentingSettings) {
-                    SettingsView()
-                }
-        }
+        Image(systemName: "gear")
+            .onTapGesture {
+                isPresentingSettings.toggle()
+            }
+            .sheet(isPresented: $isPresentingSettings) {
+                SettingsView()
+            }
     }
 
-    @State private var isPresentingHistory = false
-
     @ViewBuilder private var showHistoryButton: some View {
-        if focusCard == nil && selectingTip == nil {
-            Button(isPresentingHistory ? "Hide history" : "Show history") {
-                withAnimation {
-                    isPresentingHistory.toggle()
-                }
+        Button(settingsModel.isShowingHistory ? "Hide history" : "Show history") {
+            withAnimation {
+                settingsModel.isShowingHistory.toggle()
             }
         }
     }
 
+    @ViewBuilder private var giveTipButton: some View {
+        Button("Give tip") {
+            gameModel.giveTip()
+        }
+    }
+
     @ViewBuilder private var newGameButton: some View {
-        if focusCard == nil, selectingTip == nil, selectingCardToPlay == false {
+        if selectingCardToPlay == false {
             Button("New game") {
                 isPresentingNewGameMenu.toggle()
             }

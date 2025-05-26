@@ -17,4 +17,5 @@ class SettingsModel {
     var chopSetting: ChopSetting = true
     var multiSetting: MultiSetting = true
     var markStartingHandSetting: MarkStartingHandSetting = true
+    var isShowingHistory = false
 }

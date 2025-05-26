@@ -29,6 +29,7 @@ class CardViewVisibilityViewModel: ObservableObject {
 }
 
 struct CardView: View {
+    @Environment(GameModel.self) var gameModel: GameModel
     @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
     var card: Card
 
@@ -37,7 +38,7 @@ struct CardView: View {
             .overlay {
                 ZStack {
                     VStack {
-                        colorsOverlay
+                        suitesOverlay
                         implicitsOverlay
                             .opacity(visibilityViewModel.opacity)
                         ranksOverlay
@@ -63,54 +64,8 @@ struct CardView: View {
 
     @ViewBuilder private var ranksOverlay: some View {
         ViewThatFits {
-            HStack(spacing: 4) {
-                ForEach(card.rankTips, id: \.self) { rankTip in
-                    if rankTip.isNegativeTip {
-                        Image(systemName: "circle.slash")
-                            .resizable()
-                            .scaledToFit()
-                            .opacity(0.5)
-                            .background {
-                                Text(rankTip.rank.description)
-                                    .padding(.horizontal, 5)
-                            }
-                            .padding(.horizontal, -1)
-                    } else {
-                        VStack(spacing: 0) {
-                            Text(rankTip.rank.description)
-                                .font(.title)
-                            if rankTip.touchedWhileChop {
-                                Text("C")
-                            }
-                        }
-                    }
-                }
-            }
-
-            HStack(spacing: 2) {
-                ForEach(card.rankTips, id: \.self) { rankTip in
-                    if rankTip.isNegativeTip {
-                        Image(systemName: "circle.slash")
-                            .resizable()
-                            .scaledToFit()
-                            .opacity(0.5)
-                            .background {
-                                Text(rankTip.rank.description)
-                                    .font(.footnote)
-                                    .padding(.horizontal, 1)
-                            }
-                            .padding(.horizontal, -1)
-                    } else {
-                        VStack(spacing: 0) {
-                            Text(rankTip.rank.description)
-                                .font(.title)
-                            if rankTip.touchedWhileChop {
-                                Text("C")
-                            }
-                        }
-                    }
-                }
-            }
+            rankTips(isMini: false)
+            rankTips(isMini: true)
         }
         .fontWeight(.semibold)
         .frame(maxHeight: 20, alignment: .bottom)
@@ -121,16 +76,46 @@ struct CardView: View {
         )
     }
 
-    @ViewBuilder private var colorsOverlay: some View {
+    @ViewBuilder private func rankTips(isMini: Bool) -> some View {
+        HStack(spacing: isMini ? 2 : 4) {
+            ForEach(card.rankTips, id: \.self) { rankTip in
+                if rankTip.isNegativeTip {
+                    Image(systemName: "circle.slash")
+                        .resizable()
+                        .scaledToFit()
+                        .opacity(0.5)
+                        .background {
+                            Text(rankTip.rank.description)
+                                .font(isMini ? .footnote : nil)
+                                .padding(.horizontal, isMini ? 1 : 5)
+                        }
+                        .padding(.horizontal, -1)
+                } else {
+                    VStack(spacing: 0) {
+                        Text(rankTip.rank.description)
+                            .font(.title)
+                        if rankTip.touchedWhileChop {
+                            Text("C")
+                        }
+                        if let givenInRound = rankTip.givenInRound {
+                            Text("\(givenInRound)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var suitesOverlay: some View {
         ViewThatFits {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(card.suiteTips, id: \.self) {
-                    colorView($0)
+                    defaultSuiteView($0)
                 }
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(card.suiteTips, id: \.self) {
-                    miniColorView($0)
+                    miniSuiteView($0)
                 }
             }
             VStack(spacing: 0) {
@@ -138,14 +123,14 @@ struct CardView: View {
                     ForEach(card.suiteTips.enumerated().filter {
                         $0.0 % 2 == 0
                     }, id: \.1.self) {
-                        miniColorView($0.1)
+                        miniSuiteView($0.1)
                     }
                 }
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(card.suiteTips.enumerated().filter {
                         $0.0 % 2 == 1
                     }, id: \.1.self) {
-                        miniColorView($0.1)
+                        miniSuiteView($0.1)
                     }
                 }
             }
@@ -157,40 +142,29 @@ struct CardView: View {
         )
     }
 
-    @ViewBuilder private func colorView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
-        VStack(spacing: 0) {
-            suiteTip.suite.icon
-                .resizable()
-                .scaledToFit()
-                .frame(height: 30)
-                .fixedSize()
-                .padding(4)
-                .background(suiteTip.suite.color, in: Circle())
-                .padding(2)
-                .overlay {
-                    if suiteTip.isNegativeTip {
-                        Image(systemName: "circle.slash")
-                            .resizable()
-                            .scaledToFit()
-                            .opacity(0.5)
-                    }
-                }
-            if suiteTip.touchedWhileChop {
-                Text("C")
-            }
-        }
+    @ViewBuilder private func defaultSuiteView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
+        suiteView(suiteTip, height: 30, backgroundPadding: 4, padding: 2)
     }
 
-    @ViewBuilder private func miniColorView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
+    @ViewBuilder private func miniSuiteView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
+        suiteView(suiteTip, height: 15, backgroundPadding: 2, padding: 2)
+    }
+
+    @ViewBuilder private func suiteView(
+        _ suiteTip: Card.SuiteHintViewModel,
+        height: CGFloat,
+        backgroundPadding: CGFloat,
+        padding: CGFloat
+    ) -> some View {
         VStack(spacing: 0) {
             suiteTip.suite.icon
                 .resizable()
                 .scaledToFit()
-                .frame(height: 15)
+                .frame(height: height)
                 .fixedSize()
-                .padding(2)
+                .padding(backgroundPadding)
                 .background(suiteTip.suite.color, in: Circle())
-                .padding(2)
+                .padding(padding)
                 .overlay {
                     if suiteTip.isNegativeTip {
                         Image(systemName: "circle.slash")
@@ -202,6 +176,9 @@ struct CardView: View {
             if suiteTip.touchedWhileChop {
                 Text("C")
             }
+            if let givenInRound = suiteTip.givenInRound {
+                Text("\(givenInRound)")
+            }
         }
     }
 
@@ -211,6 +188,8 @@ struct CardView: View {
         }
     }
 }
+
+// MARK: - Previews
 
 #Preview(traits: .landscapeLeft) {
     HStack {
@@ -337,4 +316,5 @@ struct CardView: View {
         }
     }
     .padding()
+    .environment(GameModel())
 }

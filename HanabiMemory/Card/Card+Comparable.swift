@@ -18,11 +18,15 @@ extension Card.SuiteHintViewModel: Comparable {
             return false
         }
 
-        if lhs.suite == rhs.suite {
-            return lhs.touchedWhileChop
+        if lhs.suite != rhs.suite {
+            return lhs.suite < rhs.suite
         }
 
-        return lhs.suite < rhs.suite
+        if (lhs.givenInRound ?? 0) != (rhs.givenInRound ?? 0) {
+            return (lhs.givenInRound ?? 0) < (rhs.givenInRound ?? 0)
+        }
+
+        return lhs.touchedWhileChop
     }
 }
 
@@ -44,11 +48,15 @@ extension Card.RankHintViewModel: Comparable {
             return false
         }
 
-        if lhs.rank == rhs.rank {
-            return lhs.touchedWhileChop
+        if lhs.rank != rhs.rank {
+            return lhs.rank < rhs.rank
         }
 
-        return lhs.rank < rhs.rank
+        if (lhs.givenInRound ?? 0) != (rhs.givenInRound ?? 0) {
+            return (lhs.givenInRound ?? 0) < (rhs.givenInRound ?? 0)
+        }
+
+        return lhs.touchedWhileChop
     }
 }
 

@@ -24,6 +24,9 @@ protocol GameInteractor {
     /// Updates the selected card without affecting any others (e.g for implicit hints)
     func updateCard(card: Card)
 
+    /// Give another player a tip - advance the round without doing anything
+    func giveTip()
+
     func startGame(handSize: Int)
 
     /// Undo last action
