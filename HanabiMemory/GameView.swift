@@ -45,7 +45,7 @@ struct GameView: View {
                 }
             }
         }
-        .overlay(alignment: .top) {
+        .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
                 if focusCard == nil && selectingTip == nil {
                     Text("Round \(gameModel.currentRound)")
@@ -100,15 +100,15 @@ struct GameView: View {
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
             VStack {
-                if settingsModel.chopSetting && gameModel.isChop(card: card) {
-                    Text("Chop")
-                        .italic()
-                }
-                if settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) {
-                    Text("Starting hand")
-                        .italic()
-                        .font(.caption2)
-                }
+                Text("Chop")
+                    .italic()
+                    .opacity(settingsModel.chopSetting && gameModel.isChop(card: card) ? 1 : 0)
+                    .frame(height: 0)
+
+                Text("Starting hand")
+                    .italic()
+                    .font(.caption2)
+                    .opacity(settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) ? 1 : 0)
 
                 let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
 
