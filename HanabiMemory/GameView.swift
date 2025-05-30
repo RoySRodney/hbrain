@@ -106,10 +106,9 @@ struct GameView: View {
     @ViewBuilder private var handContent: some View {
         ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
             VStack {
-                Text("Chop")
-                    .italic()
-                    .opacity(settingsModel.chopSetting && gameModel.isChop(card: card) ? 1 : 0)
-                    .frame(height: 0)
+                if settingsModel.chopSetting {
+                    cardChopContent(card: card)
+                }
 
                 Text("Starting hand")
                     .italic()
@@ -143,7 +142,7 @@ struct GameView: View {
                                     selectingCardToPlay = false
                                     gameModel.playCard(id: card.id)
                                 }
-                        } label: {
+                            } label: {
                                 RoundedRectangle(cornerRadius: 8)
                                     .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
                                     .opacity(0.9)
@@ -154,6 +153,29 @@ struct GameView: View {
                     .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
             }
         }
+    }
+
+    @ViewBuilder private func cardChopContent(card: Card) -> some View {
+        Group {
+            if gameModel.isChop(card: card) {
+                Menu("Chop") {
+                    Button("Chop Move") {
+                        gameModel.setChopMove(for: card, value: true)
+                    }
+                }
+            }
+
+            if card.isChopMoved {
+                Menu("Chop Moved") {
+                    Button("Undo chop move") {
+                        gameModel.setChopMove(for: card, value: false)
+                    }
+                }
+            }
+        }
+        .italic()
+        .frame(height: 0)
+        .disabled(focusCard != nil || selectingTip != nil)
     }
 
     @ViewBuilder private func selectingTipOverlay(card: Card) -> some View {

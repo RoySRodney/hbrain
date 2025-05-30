@@ -14,6 +14,8 @@ struct Card: Identifiable, Codable, Hashable {
     let id: Int
     var notes: [Note] = []
 
+    var isChopMoved = false
+    
     /// A card is active if a tip has matched it
     var isActive: Bool {
         notes.contains {

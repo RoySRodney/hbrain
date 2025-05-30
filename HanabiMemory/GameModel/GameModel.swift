@@ -169,3 +169,33 @@ extension GameModel: GameInteractor {
         self.saveCurrentRound(lastAction: "Gave tip")
     }
 }
+
+// MARK: - Chop
+
+extension GameModel {
+    func isChop(card: Card) -> Bool {
+        isChop(cardId: card.id)
+    }
+
+    func isChop(cardId: Card.ID) -> Bool {
+        resolvedHandCards.firstIndex { $0.id == cardId } == chopPosition
+    }
+
+    var chopPosition: Int? {
+        resolvedHandCards.firstIndex {
+            !$0.isChopMoved &&
+            $0.notes.allSatisfy {
+                !$0.touchesCard
+            }
+        }
+    }
+
+    func setChopMove(for card: Card, value: Bool) {
+        if let index = cards.firstIndex(of: card) {
+            self.cards[index].isChopMoved = value
+        }
+
+        let actionDescription = value ? "Chop moved" : "Undid chop move"
+        saveCurrentRound(lastAction: "\(actionDescription) card slot \(getPositionInHand(of: card.id)) (from left)")
+    }
+}
