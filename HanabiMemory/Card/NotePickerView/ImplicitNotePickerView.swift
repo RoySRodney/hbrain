@@ -90,7 +90,6 @@ struct ImplicitNotePickerView: View {
         notes.append(
             Note(
                 round: 0,
-                touchedWhileChop: false,
                 hint: .implicit(suite, rank)
             )
         )
@@ -100,7 +99,6 @@ struct ImplicitNotePickerView: View {
 #Preview {
     @Previewable @State var notes: [Note] = [.init(
         round: 0,
-        touchedWhileChop: false,
         hint: .implicit(.white, .one)
     )]
 

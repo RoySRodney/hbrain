@@ -17,12 +17,7 @@ struct Card: Identifiable, Codable, Hashable {
     /// A card is active if a tip has matched it
     var isActive: Bool {
         notes.contains {
-            switch $0.hint {
-            case .explicitHint:
-                true
-            default:
-                false
-            }
+            $0.touchesCard
         }
     }
 }

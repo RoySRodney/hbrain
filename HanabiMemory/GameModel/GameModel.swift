@@ -85,25 +85,33 @@ extension GameModel: GameInteractor {
         saveCurrentRound(lastAction: "Played card in slot \(cardPosition) (from left)")
     }
     
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>) {
+    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>, touchCards: Bool = true) {
         let chopPositionBeforeIteration = self.chopPosition
 
         for handCardRef in self.handCards{
             if cardIds.contains(handCardRef) {
+                var note = Note(
+                    round: self.currentRound,
+                    hint: .explicitHint(hint)
+                )
+
+                if !touchCards {
+                    note.modifiers.insert(.noTouch)
+                }
+
+                if chopPositionBeforeIteration == self.handCards.firstIndex(of: handCardRef) {
+                    note.modifiers.insert(.touchedWhileChop)
+                }
+
                 // Touched
                 self.cards[handCardRef].notes.append(
-                    .init(
-                        round: self.currentRound,
-                        touchedWhileChop: chopPositionBeforeIteration == self.handCards.firstIndex(of: handCardRef),
-                        hint: .explicitHint(hint)
-                    )
+                    note
                 )
             } else {
                 // Not touched
                 self.cards[handCardRef].notes.append(
                     .init(
                         round: self.currentRound,
-                        touchedWhileChop: false, // not touched
                         hint: .negativeHint(hint)
                     )
                 )

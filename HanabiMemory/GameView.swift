@@ -60,6 +60,11 @@ struct GameView: View {
                     if !settingsModel.isShowingHistory {
                         newGameButton
                     }
+                } else {
+                    noMarkButton
+                        .padding(.top)
+                        .padding(.leading)
+                    Spacer()
                 }
             }
             .buttonStyle(.bordered)
@@ -68,6 +73,7 @@ struct GameView: View {
         .background(Color.secondary)
         .onChange(of: selectingTip) {
             selectingCardsForTip = []
+            isNoMarkTipModifierEnabled = false
         }
         .tint(.black)
         .environment(gameModel)
@@ -229,7 +235,7 @@ struct GameView: View {
         .overlay {
             if let selectingTip {
                 Button("Confirm tip", systemImage: "checkmark.circle.fill") {
-                    gameModel.markExplicitHint(selectingTip, cardIds: selectingCardsForTip)
+                    gameModel.markExplicitHint(selectingTip, cardIds: selectingCardsForTip, touchCards: !isNoMarkTipModifierEnabled)
                     self.selectingTip = nil
                 }
             }
@@ -288,6 +294,18 @@ struct GameView: View {
     @ViewBuilder private var giveTipButton: some View {
         Button("Give tip") {
             gameModel.giveTip()
+        }
+    }
+
+    @State private var isNoMarkTipModifierEnabled = false
+
+    @ViewBuilder private var noMarkButton: some View {
+        if selectingTip != nil {
+            Toggle(
+                "Don't mark cards",
+                isOn: $isNoMarkTipModifierEnabled
+            )
+            .toggleStyle(.button)
         }
     }
 

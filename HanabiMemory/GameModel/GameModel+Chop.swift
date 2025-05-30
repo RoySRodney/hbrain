@@ -19,12 +19,7 @@ extension GameModel {
     var chopPosition: Int? {
         resolvedHandCards.firstIndex {
             $0.notes.allSatisfy {
-                switch $0.hint {
-                case .implicit, .negativeHint:
-                    return true
-                case .explicitHint:
-                    return false
-                }
+                !$0.touchesCard
             }
         }
     }
