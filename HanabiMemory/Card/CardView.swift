@@ -192,6 +192,8 @@ struct CardView: View {
 // MARK: - Previews
 
 #Preview(traits: .landscapeLeft) {
+    @Previewable @State var gameModel = GameModel()
+    
     HStack {
         CardView(
             card: Card(
@@ -251,9 +253,12 @@ struct CardView: View {
             ]
         ))
     }
+    .environment(gameModel)
 }
 
 #Preview(traits: .sizeThatFitsLayout) {
+    @Previewable @State var gameModel = GameModel()
+
     VStack {
         HStack {
             CardView(
@@ -316,5 +321,5 @@ struct CardView: View {
         }
     }
     .padding()
-    .environment(GameModel())
+    .environment(gameModel)
 }
