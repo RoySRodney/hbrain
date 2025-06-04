@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct FocusedCardView: View {
     @Environment(SettingsModel.self) var settingsModel: SettingsModel
@@ -17,6 +18,11 @@ struct FocusedCardView: View {
 
     @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
 
+    @State private var tips = TipGroup {
+        CardFocusTip()
+        ExitCardFocusTip()
+    }
+
     var body: some View {
         HStack {
             notesSelection
@@ -27,6 +33,7 @@ struct FocusedCardView: View {
                     onDismiss()
                 }
                 .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
+                .popoverTip(tips.currentTip as? CardFocusTip, arrowEdge: .leading)
         }
         .background {
             Color.clear
@@ -56,6 +63,7 @@ struct FocusedCardView: View {
                 Button("Close") {
                     self.onDismiss()
                 }
+                .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
                 Spacer()
                 Button("Remove all", systemImage: "trash") {
                     self.focusCard.notes.removeAll(where: {

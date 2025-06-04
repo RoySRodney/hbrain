@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 @main
 struct HanabiMemoryApp: App {
@@ -23,6 +24,16 @@ struct HanabiMemoryApp: App {
                 TiltObserver.shared.startDeviceMotion()
             }
             .environment(settingsModel)
+        }
+    }
+
+    init() {
+        do {
+            // Configure and load all tips in the app.
+            try Tips.configure()
+        }
+        catch {
+            print("Error initializing tips: \(error)")
         }
     }
 }

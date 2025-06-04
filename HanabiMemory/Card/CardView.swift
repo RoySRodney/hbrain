@@ -193,7 +193,7 @@ struct CardView: View {
 
 #Preview(traits: .landscapeLeft) {
     @Previewable @State var gameModel = GameModel()
-    
+
     HStack {
         CardView(
             card: Card(

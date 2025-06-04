@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct GameView: View {
     @Environment(SettingsModel.self) var settingsModel: SettingsModel
@@ -23,6 +24,12 @@ struct GameView: View {
 
     @State private var isPresentingUndoConfirmation = false
     @State private var isPresentingNewGameMenu = false
+
+    @State private var tips = TipGroup {
+        IntroTip()
+        PlayACardTip()
+        ChopTip()
+    }
 
     var body: some View {
         HStack(alignment: .bottom) {
@@ -77,6 +84,9 @@ struct GameView: View {
         }
         .tint(.black)
         .environment(gameModel)
+        .overlay {
+            TipView(tips.currentTip as? IntroTip)
+        }
     }
 
     // MARK: - Cards
@@ -176,6 +186,7 @@ struct GameView: View {
         .italic()
         .frame(height: 0)
         .disabled(focusCard != nil || selectingTip != nil)
+        .popoverTip(tips.currentTip as? ChopTip)
     }
 
     @ViewBuilder private func selectingTipOverlay(card: Card) -> some View {
@@ -271,6 +282,7 @@ struct GameView: View {
                     self.selectingCardToPlay.toggle()
                 }
             }
+            .popoverTip(tips.currentTip as? PlayACardTip)
         }
     }
 

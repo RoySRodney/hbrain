@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct HistoryView: View {
     var history: GameModel.GameHistory
 
     private let scrollEndId = "SCROLL_END"
+
+    @State private var historyTip = HistoryTip()
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -31,6 +34,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .popoverTip(historyTip)
     }
 }
 
