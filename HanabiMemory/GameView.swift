@@ -277,12 +277,19 @@ struct GameView: View {
 
     @ViewBuilder private var playCardButton: some View {
         if focusCard == nil && selectingTip == nil {
-            Button("Play card") {
-                withAnimation {
-                    self.selectingCardToPlay.toggle()
+                Button {
+                    withAnimation {
+                        self.selectingCardToPlay.toggle()
+                    }
+                } label: {
+                    ViewThatFits {
+                        Text("Play Card")
+                            .fixedSize(horizontal: true, vertical: false)
+                        Image(systemName: "play.circle")
+                    }
                 }
-            }
-            .popoverTip(tips.currentTip as? PlayACardTip)
+                .popoverTip(tips.currentTip as? PlayACardTip)
+
         }
     }
 
