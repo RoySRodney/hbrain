@@ -285,7 +285,7 @@ struct GameView: View {
                     ViewThatFits {
                         Text("Play Card")
                             .fixedSize(horizontal: true, vertical: false)
-                        Image(systemName: "play.circle")
+                        Image(systemName: "chevron.up.square")
                     }
                 }
                 .popoverTip(tips.currentTip as? PlayACardTip)
