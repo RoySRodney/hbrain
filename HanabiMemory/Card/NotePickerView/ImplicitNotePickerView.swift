@@ -27,7 +27,12 @@ private class NoteVisibilityViewModel: ObservableObject {
 
 struct ImplicitNotePickerView: View {
     @StateObject private var visibilityViewModel = NoteVisibilityViewModel()
-    
+
+    enum Modifier {
+        case negative
+    }
+
+    let modifier: Modifier?
     let rank: Note.Rank
     let suite: Note.Suite
 
@@ -36,9 +41,9 @@ struct ImplicitNotePickerView: View {
     var body: some View {
         Button {
             if isSelected {
-                removeNote(suite, rank)
+                removeNote(modifier, suite, rank)
             } else {
-                addNote(suite, rank)
+                addNote(modifier, suite, rank)
             }
         } label: {
             HStack {
@@ -63,34 +68,53 @@ struct ImplicitNotePickerView: View {
 
         }
         .tint(.black)
+        .overlay {
+            Image(systemName: "xmark")
+                .resizable()
+                .scaledToFill()
+                .opacity(modifier == .negative ? 0.2 : 0)
+        }
+        .clipShape(Capsule())
     }
 
     private var isSelected: Bool {
         notes.contains { note in
             switch note.hint {
             case .implicit(suite, rank):
-                true
+                modifier == nil
+            case .negativeImplicit(suite, rank):
+                modifier == .negative
             default:
                 false
             }
         }
     }
     
-    private func removeNote(_ suite: Note.Suite, _ rank: Note.Rank) {
+    private func removeNote(_ modifier: Modifier?, _ suite: Note.Suite, _ rank: Note.Rank) {
         notes.removeAll(where: { note in
-            if case .implicit(suite, rank) = note.hint {
-                true
-            } else {
+            switch note.hint {
+            case .implicit(suite, rank):
+                modifier == nil
+            case .negativeImplicit(suite, rank):
+                modifier == .negative
+            default:
                 false
             }
         })
     }
 
-    private func addNote(_ suite: Note.Suite, _ rank: Note.Rank) {
+    private func addNote(_ modifier: Modifier?, _ suite: Note.Suite, _ rank: Note.Rank) {
         notes.append(
             Note(
                 round: 0,
-                hint: .implicit(suite, rank)
+                hint: {
+                    switch modifier {
+                    case .negative:
+                            .negativeImplicit(suite, rank)
+                    case nil:
+                            .implicit(suite, rank)
+                    }
+                }()
             )
         )
     }
@@ -103,8 +127,8 @@ struct ImplicitNotePickerView: View {
     )]
 
     VStack {
-        ImplicitNotePickerView(rank: .one, suite: .white, notes: $notes)
-        ImplicitNotePickerView(rank: .three, suite: .green, notes: $notes)
+        ImplicitNotePickerView(modifier: nil, rank: .one, suite: .white, notes: $notes)
+        ImplicitNotePickerView(modifier: .negative, rank: .three, suite: .green, notes: $notes)
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

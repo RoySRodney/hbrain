@@ -139,11 +139,40 @@ extension Card {
 
 extension Card {
     struct ImplicitHintViewModel: Hashable {
+        enum Modifier: Hashable {
+            case negation
+        }
+
+        var modifier: Modifier?
         var suites: [Note.Suite]
         var ranks: [Note.Rank]
     }
 
     var implicitTips: [ImplicitHintViewModel] {
+        positiveImplicitTips + negativeImplicitTips
+    }
+
+    private var negativeImplicitTips: [ImplicitHintViewModel] {
+        let implicitTips: [(Note.Suite, Note.Rank)] = notes.compactMap { note in
+            switch note.hint {
+            case let .negativeImplicit(suite, rank):
+                return (suite, rank)
+            default:
+                return nil
+            }
+        }
+
+        let implicitTipsGroupedBySuite = groupBySuite(implicitTips, isNegated: true)
+        let implicitTipsGroupedByRank = groupByRank(implicitTips, isNegated: true)
+
+        if implicitTipsGroupedBySuite.count < implicitTipsGroupedByRank.count {
+            return implicitTipsGroupedBySuite
+        } else {
+            return implicitTipsGroupedByRank
+        }
+    }
+
+    private var positiveImplicitTips: [ImplicitHintViewModel] {
         let remainingPossibilities = remainingPossibilities
         let implicitTips: [(Note.Suite, Note.Rank)] = notes.compactMap { note in
             switch note.hint {
@@ -169,13 +198,14 @@ extension Card {
         }
     }
 
-    private func groupBySuite(_ tips: [(Note.Suite, Note.Rank)]) -> [ImplicitHintViewModel] {
+    private func groupBySuite(_ tips: [(Note.Suite, Note.Rank)], isNegated: Bool = false) -> [ImplicitHintViewModel] {
         var implicitTipsGroupedBySuite: [ImplicitHintViewModel] = []
 
         Note.Suite.allCases.forEach { suite in
             implicitTipsGroupedBySuite.append(
                 (
                     .init(
+                        modifier: isNegated ? .negation : nil,
                         suites: [suite],
                         ranks: tips
                             .filter { tipSuite, tipRank in
@@ -193,13 +223,14 @@ extension Card {
         return implicitTipsGroupedBySuite
     }
 
-    private func groupByRank(_ tips: [(Note.Suite, Note.Rank)]) -> [ImplicitHintViewModel] {
+    private func groupByRank(_ tips: [(Note.Suite, Note.Rank)], isNegated: Bool = false) -> [ImplicitHintViewModel] {
         var implicitTipsGroupedByRank: [ImplicitHintViewModel] = []
 
         Note.Rank.allCases.forEach { rank in
             implicitTipsGroupedByRank.append(
                 (
                     .init(
+                        modifier: isNegated ? .negation : nil,
                         suites: tips
                             .filter { tipSuite, tipRank in
                                 tipRank == rank

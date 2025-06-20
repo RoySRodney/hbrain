@@ -68,6 +68,7 @@ struct Note: Hashable, Codable {
     }
     enum Hint: Hashable, Codable {
         case implicit(Suite, Rank)
+        case negativeImplicit(Suite, Rank)
         case explicitHint(ExplicitHint)
         /// An explicit hint did not apply to this card
         case negativeHint(ExplicitHint)
@@ -91,7 +92,7 @@ struct Note: Hashable, Codable {
         }
 
         switch self.hint {
-        case .implicit, .negativeHint:
+        case .implicit, .negativeHint, .negativeImplicit:
             return false
         case .explicitHint:
             return true

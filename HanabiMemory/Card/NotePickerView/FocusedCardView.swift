@@ -45,6 +45,19 @@ struct FocusedCardView: View {
         }
     }
 
+    @State private var noteModifier: NoteModifier = .simple
+
+    enum NoteModifier: String, CaseIterable {
+        case simple
+        case negation
+        // Inc.
+        // case conditional
+
+        var label: String {
+            self.rawValue.capitalized
+        }
+    }
+
     @ViewBuilder private var notesSelection: some View {
         ScrollView {
             HStack {
@@ -64,11 +77,20 @@ struct FocusedCardView: View {
                     self.onDismiss()
                 }
                 .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
-                Spacer()
+
+                Picker("", selection: $noteModifier) {
+                    ForEach(NoteModifier.allCases, id: \.rawValue) {
+                        Text($0.label)
+                            .tag($0)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
                 Button("Remove all", systemImage: "trash") {
                     self.focusCard.notes.removeAll(where: {
                         switch $0.hint {
-                        case .implicit:
+                        case .implicit, .negativeImplicit:
                             true
                         default:
                             false
@@ -85,7 +107,7 @@ struct FocusedCardView: View {
                 validSuite == suite
             }
 
-        if isSuiteAvailable {
+        if isSuiteAvailable || noteModifier == .negation {
             VStack {
                 ForEach(Note.Rank.allCases, id: \.self) {
                     noteSelectionItem(suite, $0)
@@ -101,8 +123,9 @@ struct FocusedCardView: View {
                 validSuite == suite && validRank == rank
             }
 
-        if isAvailable {
+        if isAvailable || noteModifier == .negation {
             ImplicitNotePickerView(
+                modifier: noteModifier == .negation ? .negative : nil,
                 rank: rank,
                 suite: suite,
                 notes: $focusCard.notes
@@ -113,6 +136,7 @@ struct FocusedCardView: View {
 
 #Preview(traits: .landscapeRight) {
     @State @Previewable var focusCard = Card(id: 0)
+    @State @Previewable var settingsModel = SettingsModel.shared
 
     FocusedCardView(
         gameViewNamespace: Namespace().wrappedValue.self,
@@ -123,5 +147,9 @@ struct FocusedCardView: View {
     .padding()
     .background(Color.secondary)
     .tint(.black)
+    .environment(settingsModel)
+    .onAppear {
+        settingsModel.tiltSetting = .alwaysVisible
+    }
 }
 

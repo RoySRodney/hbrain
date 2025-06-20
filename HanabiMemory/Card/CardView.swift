@@ -29,7 +29,7 @@ class CardViewVisibilityViewModel: ObservableObject {
 }
 
 struct CardView: View {
-    @Environment(GameModel.self) var gameModel: GameModel
+//    @Environment(GameModel.self) var gameModel: GameModel
     @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
     var card: Card
 
@@ -183,8 +183,17 @@ struct CardView: View {
     }
 
     @ViewBuilder private var implicitsOverlay: some View {
-        ForEach(card.implicitTips, id: \.self) {
-            ImplicitNoteView(ranks: $0.ranks, suites: $0.suites)
+        ForEach(card.implicitTips, id: \.self) { noteViewModel in
+            ImplicitNoteView(
+                ranks: noteViewModel.ranks,
+                suites: noteViewModel.suites
+            )
+            .overlay {
+                Image(systemName: "xmark")
+                    .resizable()
+                    .opacity(noteViewModel.modifier == .negation ? 0.2 : 0)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
 }
