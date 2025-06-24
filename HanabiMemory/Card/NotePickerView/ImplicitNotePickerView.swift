@@ -39,9 +39,9 @@ struct ImplicitNotePickerView: View {
     var body: some View {
         Button {
             if isSelected {
-                removeNote(modifier, suite, rank)
+                removeNote()
             } else {
-                addNote(modifier, suite, rank)
+                addNote()
             }
         } label: {
             HStack {
@@ -76,52 +76,38 @@ struct ImplicitNotePickerView: View {
     }
 
     private var isSelected: Bool {
-        notes.contains { note in
-            switch note.hint {
-            case .implicit(suite, rank):
-                modifier == nil
-            case .negativeImplicit(suite, rank):
-                modifier == .negation
-            default:
-                false
-            }
+        notes.contains {
+            matchesNote($0)
         }
     }
     
-    private func removeNote(_ modifier: NoteModifier?, _ suite: Note.Suite, _ rank: Note.Rank) {
-        notes.removeAll(where: { note in
-            switch note.hint {
-            case .implicit(suite, rank):
-                modifier == nil
-            case .negativeImplicit(suite, rank):
-                modifier == .negation
-            default:
-                false
-            }
-        })
+    private func removeNote() {
+        notes.removeAll {
+            matchesNote($0)
+        }
     }
 
-    private func addNote(_ modifier: NoteModifier?, _ suite: Note.Suite, _ rank: Note.Rank) {
+    private func addNote() {
         notes.append(
             Note(
-                round: 0,
-                hint: {
-                    switch modifier {
-                    case .negation:
-                            .negativeImplicit(suite, rank)
-                    case nil:
-                            .implicit(suite, rank)
-                    }
-                }()
+                round: 0, // TODO: Round of implicit notes? Remove or fix
+                hint: .implicit(suite, rank, modifier, condition)
             )
         )
+    }
+
+    private func matchesNote(_ note: Note) -> Bool {
+        if case .implicit(suite, rank, modifier, condition) = note.hint {
+            return true
+        }
+        return false
     }
 }
 
 #Preview {
     @Previewable @State var notes: [Note] = [.init(
         round: 0,
-        hint: .implicit(.white, .one)
+        hint: .implicit(.white, .one, nil, nil)
     )]
 
     VStack {

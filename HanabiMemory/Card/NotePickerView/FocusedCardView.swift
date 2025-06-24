@@ -115,7 +115,7 @@ struct FocusedCardView: View {
                 Button("Yes", role: .destructive) {
                     self.focusCard.notes.removeAll(where: {
                         switch $0.hint {
-                        case .implicit, .negativeImplicit:
+                        case .implicit:
                             true
                         default:
                             false
@@ -132,7 +132,7 @@ struct FocusedCardView: View {
                 validSuite == suite
             }
 
-        if isSuiteAvailable || noteModifier == .negation {
+        if isSuiteAvailable {
             VStack {
                 ForEach(Note.Rank.allCases, id: \.self) {
                     noteSelectionItem(suite, $0)
@@ -148,7 +148,7 @@ struct FocusedCardView: View {
                 validSuite == suite && validRank == rank
             }
 
-        if isAvailable || noteModifier == .negation {
+        if isAvailable {
             ImplicitNotePickerView(
                 modifier: noteModifier,
                 condition: noteCondition,

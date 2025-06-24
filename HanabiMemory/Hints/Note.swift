@@ -61,14 +61,13 @@ struct Note: Hashable, Codable {
         }
     }
 
-    enum NoteModifier: Codable {
+    enum ExplicitNoteModifier: Codable {
         case touchedWhileChop
         /// E.g for a fix tip, the card has an active tip but is not touched
         case noTouch
     }
     enum Hint: Hashable, Codable {
-        case implicit(Suite, Rank)
-        case negativeImplicit(Suite, Rank)
+        case implicit(Suite, Rank, NoteModifier?, NoteCondition?)
         case explicitHint(ExplicitHint)
         /// An explicit hint did not apply to this card
         case negativeHint(ExplicitHint)
@@ -77,7 +76,7 @@ struct Note: Hashable, Codable {
     /// Round this note was taken
     let round: Round
 
-    var modifiers: Set<NoteModifier> = []
+    var modifiers: Set<ExplicitNoteModifier> = []
 
     var touchedWhileChop: Bool {
         self.modifiers.contains(.touchedWhileChop)
@@ -92,7 +91,7 @@ struct Note: Hashable, Codable {
         }
 
         switch self.hint {
-        case .implicit, .negativeHint, .negativeImplicit:
+        case .implicit, .negativeHint:
             return false
         case .explicitHint:
             return true

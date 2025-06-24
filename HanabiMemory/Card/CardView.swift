@@ -220,8 +220,8 @@ struct CardView: View {
             id: 0,
             notes: [
                 .init(round: 1, hint: .explicitHint(.rank(.four))),
-                .init(round: 1, hint: .implicit(.red, .four)),
-                .init(round: 1, hint: .implicit(.blue, .four)),
+                .init(round: 1, hint: .implicit(.red, .four, nil, .prompt)),
+                .init(round: 1, hint: .implicit(.blue, .four, .negation, .finesse)),
                 .init(round: 1, hint: .explicitHint(.suite(.blue))),
                 .init(round: 1, hint: .explicitHint(.suite(.green))),
                 .init(round: 1, hint: .explicitHint(.suite(.yellow))),
@@ -286,8 +286,8 @@ struct CardView: View {
                 id: 0,
                 notes: [
                     .init(round: 1, hint: .explicitHint(.rank(.four))),
-                    .init(round: 1, hint: .implicit(.red, .four)),
-                    .init(round: 1, hint: .implicit(.blue, .four)),
+                    .init(round: 1, hint: .implicit(.red, .four, .negation, .prompt)),
+                    .init(round: 1, hint: .implicit(.blue, .four, nil, nil)),
                     .init(round: 1, hint: .explicitHint(.suite(.blue))),
                     .init(round: 1, hint: .explicitHint(.suite(.green))),
                     .init(round: 1, hint: .explicitHint(.suite(.yellow))),

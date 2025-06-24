@@ -9,7 +9,7 @@
 import SwiftUI
 import TipKit
 
-enum NoteCondition: String, CaseIterable {
+enum NoteCondition: String, CaseIterable, Codable {
     case finesse
     case prompt
     case save

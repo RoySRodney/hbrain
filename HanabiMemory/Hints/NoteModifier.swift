@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum NoteModifier: String {
+enum NoteModifier: String, Codable, CaseIterable {
     case negation
 
     var label: String {
