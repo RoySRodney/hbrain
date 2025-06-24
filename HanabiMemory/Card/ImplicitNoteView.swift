@@ -34,6 +34,7 @@ struct ImplicitNoteView: View {
             }
 
         }
+        .minimumScaleFactor(0.4)
         .padding(8)
         .background {
             RoundedRectangle(cornerRadius: 8)
