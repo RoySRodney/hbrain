@@ -35,6 +35,14 @@ struct FocusedCardView: View {
                 .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
                 .popoverTip(tips.currentTip as? CardFocusTip, arrowEdge: .leading)
         }
+        .safeAreaInset(edge: .bottom) {
+            toolbar
+                .padding(.horizontal)
+                .padding(.vertical, 4)
+                .background(Material.ultraThin.secondary, in: Capsule())
+                .frame(maxWidth: .infinity, alignment: .center)
+                .animation(.default, value: noteCondition)
+        }
         .background {
             Color.clear
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -46,12 +54,22 @@ struct FocusedCardView: View {
     }
 
     @State private var noteModifier: NoteModifier = .simple
+    @State private var noteCondition: NoteCondition?
+
+    enum NoteCondition: String, CaseIterable {
+        case finesse
+        case prompt
+        case save
+        case play
+
+        var label: String {
+            self.rawValue.capitalized
+        }
+    }
 
     enum NoteModifier: String, CaseIterable {
         case simple
         case negation
-        // Inc.
-        // case conditional
 
         var label: String {
             self.rawValue.capitalized
@@ -71,23 +89,49 @@ struct FocusedCardView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollClipDisabled()
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Button("Close") {
-                    self.onDismiss()
-                }
-                .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
+    }
 
-                Picker("", selection: $noteModifier) {
-                    ForEach(NoteModifier.allCases, id: \.rawValue) {
-                        Text($0.label)
-                            .tag($0)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
+    @State private var isPresentingRemoveAllConfirmationDialog = false
 
-                Button("Remove all", systemImage: "trash") {
+    @ViewBuilder private var toolbar: some View {
+        HStack {
+            Button("Close") {
+                self.onDismiss()
+            }
+            .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
+            .buttonStyle(.bordered)
+
+            Picker("Condition", selection: $noteCondition) {
+                ForEach(NoteCondition.allCases, id: \.rawValue) {
+                    Text($0.label)
+                        .tag($0)
+                }
+                Text("No condition")
+                    .tag(NoteCondition?.none)
+            }
+            .pickerStyle(.menu)
+            .fixedSize()
+
+            Picker("", selection: $noteModifier) {
+                ForEach(NoteModifier.allCases, id: \.rawValue) {
+                    Text($0.label)
+                        .tag($0)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .padding(.horizontal)
+
+            Button("Remove all", systemImage: "trash") {
+                isPresentingRemoveAllConfirmationDialog.toggle()
+            }
+            .buttonStyle(.bordered)
+            .confirmationDialog(
+                "Remove all notes?",
+                isPresented: $isPresentingRemoveAllConfirmationDialog,
+                titleVisibility: .visible
+            ) {
+                Button("Yes", role: .destructive) {
                     self.focusCard.notes.removeAll(where: {
                         switch $0.hint {
                         case .implicit, .negativeImplicit:
