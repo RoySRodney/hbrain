@@ -12,7 +12,8 @@ class SettingsModel {
     public static var shared: SettingsModel = .init()
 
     private init() {}
-    
+
+    var cardOrderSetting: CardOrderSetting = .chopRight
     var tiltSetting: TiltSetting = .tiltHidesAll
     var chopSetting: ChopSetting = true
     var multiSetting: MultiSetting = true

@@ -15,6 +15,7 @@ struct SettingsView: View {
 
         Form {
             Section("UI") {
+                cardOrderPicker
                 tiltPicker
             }
 
@@ -26,6 +27,21 @@ struct SettingsView: View {
             Section("Game variants") {
                 multiToggle
             }
+        }
+    }
+
+    @ViewBuilder private var cardOrderPicker: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Picker(selection: $settingsModel.cardOrderSetting) {
+            ForEach(SettingsModel.CardOrderSetting.allCases, id: \.self) {
+                Label($0.title, systemImage: $0.systemImageName)
+            }
+        } label: {
+            Label(
+                settingsModel.tiltSetting.title,
+                systemImage: settingsModel.tiltSetting.systemImageName
+            )
         }
     }
 

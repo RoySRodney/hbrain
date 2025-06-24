@@ -114,7 +114,14 @@ struct GameView: View {
     }
 
     @ViewBuilder private var handContent: some View {
-        ForEach(gameModel.resolvedHandCards.reversed(), id: \.id) { card in
+        let cards: [Card] = switch settingsModel.cardOrderSetting {
+        case .chopRight:
+            gameModel.resolvedHandCards.reversed()
+        case .chopLeft:
+            gameModel.resolvedHandCards
+        }
+
+        ForEach(cards, id: \.id) { card in
             VStack {
                 if settingsModel.chopSetting {
                     cardChopContent(card: card)

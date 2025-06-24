@@ -35,6 +35,29 @@ extension SettingsModel {
         }
     }
 
+    enum CardOrderSetting: Hashable, CaseIterable {
+        case chopRight
+        case chopLeft
+
+        var title: String {
+            switch self {
+            case .chopRight:
+                "Chop right, draw left"
+            case .chopLeft:
+                "Chop left, draw right"
+            }
+        }
+
+        var systemImageName: String {
+            switch self {
+            case .chopRight:
+                "inset.filled.trailinghalf.arrow.trailing.rectangle"
+            case .chopLeft:
+                "inset.filled.leadinghalf.arrow.leading.rectangle"
+            }
+        }
+    }
+
     typealias ChopSetting = Bool
     typealias MultiSetting = Bool
     typealias MarkStartingHandSetting = Bool
