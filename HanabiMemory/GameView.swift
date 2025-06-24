@@ -130,9 +130,7 @@ struct GameView: View {
                 CardView(card: card)
                     .modifier(SwipeableViewModifier(
                         triggerOnPress: {
-                            withAnimation {
-                                self.focusCard = card
-                            }
+                            self.focusCard = card
                         },
                         removeViewOnSwipeUp: {
                             withAnimation {
@@ -222,6 +220,10 @@ struct GameView: View {
                         isOn: .init(get: {
                             selectingTip == .suite(suite)
                         }, set: { newValue in
+                            guard focusCard == nil else {
+                                // Prevent tap during animation bug
+                                return
+                            }
                             if newValue {
                                 selectingTip = .suite(suite)
                             } else {
@@ -249,6 +251,10 @@ struct GameView: View {
                         isOn: .init(get: {
                             selectingTip == .rank(rank)
                         }, set: { newValue in
+                            guard focusCard == nil else {
+                                // Prevent tap during animation bug
+                                return
+                            }
                             if newValue {
                                 selectingTip = .rank(rank)
                             } else {
@@ -278,6 +284,10 @@ struct GameView: View {
     @ViewBuilder private var playCardButton: some View {
         if focusCard == nil && selectingTip == nil {
                 Button {
+                    guard focusCard == nil else {
+                        // Prevent tap during animation bug
+                        return
+                    }
                     withAnimation {
                         self.selectingCardToPlay.toggle()
                     }
