@@ -139,11 +139,10 @@ extension Card {
 
 extension Card {
     struct ImplicitHintViewModel: Hashable {
-        enum Modifier: Hashable {
-            case negation
-        }
 
-        var modifier: Modifier?
+        var modifier: NoteModifier?
+        var condition: NoteCondition?
+
         var suites: [Note.Suite]
         var ranks: [Note.Rank]
     }

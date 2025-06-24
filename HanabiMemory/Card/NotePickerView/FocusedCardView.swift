@@ -53,28 +53,8 @@ struct FocusedCardView: View {
         }
     }
 
-    @State private var noteModifier: NoteModifier = .simple
+    @State private var noteModifier: NoteModifier? = nil
     @State private var noteCondition: NoteCondition?
-
-    enum NoteCondition: String, CaseIterable {
-        case finesse
-        case prompt
-        case save
-        case play
-
-        var label: String {
-            self.rawValue.capitalized
-        }
-    }
-
-    enum NoteModifier: String, CaseIterable {
-        case simple
-        case negation
-
-        var label: String {
-            self.rawValue.capitalized
-        }
-    }
 
     @ViewBuilder private var notesSelection: some View {
         ScrollView {
@@ -113,10 +93,11 @@ struct FocusedCardView: View {
             .fixedSize()
 
             Picker("", selection: $noteModifier) {
-                ForEach(NoteModifier.allCases, id: \.rawValue) {
-                    Text($0.label)
-                        .tag($0)
-                }
+                Text(NoteModifier.negation.label)
+                        .tag(NoteModifier.negation)
+
+                Text("Simple")
+                    .tag(NoteModifier?.none)
             }
             .pickerStyle(.segmented)
             .fixedSize()
@@ -169,7 +150,8 @@ struct FocusedCardView: View {
 
         if isAvailable || noteModifier == .negation {
             ImplicitNotePickerView(
-                modifier: noteModifier == .negation ? .negative : nil,
+                modifier: noteModifier,
+                condition: noteCondition,
                 rank: rank,
                 suite: suite,
                 notes: $focusCard.notes

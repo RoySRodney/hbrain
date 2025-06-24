@@ -186,7 +186,8 @@ struct CardView: View {
         ForEach(card.implicitTips, id: \.self) { noteViewModel in
             ImplicitNoteView(
                 ranks: noteViewModel.ranks,
-                suites: noteViewModel.suites
+                suites: noteViewModel.suites,
+                condition: noteViewModel.condition
             )
             .overlay {
                 Image(systemName: "xmark")

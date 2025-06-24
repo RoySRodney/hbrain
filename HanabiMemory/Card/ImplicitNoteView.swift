@@ -10,9 +10,13 @@ import SwiftUI
 struct ImplicitNoteView: View {
     let ranks: [Note.Rank]
     let suites: [Note.Suite]
+    var condition: NoteCondition? = nil
 
     var body: some View {
         HStack {
+            if let condition {
+                Text(String(condition.label.prefix(2)) + " ? ")
+            }
             ForEach(ranks, id: \.self) {
                 Text($0.description)
                     .font(.caption)
@@ -40,7 +44,7 @@ struct ImplicitNoteView: View {
 
 #Preview {
     VStack {
-        ImplicitNoteView(ranks: [.one], suites: [.white])
+        ImplicitNoteView(ranks: [.one], suites: [.white], condition: .finesse)
         ImplicitNoteView(ranks: [.three], suites: [.green, .white, .blue])
         ImplicitNoteView(ranks: [.three, .four], suites: [.green])
     }
