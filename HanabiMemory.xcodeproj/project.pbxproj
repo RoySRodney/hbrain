@@ -24,7 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		9DF090F12DBF73DD0049D9E3 /* HanabiMemory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HanabiMemory.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9DF090F12DBF73DD0049D9E3 /* H-Brain.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "H-Brain.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9DF091012DBF73E00049D9E3 /* HanabiMemoryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HanabiMemoryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9DF0910B2DBF73E00049D9E3 /* HanabiMemoryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HanabiMemoryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -98,7 +98,7 @@
 		9DF090F22DBF73DD0049D9E3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				9DF090F12DBF73DD0049D9E3 /* HanabiMemory.app */,
+				9DF090F12DBF73DD0049D9E3 /* H-Brain.app */,
 				9DF091012DBF73E00049D9E3 /* HanabiMemoryTests.xctest */,
 				9DF0910B2DBF73E00049D9E3 /* HanabiMemoryUITests.xctest */,
 			);
@@ -127,7 +127,7 @@
 			packageProductDependencies = (
 			);
 			productName = HanabiMemory;
-			productReference = 9DF090F12DBF73DD0049D9E3 /* HanabiMemory.app */;
+			productReference = 9DF090F12DBF73DD0049D9E3 /* H-Brain.app */;
 			productType = "com.apple.product-type.application";
 		};
 		9DF091002DBF73E00049D9E3 /* HanabiMemoryTests */ = {
@@ -424,7 +424,7 @@
 				);
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = royrodney.HanabiMemory;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "H-Brain";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -458,7 +458,7 @@
 				);
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = royrodney.HanabiMemory;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "H-Brain";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
