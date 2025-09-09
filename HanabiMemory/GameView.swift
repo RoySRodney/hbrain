@@ -222,7 +222,7 @@ struct GameView: View {
     @ViewBuilder private var actionBar: some View {
         HStack {
             ForEach(Note.Suite.allCases, id: \.self) { suite in
-                if suite != .multi && (selectingTip == nil || selectingTip == .suite(suite)) {
+                if ![.multi, .black].contains(suite)  && (selectingTip == nil || selectingTip == .suite(suite)) {
                     Toggle(
                         isOn: .init(get: {
                             selectingTip == .suite(suite)

@@ -26,6 +26,7 @@ struct SettingsView: View {
 
             Section("Game variants") {
                 multiToggle
+                blackToggle
             }
         }
     }
@@ -64,6 +65,12 @@ struct SettingsView: View {
         @Bindable var settingsModel = settingsModel
 
         Toggle("Multi variant", isOn: $settingsModel.multiSetting)
+    }
+
+    @ViewBuilder private var blackToggle: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Toggle("Black variant", isOn: $settingsModel.blackSetting)
     }
 
     @ViewBuilder private var chopToggle: some View {

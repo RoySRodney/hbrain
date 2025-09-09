@@ -48,6 +48,7 @@ struct ImplicitNotePickerView: View {
                 Text(rank.description)
                     .font(.headline)
                     .fontWeight(.semibold)
+                    .foregroundStyle(suite.color == .black ? .white : .black)
 
                 suite.icon
                     .resizable()

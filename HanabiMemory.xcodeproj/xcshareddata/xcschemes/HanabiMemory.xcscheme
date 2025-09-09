@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "9DF090F02DBF73DD0049D9E3"
-               BuildableName = "HanabiMemory.app"
+               BuildableName = "H-Brain.app"
                BlueprintName = "HanabiMemory"
                ReferencedContainer = "container:HanabiMemory.xcodeproj">
             </BuildableReference>
@@ -69,7 +69,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9DF090F02DBF73DD0049D9E3"
-            BuildableName = "HanabiMemory.app"
+            BuildableName = "H-Brain.app"
             BlueprintName = "HanabiMemory"
             ReferencedContainer = "container:HanabiMemory.xcodeproj">
          </BuildableReference>
@@ -86,7 +86,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9DF090F02DBF73DD0049D9E3"
-            BuildableName = "HanabiMemory.app"
+            BuildableName = "H-Brain.app"
             BlueprintName = "HanabiMemory"
             ReferencedContainer = "container:HanabiMemory.xcodeproj">
          </BuildableReference>

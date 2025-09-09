@@ -102,33 +102,52 @@ extension Card {
             }
         }
 
-        guard SettingsModel.shared.multiSetting else {
-            // Skip multi implications if multi is off :)
-            return tips.sorted()
+        if SettingsModel.shared.multiSetting {
+            if includedSuites.count <= 1 && !excludedSuites.isEmpty {
+                // Not multi - add negative tips with "not multi"
+                tips.insert(
+                    SuiteHintViewModel(
+                        suite: .multi,
+                        touchedWhileChop: false, // implicit multi can not be traced to any touch
+                        isNegativeTip: true,
+                        givenInRound: nil
+                    )
+                )
+            }
+
+            if includedSuites.count >= 1 && excludedSuites.isEmpty {
+                /// Is multi - add is multi tip
+                tips.insert(
+                    SuiteHintViewModel(
+                        suite: .multi,
+                        touchedWhileChop: false, // implicit multi can not be traced to any touch
+                        isNegativeTip: false,
+                        givenInRound: nil
+                    )
+                )
+            }
         }
 
-        if includedSuites.count <= 1 && !excludedSuites.isEmpty {
-            // Not multi - add negative tips with "not multi"
-            tips.insert(
-                SuiteHintViewModel(
-                    suite: .multi,
-                    touchedWhileChop: false, // implicit multi can not be traced to any touch
-                    isNegativeTip: true,
-                    givenInRound: nil
+        if SettingsModel.shared.blackSetting {
+            if !includedSuites.isEmpty {
+                tips.insert(
+                    SuiteHintViewModel(
+                        suite: .black,
+                        touchedWhileChop: false,
+                        isNegativeTip: true,
+                        givenInRound: nil
+                    )
                 )
-            )
-        }
-
-        if includedSuites.count >= 1 && excludedSuites.isEmpty {
-            /// Is multi - add is multi tip
-            tips.insert(
-                SuiteHintViewModel(
-                    suite: .multi,
-                    touchedWhileChop: false, // implicit multi can not be traced to any touch
-                    isNegativeTip: false,
-                    givenInRound: nil
+            } else if !excludedSuites.isEmpty {
+                tips.insert(
+                    SuiteHintViewModel(
+                        suite: .black,
+                        touchedWhileChop: false,
+                        isNegativeTip: false,
+                        givenInRound: nil
+                    )
                 )
-            )
+            }
         }
 
         return tips.sorted()

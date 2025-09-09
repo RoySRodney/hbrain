@@ -50,13 +50,18 @@ extension Card {
 
         for tip in suiteTips {
             if tip.suite == .multi { continue } // multi tips are derived from other tips and should not imply anything else
+            if tip.suite == .black { continue } // black tips are derived from other tips and should not imply anything else
             if tip.isNegativeTip {
                 possibilities.removeAll { suite, rank in
-                    suite == tip.suite || suite == .multi
+                    if suite == .black { return false }
+                    if suite == .multi { return true }
+                    return suite == tip.suite
                 }
             } else {
                 possibilities.removeAll { suite, rank in
-                    suite != tip.suite && suite != .multi
+                    if suite == .black { return true }
+                    if suite == .multi { return false }
+                    return suite != tip.suite
                 }
             }
         }

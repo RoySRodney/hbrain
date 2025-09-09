@@ -29,6 +29,8 @@ extension Note.Suite: PresentabelSuite {
                 .red
         case .multi:
                 .indigo
+        case .black:
+                .black
         }
     }
 
@@ -46,6 +48,8 @@ extension Note.Suite: PresentabelSuite {
             Image(.Suites.red)
         case .multi:
             Image(.Suites.multi)
+        case .black:
+            Image(.Suites.black)
         }
     }
 }
@@ -66,4 +70,3 @@ extension Note.Suite: PresentabelSuite {
         }
     }
 }
-

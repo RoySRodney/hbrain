@@ -60,7 +60,8 @@ struct FocusedCardView: View {
         ScrollView {
             HStack {
                 ForEach(Note.Suite.allCases, id: \.self) {
-                    if $0 != .multi || settingsModel.multiSetting {
+                    if ($0 != .multi || settingsModel.multiSetting) &&
+                        ($0 != .black || settingsModel.blackSetting) {
                         suiteColumn($0)
                     }
                 }
@@ -178,4 +179,3 @@ struct FocusedCardView: View {
         settingsModel.tiltSetting = .alwaysVisible
     }
 }
-

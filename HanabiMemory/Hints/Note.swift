@@ -10,7 +10,7 @@ import SwiftUI
 
 struct Note: Hashable, Codable {
     enum Suite: Int, CaseIterable, Codable {
-        case green = 1, blue, yellow, white, red, multi
+        case green = 1, blue, yellow, white, red, multi, black
     }
 
     enum Rank: Int, CaseIterable, Codable {
@@ -41,6 +41,8 @@ struct Note: Hashable, Codable {
                     "red"
                 case .multi:
                     "multi"
+                case .black:
+                    "black"
                 }
                 return "Suite hint: " + suiteString
             case .rank(let rank):

@@ -17,6 +17,7 @@ class SettingsModel {
     var tiltSetting: TiltSetting = .tiltHidesAll
     var chopSetting: ChopSetting = true
     var multiSetting: MultiSetting = true
+    var blackSetting: BlackSetting = false
     var markStartingHandSetting: MarkStartingHandSetting = true
     var isShowingHistory = false
 }
