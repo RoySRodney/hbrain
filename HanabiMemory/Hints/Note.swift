@@ -11,6 +11,15 @@ import SwiftUI
 struct Note: Hashable, Codable {
     enum Suite: Int, CaseIterable, Codable {
         case green = 1, blue, yellow, white, red, multi, black
+
+        var canBeHintedDirectly: Bool {
+            switch self {
+            case .green, .blue, .yellow, .white, .red:
+                true
+            case .black, .multi:
+                false
+            }
+        }
     }
 
     enum Rank: Int, CaseIterable, Codable {
