@@ -6,17 +6,18 @@
 //
 
 import SwiftUI
+import TipKit
 
 struct BottomActionBarView: View {
     @Binding var hintInProgress: Note.ExplicitHint?
     var focusCard: Card?
+    let tips: TipGroup
+    let onAction: (Action) -> Void
 
     enum Action {
-        case confirmHint
+        case confirmHint(Note.ExplicitHint)
         case playCard
     }
-
-    let onAction: (Action) -> Void
 
     var body: some View {
         HStack {
@@ -36,13 +37,13 @@ struct BottomActionBarView: View {
                 optionalHintButton(hint: .rank(rank))
             }
         }
+        .overlay {
+            optionalConfirmButton
+        }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(Color(.Theme.background).opacity(0.56), in: Capsule())
         .padding(.vertical, 6)
-        .overlay {
-            optionalConfirmButton
-        }
     }
 
     @ViewBuilder private func optionalHintButton(hint: Note.ExplicitHint) -> some View {
@@ -72,7 +73,6 @@ struct BottomActionBarView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 30, height: 30)
-                            .background(Color(.Theme.suitPlate), in: Circle())
                     }
                 }
                 .toggleStyle(ButtonToggleStyle())
@@ -80,14 +80,15 @@ struct BottomActionBarView: View {
     }
 
     @ViewBuilder private var optionalConfirmButton: some View {
-        if let hintInProgress {
+        if let hint = hintInProgress {
             Button {
-                onAction(.confirmHint)
+                onAction(.confirmHint(hint))
                 hintInProgress = nil
             } label: {
                 Label("Confirm tip", systemImage: "checkmark.circle.fill")
                     .frame(maxWidth: .infinity)
             }
+            .padding(.horizontal, 80)
         }
     }
 
@@ -107,11 +108,6 @@ struct BottomActionBarView: View {
                 }
             }
             .popoverTip(tips.currentTip as? PlayACardTip)
-
         }
     }
-}
-
-#Preview {
-    BottomActionBarView()
 }

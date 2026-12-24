@@ -50,14 +50,15 @@ struct GameView: View {
                 if focusCard == nil {
                     BottomActionBarView(
                         hintInProgress: $selectingTip,
-                        focusCard: focusCard
+                        focusCard: focusCard,
+                        tips: tips
                     ) { action in
                         switch action {
-                        case .confirmHint:
+                        case .confirmHint(let hint):
                             gameModel.markExplicitHint(
-                                selectingTip,
+                                hint,
                                 cardIds: selectingCardsForTip,
-                                touchCards: !isNoMarkTipModifierEnabled
+                                touchCards: isMarkTipModifierEnabled
                             )
                         case .playCard:
                             withAnimation {
@@ -102,7 +103,9 @@ struct GameView: View {
                 .ignoresSafeArea()
                 .onTapGesture {
                     withAnimation {
+                        // Cancel interactions by tapping background
                         focusCard = nil
+                        selectingTip = nil
                     }
                 }
         }
