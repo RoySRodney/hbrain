@@ -18,12 +18,12 @@ struct SettingsView: View {
             Section("UI") {
                 cardOrderPicker
                 tiltPicker
+                chopPicker
                 resetTipsButton
             }
             .listRowBackground(Color(.Theme.cardBackground))
 
             Section("Convention aides") {
-                chopToggle
                 markStartingHandToggle
             }
             .listRowBackground(Color(.Theme.cardBackground))
@@ -71,6 +71,21 @@ struct SettingsView: View {
             Label(
                 settingsModel.cardOrderSetting.title,
                 systemImage: settingsModel.cardOrderSetting.systemImageName
+            )
+        }
+    }
+
+    @ViewBuilder private var chopPicker: some View {
+        @Bindable var settingsModel = settingsModel
+
+        Picker(selection: $settingsModel.chopSetting) {
+            ForEach(SettingsModel.ChopSetting.allCases, id: \.self) {
+                Label($0.title, systemImage: $0.systemImageName)
+            }
+        } label: {
+            Label(
+                settingsModel.chopSetting.title,
+                systemImage: settingsModel.chopSetting.systemImageName
             )
         }
     }
@@ -133,12 +148,6 @@ struct SettingsView: View {
         @Bindable var settingsModel = settingsModel
 
         Toggle("Black variant", isOn: $settingsModel.blackSetting)
-    }
-
-    @ViewBuilder private var chopToggle: some View {
-        @Bindable var settingsModel = settingsModel
-
-        Toggle("Mark chop?", isOn: $settingsModel.chopSetting)
     }
 
     @ViewBuilder private var markStartingHandToggle: some View {

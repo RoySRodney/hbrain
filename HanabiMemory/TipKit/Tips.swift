@@ -76,7 +76,7 @@ struct CardFocusTip: Tip {
 
 struct ExitCardFocusTip: Tip {
     var title: Text {
-        Text("Close this view using this button or by simply tapping the card again.")
+        Text("Close this view using this button or by simply tapping the background or card.")
     }
     var options: [any TipOption] {
         MaxDisplayCount(1)

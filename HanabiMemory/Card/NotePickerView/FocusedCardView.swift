@@ -27,13 +27,13 @@ struct FocusedCardView: View {
         HStack {
             notesSelection
                 .padding(.trailing, 8)
+                .popoverTip(tips.currentTip as? CardFocusTip, arrowEdge: .leading)
 
             CardView(card: focusCard)
                 .onTapGesture {
                     onDismiss()
                 }
                 .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
-                .popoverTip(tips.currentTip as? CardFocusTip, arrowEdge: .leading)
         }
         .safeAreaInset(edge: .bottom) {
             toolbar

@@ -15,7 +15,7 @@ class SettingsModel {
 
     var cardOrderSetting: CardOrderSetting = .chopRight
     var tiltSetting: TiltSetting = .tiltHidesAll
-    var chopSetting: ChopSetting = true
+    var chopSetting: ChopSetting = .enabled
     var multiSetting: MultiSetting = true
     var blackSetting: BlackSetting = false
     var markStartingHandSetting: MarkStartingHandSetting = true

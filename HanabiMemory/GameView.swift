@@ -69,6 +69,7 @@ struct GameView: View {
                     }
                 } else {
                     noMarkButton
+                        .layoutPriority(-1)
                         .padding(.top)
                         .padding(.leading)
                     Spacer()
@@ -76,7 +77,7 @@ struct GameView: View {
             }
             .buttonStyle(.bordered)
             .padding(.horizontal, 12)
-            .background(Color(.Theme.background).opacity(0.96), in: Capsule())
+            .background(Color(.Theme.background).opacity(0.26), in: Capsule())
             .padding(.vertical, 6)
         }
         .background {
@@ -84,6 +85,11 @@ struct GameView: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
+                .onTapGesture {
+                    withAnimation {
+                        focusCard = nil
+                    }
+                }
         }
         .foregroundStyle(Color(.Theme.primaryText))
         .onChange(of: selectingTip) {
@@ -131,7 +137,7 @@ struct GameView: View {
 
         ForEach(cards, id: \.id) { card in
             VStack(spacing: 5) {
-                if settingsModel.chopSetting {
+                if settingsModel.chopSetting.isEnabled {
                     ZStack {
                         Color.clear
                         cardChopContent(card: card)
@@ -139,13 +145,15 @@ struct GameView: View {
                     .frame(height: 18)
                 }
 
-                Text("Starting hand")
-                    .italic()
-                    .font(.caption2)
-                    .foregroundStyle(Color(.Theme.secondaryText))
-                    .padding(.horizontal, 6)
-                    .background(Color(.Theme.background), in: Capsule())
-                    .opacity(settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) ? 1 : 0)
+                if settingsModel.markStartingHandSetting {
+                    Text("Starting hand")
+                        .italic()
+                        .font(.caption2)
+                        .foregroundStyle(Color(.Theme.secondaryText))
+                        .padding(.horizontal, 6)
+                        .background(Color(.Theme.background), in: Capsule())
+                        .opacity(gameModel.wasInStartingHand(card) ? 1 : 0)
+                }
 
                 let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
 
@@ -189,29 +197,12 @@ struct GameView: View {
     }
 
     @ViewBuilder private func cardChopContent(card: Card) -> some View {
-        Group {
-            if gameModel.isChop(card: card) {
-                Menu("Chop") {
-                    Button("Chop Move") {
-                        gameModel.setChopMove(for: card, value: true)
-                    }
-                }
-            }
-
-            if card.isChopMoved {
-                Menu("Chop Moved") {
-                    Button("Undo chop move") {
-                        gameModel.setChopMove(for: card, value: false)
-                    }
-                }
-            }
-        }
-        .font(.caption.bold())
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(Color(.Theme.background), in: Capsule())
-        .disabled(focusCard != nil || selectingTip != nil)
-        .popoverTip(tips.currentTip as? ChopTip)
+        CardChopContentView(
+            interactor: gameModel,
+            card: card,
+            isDisabled: focusCard != nil || selectingTip != nil,
+            tips: tips
+        )
     }
 
     @ViewBuilder private func selectingTipOverlay(card: Card) -> some View {
@@ -305,7 +296,7 @@ struct GameView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Color(.Theme.background).opacity(0.96), in: Capsule())
+        .background(Color(.Theme.background).opacity(0.26), in: Capsule())
         .padding(.vertical, 6)
         .overlay {
             if let selectingTip {
@@ -313,6 +304,7 @@ struct GameView: View {
                     gameModel.markExplicitHint(selectingTip, cardIds: selectingCardsForTip, touchCards: !isNoMarkTipModifierEnabled)
                     self.selectingTip = nil
                 }
+                .buttonStyle(.borderedProminent)
             }
         }
     }
@@ -389,10 +381,10 @@ struct GameView: View {
     @ViewBuilder private var noMarkButton: some View {
         if selectingTip != nil {
             Toggle(
-                "Don't mark cards",
+                isNoMarkTipModifierEnabled ? "Marking touched card" : "Not marking touched card",
                 isOn: $isNoMarkTipModifierEnabled
             )
-            .toggleStyle(.button)
+            .toggleStyle(.automatic)
         }
     }
 

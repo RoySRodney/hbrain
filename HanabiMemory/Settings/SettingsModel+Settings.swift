@@ -9,6 +9,40 @@
 import SwiftUI
 
 extension SettingsModel {
+    enum ChopSetting: Hashable, CaseIterable {
+        case enabled, tiltHidden, disabled
+        var title: String {
+            switch self {
+            case .enabled:
+                "Chop always visible."
+            case .tiltHidden:
+                "Tilt hides chop."
+            case .disabled:
+                "Chop disabled."
+            }
+        }
+
+        var systemImageName: String {
+            switch self {
+            case .enabled:
+                "eye.fill"
+            case .tiltHidden:
+                "eye.slash.fill"
+            case .disabled:
+                "xmark.rectangle.portrait"
+            }
+        }
+
+        var isEnabled: Bool {
+            switch self {
+            case .enabled, .tiltHidden:
+                true
+            case .disabled:
+                false
+            }
+        }
+    }
+
     enum TiltSetting: Hashable, CaseIterable {
         case alwaysVisible, tiltHidesAll, selectionButtonVisible
 
@@ -58,7 +92,6 @@ extension SettingsModel {
         }
     }
 
-    typealias ChopSetting = Bool
     typealias MultiSetting = Bool
     typealias BlackSetting = Bool
     typealias MarkStartingHandSetting = Bool

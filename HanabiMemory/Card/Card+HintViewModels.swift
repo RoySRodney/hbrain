@@ -36,7 +36,7 @@ extension Card {
             case let .explicitHint(.rank(rank)):
                 RankHintViewModel(
                     rank: rank,
-                    touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
+                    touchedWhileChop: SettingsModel.shared.chopSetting.isEnabled ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
                     isNegativeTip: false,
                     givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
@@ -74,7 +74,7 @@ extension Card {
             case .explicitHint(.suite(let suite)):
                 SuiteHintViewModel(
                     suite: suite,
-                    touchedWhileChop: SettingsModel.shared.chopSetting ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
+                    touchedWhileChop: SettingsModel.shared.chopSetting.isEnabled ? note.touchedWhileChop : false, // if chop is off, treat all hints as not chop
                     isNegativeTip: false,
                     givenInRound: SettingsModel.shared.isShowingHistory ? note.round : nil
                 )
