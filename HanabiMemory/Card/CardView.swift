@@ -183,7 +183,7 @@ struct CardView: View {
     }
 
     @ViewBuilder private var implicitsOverlay: some View {
-        ForEach(card.implicitTips, id: \.self) { noteViewModel in
+        ForEach(card.implicitTips) { noteViewModel in
             ImplicitNoteView(
                 ranks: noteViewModel.ranks,
                 suites: noteViewModel.suites,

@@ -157,7 +157,21 @@ extension Card {
 // MARK: Implicit Hints
 
 extension Card {
-    struct ImplicitHintViewModel: Hashable {
+    struct ImplicitHintViewModel: Hashable, Identifiable {
+        enum Group: Hashable {
+            case rank(Note.Rank)
+            case suite(Note.Suite)
+        }
+
+        struct ID: Hashable {
+            let modifier: NoteModifier?
+            let condition: NoteCondition?
+            let group: Group
+        }
+
+        let group: Group
+        var id: ID { ID(modifier: modifier, condition: condition, group: group) }
+
 
         var modifier: NoteModifier?
         var condition: NoteCondition?
@@ -222,6 +236,7 @@ extension Card {
             implicitTipsGroupedBySuite.append(
                 (
                     .init(
+                        group: .suite(suite),
                         modifier: modifier,
                         condition: condition,
                         suites: [suite],
@@ -248,6 +263,7 @@ extension Card {
             implicitTipsGroupedByRank.append(
                 (
                     .init(
+                        group: .rank(rank),
                         modifier: modifier,
                         condition: condition,
                         suites: tips
