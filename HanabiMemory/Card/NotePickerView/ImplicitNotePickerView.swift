@@ -66,7 +66,7 @@ struct ImplicitNotePickerView: View {
             }
 
         }
-        .tint(.black)
+        .tint(Color(.Theme.primaryText))
         .overlay {
             Image(systemName: "xmark")
                 .resizable()

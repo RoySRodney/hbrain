@@ -39,7 +39,7 @@ struct FocusedCardView: View {
             toolbar
                 .padding(.horizontal)
                 .padding(.vertical, 4)
-                .background(Material.ultraThin.secondary, in: Capsule())
+                .background(Color(.Theme.background), in: Capsule())
                 .frame(maxWidth: .infinity, alignment: .center)
                 .animation(.default, value: noteCondition)
         }
@@ -69,7 +69,8 @@ struct FocusedCardView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .scrollClipDisabled()
+        .padding(8)
+        .background(Color(.Theme.background).opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
     }
 
     @State private var isPresentingRemoveAllConfirmationDialog = false

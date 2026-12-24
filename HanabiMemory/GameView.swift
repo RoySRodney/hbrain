@@ -75,14 +75,22 @@ struct GameView: View {
                 }
             }
             .buttonStyle(.bordered)
-            .padding(.bottom)
+            .padding(.horizontal, 12)
+            .background(Color(.Theme.background).opacity(0.96), in: Capsule())
+            .padding(.vertical, 6)
         }
-        .background(Color.secondary)
+        .background {
+            Image(.Theme.festivalSky)
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+        }
+        .foregroundStyle(Color(.Theme.primaryText))
         .onChange(of: selectingTip) {
             selectingCardsForTip = []
             isNoMarkTipModifierEnabled = false
         }
-        .tint(.black)
+        .tint(Color(.Theme.primaryButtonBackground))
         .environment(gameModel)
         .overlay {
             TipView(tips.currentTip as? IntroTip)
@@ -122,14 +130,21 @@ struct GameView: View {
         }
 
         ForEach(cards, id: \.id) { card in
-            VStack {
+            VStack(spacing: 5) {
                 if settingsModel.chopSetting {
-                    cardChopContent(card: card)
+                    ZStack {
+                        Color.clear
+                        cardChopContent(card: card)
+                    }
+                    .frame(height: 18)
                 }
 
                 Text("Starting hand")
                     .italic()
                     .font(.caption2)
+                    .foregroundStyle(Color(.Theme.secondaryText))
+                    .padding(.horizontal, 6)
+                    .background(Color(.Theme.background), in: Capsule())
                     .opacity(settingsModel.markStartingHandSetting && gameModel.wasInStartingHand(card) ? 1 : 0)
 
                 let isPlayable = selectingTip?.isLegalFor(card: card) ?? false
@@ -159,8 +174,11 @@ struct GameView: View {
                                 }
                             } label: {
                                 RoundedRectangle(cornerRadius: 8)
-                                    .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                                    .opacity(0.9)
+                                    .fill(Color(.Theme.primaryButtonBackground).opacity(0.18))
+                                    .overlay {
+                                        Image(systemName: "chevron.up.circle.fill")
+                                            .font(.title)
+                                    }
                             }
                         }
                     }
@@ -188,8 +206,10 @@ struct GameView: View {
                 }
             }
         }
-        .italic()
-        .frame(height: 0)
+        .font(.caption.bold())
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(Color(.Theme.background), in: Capsule())
         .disabled(focusCard != nil || selectingTip != nil)
         .popoverTip(tips.currentTip as? ChopTip)
     }
@@ -207,8 +227,13 @@ struct GameView: View {
             }
         } label: {
             RoundedRectangle(cornerRadius: 8)
-                .foregroundStyle(selectingCardsForTip.contains{$0 == card.id} ? Color.cyan : Color.indigo)
-                .opacity(0.9)
+                .fill(Color(.Theme.primaryButtonBackground).opacity(selectingCardsForTip.contains(card.id) ? 0.25 : 0.06))
+                .overlay {
+                    Image(systemName: selectingCardsForTip.contains(card.id) ? "checkmark.circle.fill" : "circle")
+                        .font(.title)
+                        .padding(4)
+                        .background(Color(.Theme.background), in: Circle())
+                }
         }
         .onAppear {
             if isRequired {
@@ -241,6 +266,7 @@ struct GameView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 30, height: 30)
+                                .background(Color(.Theme.suitPlate), in: Circle())
                         }
                         .toggleStyle(ButtonToggleStyle())
                 }
@@ -277,7 +303,10 @@ struct GameView: View {
                 }
             }
         }
-        .padding()
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color(.Theme.background).opacity(0.96), in: Capsule())
+        .padding(.vertical, 6)
         .overlay {
             if let selectingTip {
                 Button("Confirm tip", systemImage: "checkmark.circle.fill") {
@@ -372,8 +401,9 @@ struct GameView: View {
             Button("New game") {
                 isPresentingNewGameMenu.toggle()
             }
-            .tint(.cyan)
-            .padding()
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(Color(.Theme.buttonText))
+            .padding(.vertical, 6)
             .confirmationDialog(
                 "Start new game?",
                 isPresented: $isPresentingNewGameMenu) {

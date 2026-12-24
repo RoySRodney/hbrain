@@ -20,17 +20,23 @@ struct SettingsView: View {
                 tiltPicker
                 resetTipsButton
             }
+            .listRowBackground(Color(.Theme.cardBackground))
 
             Section("Convention aides") {
                 chopToggle
                 markStartingHandToggle
             }
+            .listRowBackground(Color(.Theme.cardBackground))
 
             Section("Game variants") {
                 multiToggle
                 blackToggle
             }
+            .listRowBackground(Color(.Theme.cardBackground))
         }
+        .scrollContentBackground(.hidden)
+        .background(Color(.Theme.background))
+        .tint(Color(.Theme.primaryButtonBackground))
         .safeAreaInset(edge: .top, alignment: .trailing) {
             Button("Dismiss settings", systemImage: "x.circle", role: .close) {
                 dismiss()
@@ -43,7 +49,8 @@ struct SettingsView: View {
                     Text("Tips reset!")
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.blue)
+                        .foregroundStyle(Color(.Theme.buttonText))
+                        .background(Color(.Theme.primaryButtonBackground))
                         .clipShape(Capsule())
                         .padding()
                         .transition(.move(edge: .top))

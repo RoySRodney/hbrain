@@ -54,12 +54,17 @@ struct CardView: View {
     @ViewBuilder private var cardShape: some View {
         RoundedRectangle(cornerRadius: 8)
             .aspectRatio(0.707, contentMode: .fit)
-            .foregroundStyle(Color.gray)
+            .foregroundStyle(Color(.Theme.cardBackground))
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color(.Theme.primaryButtonBackground).opacity(0.45))
+            }
+            .shadow(color: .black.opacity(0.18), radius: 4, y: 3)
     }
 
     @ViewBuilder private var activeBorder: some View {
         RoundedRectangle(cornerRadius: 8)
-            .stroke(.yellow, lineWidth: 4)
+            .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: 4)
     }
 
     @ViewBuilder private var ranksOverlay: some View {
@@ -164,6 +169,7 @@ struct CardView: View {
                 .fixedSize()
                 .padding(backgroundPadding)
                 .background(suiteTip.suite.color, in: Circle())
+                .overlay { Circle().strokeBorder(Color(.Theme.primaryText).opacity(0.35)) }
                 .padding(padding)
                 .overlay {
                     if suiteTip.isNegativeTip {

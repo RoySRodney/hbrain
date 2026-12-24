@@ -22,7 +22,7 @@ struct HistoryView: View {
                     ForEach(history, id: \.self) { round in
                         Text(round.lastAction)
                             .padding(8)
-                            .background(.tertiary, in: Capsule())
+                            .background(Color(.Theme.background), in: Capsule())
                     }
                     Color.clear
                         .id(scrollEndId)
