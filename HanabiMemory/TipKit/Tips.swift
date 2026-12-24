@@ -8,6 +8,20 @@
 import Foundation
 import TipKit
 
+/// Manually maintained list of all tips, used to e.g reset all tips displayed.
+/// (We can't use the global ``resetDatastore`` because it
+/// is meant for testing and must be used at start of app).
+func getAllTips() -> [any Tip] {
+    [
+        IntroTip(),
+        PlayACardTip(),
+        ChopTip(),
+        CardFocusTip(),
+        ExitCardFocusTip(),
+        HistoryTip()
+    ]
+}
+
 struct IntroTip: Tip {
     var title: Text {
         Text("Welcome to H-Brain!")
@@ -22,7 +36,7 @@ H-Brain is a fan app to help with note taking while playing Hanabi with real car
 The app also supports certain variants and notates H-Group meta conventions per default - this can be adjusted in the settings.
 The app is not affiliated with anyone at all. Just me :)
 """
-)
+        )
     }
     var options: [any TipOption] {
         MaxDisplayCount(1)

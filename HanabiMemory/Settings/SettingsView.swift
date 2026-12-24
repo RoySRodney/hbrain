@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(SettingsModel.self) var settingsModel: SettingsModel
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var settingsModel = settingsModel
@@ -17,6 +18,7 @@ struct SettingsView: View {
             Section("UI") {
                 cardOrderPicker
                 tiltPicker
+                resetTipsButton
             }
 
             Section("Convention aides") {
@@ -28,6 +30,26 @@ struct SettingsView: View {
                 multiToggle
                 blackToggle
             }
+        }
+        .safeAreaInset(edge: .top, alignment: .trailing) {
+            Button("Dismiss settings", systemImage: "x.circle", role: .close) {
+                dismiss()
+            }
+            .padding()
+        }
+        .overlay(alignment: .top) {
+            Group {
+                if isToastingResetButtonSuccess {
+                    Text("Tips reset!")
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .clipShape(Capsule())
+                        .padding()
+                        .transition(.move(edge: .top))
+                }
+            }
+            .animation(.easeInOut, value: isToastingResetButtonSuccess)
         }
     }
 
@@ -58,6 +80,39 @@ struct SettingsView: View {
                 settingsModel.tiltSetting.title,
                 systemImage: settingsModel.tiltSetting.systemImageName
             )
+        }
+    }
+
+    @State private var isResetTipsButtonInProgress = false
+    @State private var isToastingResetButtonSuccess = false
+
+    @ViewBuilder private var resetTipsButton: some View {
+        Button("Reset tips", systemImage: "questionmark.circle") {
+            isResetTipsButtonInProgress = true
+            Task { @MainActor in
+                defer {
+                    isResetTipsButtonInProgress = false
+                }
+
+                let tips = getAllTips()
+                for tip in tips {
+                    await tip.resetEligibility()
+                }
+            }
+        }
+        .overlay {
+            if isResetTipsButtonInProgress {
+                ProgressView()
+            }
+        }
+        .onChange(of: isResetTipsButtonInProgress) { _, newValue in
+            if newValue {
+                isToastingResetButtonSuccess = true
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    isToastingResetButtonSuccess = false
+                }
+            }
         }
     }
 
