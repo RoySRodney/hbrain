@@ -40,8 +40,8 @@ struct SettingsView: View {
             }
         } label: {
             Label(
-                settingsModel.tiltSetting.title,
-                systemImage: settingsModel.tiltSetting.systemImageName
+                settingsModel.cardOrderSetting.title,
+                systemImage: settingsModel.cardOrderSetting.systemImageName
             )
         }
     }
