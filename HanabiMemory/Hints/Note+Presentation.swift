@@ -35,7 +35,18 @@ extension Note.Suite: PresentabelSuite {
     }
 
     var icon: Image {
-        switch self {
+        if SettingsModel.shared.suitIconStyle == .fireworks {
+            switch self {
+            case .red: return Image(.Suites.dragonfly)
+            case .yellow: return Image(.Suites.blossom)
+            case .green: return Image(.Suites.fan)
+            case .blue: return Image(.Suites.star)
+            case .white: return Image(.Suites.cloud)
+            case .multi, .black: break
+            }
+        }
+
+        return switch self {
         case .green:
             Image(.Suites.green)
         case .blue:

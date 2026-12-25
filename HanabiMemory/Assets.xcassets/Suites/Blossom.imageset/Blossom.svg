@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="#ffda24" stroke="#11101c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path transform="rotate(0 32 32)" d="M32 32C2 0 62 0 32 32Z"/>
+  <path transform="rotate(72 32 32)" d="M32 32C2 0 62 0 32 32Z"/>
+  <path transform="rotate(144 32 32)" d="M32 32C2 0 62 0 32 32Z"/>
+  <path transform="rotate(216 32 32)" d="M32 32C2 0 62 0 32 32Z"/>
+  <path transform="rotate(288 32 32)" d="M32 32C2 0 62 0 32 32Z"/>
+  <circle cx="32" cy="32" r="5"/>
+</svg>

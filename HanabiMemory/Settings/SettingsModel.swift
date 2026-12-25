@@ -13,6 +13,12 @@ class SettingsModel {
 
     private init() {}
 
+    enum SuitIconStyle: String {
+        case original, fireworks
+    }
+
+    var suitIconStyle: SuitIconStyle = .original
+
     var cardOrderSetting: CardOrderSetting = .chopRight
     var tiltSetting: TiltSetting = .tiltHidesAll
     var chopSetting: ChopSetting = .enabled

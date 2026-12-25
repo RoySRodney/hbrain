@@ -19,6 +19,10 @@ struct SettingsView: View {
                 cardOrderPicker
                 tiltPicker
                 chopPicker
+                Picker("Suit icons", selection: $settingsModel.suitIconStyle) {
+                    Text("Original").tag(SettingsModel.SuitIconStyle.original)
+                    Text("Fireworks").tag(SettingsModel.SuitIconStyle.fireworks)
+                }
                 resetTipsButton
             }
             .listRowBackground(Color(.Theme.cardBackground))
