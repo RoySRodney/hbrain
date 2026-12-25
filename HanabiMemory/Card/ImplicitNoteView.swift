@@ -32,10 +32,7 @@ struct ImplicitNoteView: View {
             Spacer()
 
             ForEach(orderedSuites, id: \.self) {
-                $0
-                    .icon
-                    .resizable()
-                    .scaledToFit()
+                SuitIcon(suit: $0)
                     .frame(maxHeight: 20)
             }
 
@@ -192,4 +189,5 @@ private struct AuroraBackground: View, Animatable {
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.secondary)
+    .environment(SettingsModel.shared)
 }

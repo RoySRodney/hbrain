@@ -5,37 +5,41 @@
 //  Created by Rodney, Roy on 28.04.25.
 //
 
-import Foundation
 import SwiftUI
 
-protocol PresentabelSuite: CaseIterable {
-    var color: Color { get }
-    var icon: Image { get }
+struct SuitIcon: View {
+    @Environment(SettingsModel.self) private var settings
+    let suit: Note.Suite
+
+    var body: some View {
+        suit.icon(style: settings.suitIconStyle)
+            .resizable()
+            .scaledToFit()
+    }
 }
 
-
-extension Note.Suite: PresentabelSuite {
+extension Note.Suite {
     var color: Color {
         switch self {
         case .green:
-                .green
+            .green
         case .blue:
-                .blue
+            .blue
         case .yellow:
-                .yellow
+            .yellow
         case .white:
-                .white
+            .white
         case .red:
-                .red
+            .red
         case .multi:
-                .indigo
+            .indigo
         case .black:
-                .black
+            .black
         }
     }
 
-    var icon: Image {
-        if SettingsModel.shared.suitIconStyle == .fireworks {
+    fileprivate func icon(style: SettingsModel.SuitIconStyle) -> Image {
+        if style == .fireworks {
             switch self {
             case .red: return Image(.Suites.dragonfly)
             case .yellow: return Image(.Suites.blossom)
@@ -69,9 +73,7 @@ extension Note.Suite: PresentabelSuite {
 #Preview {
     HStack {
         ForEach(Note.Suite.allCases, id: \.self) {
-            $0.icon
-                .resizable()
-                .scaledToFit()
+            SuitIcon(suit: $0)
                 .padding()
                 .background($0.color, in: Circle())
                 .overlay {
@@ -80,4 +82,5 @@ extension Note.Suite: PresentabelSuite {
                 }
         }
     }
+    .environment(SettingsModel.shared)
 }

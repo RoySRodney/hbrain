@@ -7,26 +7,7 @@
 
 import SwiftUI
 
-private class NoteVisibilityViewModel: ObservableObject {
-    init() {
-        TiltObserver.shared.tiltOpacity
-            .receive(on: DispatchQueue.main)
-            .map { opacity in
-                switch SettingsModel.shared.tiltSetting {
-                case .alwaysVisible, .selectionButtonVisible:
-                    1
-                case .tiltHidesAll:
-                    opacity
-                }
-            }
-            .assign(to: &$opacity)
-    }
-
-    @Published var opacity: CGFloat = 0
-}
-
 struct ImplicitNotePickerView: View {
-    @StateObject private var visibilityViewModel = NoteVisibilityViewModel()
 
     let modifier: NoteModifier?
     let condition: NoteCondition?
@@ -50,9 +31,7 @@ struct ImplicitNotePickerView: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(suite.color == .black ? .white : .black)
 
-                suite.icon
-                    .resizable()
-                    .scaledToFit()
+                SuitIcon(suit: suite)
                     .frame(maxHeight: 20)
             }
             .padding()
@@ -61,7 +40,7 @@ struct ImplicitNotePickerView: View {
                 if isSelected {
                     Capsule()
                         .stroke(Color.black)
-                        .opacity(visibilityViewModel.opacity)
+                        .modifier(TiltVisibility(.selection))
                 }
             }
 
@@ -118,4 +97,5 @@ struct ImplicitNotePickerView: View {
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.secondary)
+    .environment(SettingsModel.shared)
 }

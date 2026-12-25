@@ -6,42 +6,25 @@
 //
 
 
-import Foundation
 import SwiftUI
-import Combine
-
-class CardViewVisibilityViewModel: ObservableObject {
-    init() {
-        TiltObserver.shared.tiltOpacity
-            .receive(on: DispatchQueue.main)
-            .map { opacity in
-                switch SettingsModel.shared.tiltSetting {
-                case .alwaysVisible:
-                    1
-                case .tiltHidesAll, .selectionButtonVisible:
-                    opacity
-                }
-            }
-            .assign(to: &$opacity)
-    }
-
-    @Published var opacity: CGFloat = 0
-}
 
 struct CardView: View {
-//    @Environment(GameModel.self) var gameModel: GameModel
-    @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
-    var card: Card
+    @Environment(SettingsModel.self) private var settings
+    let card: Card
 
     var body: some View {
+        let hints = CardHints(
+            card: card, showChop: settings.chopSetting.isEnabled,
+            showHistory: settings.isShowingHistory, multi: settings.multiSetting, black: settings.blackSetting
+        )
         cardShape
             .overlay {
                 ZStack {
                     VStack {
-                        suitesOverlay
-                        implicitsOverlay
-                            .opacity(visibilityViewModel.opacity)
-                        ranksOverlay
+                        suitesOverlay(hints.suits)
+                        implicitsOverlay(hints.implicit)
+                            .modifier(TiltVisibility(.notes))
+                        ranksOverlay(hints.ranks)
                     }
                     .padding(8)
 
@@ -67,10 +50,10 @@ struct CardView: View {
             .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: 4)
     }
 
-    @ViewBuilder private var ranksOverlay: some View {
+    @ViewBuilder private func ranksOverlay(_ tips: [Card.RankHintViewModel]) -> some View {
         ViewThatFits {
-            rankTips(isMini: false)
-            rankTips(isMini: true)
+            rankTips(tips, isMini: false)
+            rankTips(tips, isMini: true)
         }
         .fontWeight(.semibold)
         .frame(maxHeight: 20, alignment: .bottom)
@@ -81,9 +64,9 @@ struct CardView: View {
         )
     }
 
-    @ViewBuilder private func rankTips(isMini: Bool) -> some View {
+    @ViewBuilder private func rankTips(_ tips: [Card.RankHintViewModel], isMini: Bool) -> some View {
         HStack(spacing: isMini ? 2 : 4) {
-            ForEach(card.rankTips, id: \.self) { rankTip in
+            ForEach(tips, id: \.self) { rankTip in
                 if rankTip.isNegativeTip {
                     Image(systemName: "circle.slash")
                         .resizable()
@@ -111,28 +94,28 @@ struct CardView: View {
         }
     }
 
-    @ViewBuilder private var suitesOverlay: some View {
+    @ViewBuilder private func suitesOverlay(_ tips: [Card.SuiteHintViewModel]) -> some View {
         ViewThatFits {
             HStack(alignment: .top, spacing: 0) {
-                ForEach(card.suiteTips, id: \.self) {
+                ForEach(tips, id: \.self) {
                     defaultSuiteView($0)
                 }
             }
             HStack(alignment: .top, spacing: 0) {
-                ForEach(card.suiteTips, id: \.self) {
+                ForEach(tips, id: \.self) {
                     miniSuiteView($0)
                 }
             }
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(card.suiteTips.enumerated().filter {
+                    ForEach(tips.enumerated().filter {
                         $0.0 % 2 == 0
                     }, id: \.1.self) {
                         miniSuiteView($0.1)
                     }
                 }
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(card.suiteTips.enumerated().filter {
+                    ForEach(tips.enumerated().filter {
                         $0.0 % 2 == 1
                     }, id: \.1.self) {
                         miniSuiteView($0.1)
@@ -162,9 +145,7 @@ struct CardView: View {
         padding: CGFloat
     ) -> some View {
         VStack(spacing: 0) {
-            suiteTip.suite.icon
-                .resizable()
-                .scaledToFit()
+            SuitIcon(suit: suiteTip.suite)
                 .frame(height: height)
                 .fixedSize()
                 .padding(backgroundPadding)
@@ -188,8 +169,8 @@ struct CardView: View {
         }
     }
 
-    @ViewBuilder private var implicitsOverlay: some View {
-        ForEach(card.implicitTips) { noteViewModel in
+    @ViewBuilder private func implicitsOverlay(_ tips: [Card.ImplicitHintViewModel]) -> some View {
+        ForEach(tips) { noteViewModel in
             ImplicitNoteView(
                 ranks: noteViewModel.ranks,
                 suites: noteViewModel.suites,
@@ -208,7 +189,6 @@ struct CardView: View {
 // MARK: - Previews
 
 #Preview(traits: .landscapeLeft) {
-    @Previewable @State var gameModel = GameModel()
 
     HStack {
         CardView(
@@ -269,11 +249,10 @@ struct CardView: View {
             ]
         ))
     }
-    .environment(gameModel)
+    .environment(SettingsModel.shared)
 }
 
 #Preview(traits: .sizeThatFitsLayout) {
-    @Previewable @State var gameModel = GameModel()
 
     VStack {
         HStack {
@@ -337,5 +316,5 @@ struct CardView: View {
         }
     }
     .padding()
-    .environment(gameModel)
+    .environment(SettingsModel.shared)
 }

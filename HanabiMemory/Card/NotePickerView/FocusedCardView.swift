@@ -56,20 +56,19 @@ struct FocusedCardView: View {
     @State private var noteCondition: NoteCondition?
 
     @ViewBuilder private var notesSelection: some View {
-        let possibilities = Dictionary(grouping: focusCard.remainingPossibilities, by: { $0.0 })
+        let knowledge = CardKnowledge(notes: focusCard.notes)
+        let ranks = knowledge.orderedRanks
         ScrollView {
             HStack {
-                ForEach(Note.Suite.allCases, id: \.self) { suite in
+                ForEach(knowledge.orderedSuits, id: \.self) { suite in
                     if (suite != .multi || settingsModel.multiSetting) &&
                         (suite != .black || settingsModel.blackSetting) {
-                        if let options = possibilities[suite] {
-                            VStack {
-                                ForEach(options.map { $0.1 }, id: \.self) { rank in
-                                    ImplicitNotePickerView(
-                                        modifier: noteModifier, condition: noteCondition,
-                                        rank: rank, suite: suite, notes: $focusCard.notes
-                                    )
-                                }
+                        VStack {
+                            ForEach(ranks, id: \.self) { rank in
+                                ImplicitNotePickerView(
+                                    modifier: noteModifier, condition: noteCondition,
+                                    rank: rank, suite: suite, notes: $focusCard.notes
+                                )
                             }
                         }
                     }

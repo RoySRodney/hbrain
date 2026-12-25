@@ -8,26 +8,6 @@
 import SwiftUI
 import TipKit
 
-private class ChopVisibilityViewModel: ObservableObject {
-    init() {
-        TiltObserver.shared.tiltOpacity
-            .receive(on: DispatchQueue.main)
-            .map { opacity in
-                switch SettingsModel.shared.chopSetting {
-                case .enabled:
-                    1
-                case .tiltHidden:
-                    opacity
-                case .disabled:
-                    0
-                }
-            }
-            .assign(to: &$opacity)
-    }
-
-    @Published var opacity: CGFloat = 0
-}
-
 protocol ChopInteractor {
     func isChop(card: Card) -> Bool
     func setChopMove(for: Card, value: Bool)
@@ -41,7 +21,6 @@ struct CardChopContentView: View {
     let isDisabled: Bool
     let tips: TipGroup
 
-    @StateObject private var visibilityViewModel = ChopVisibilityViewModel()
 
     var body: some View {
         Group {
@@ -67,6 +46,6 @@ struct CardChopContentView: View {
         .background(Color(.Theme.background), in: Capsule())
         .disabled(isDisabled)
         .popoverTip(tips.currentTip as? ChopTip)
-        .opacity(visibilityViewModel.opacity)
+        .modifier(TiltVisibility(.chop))
     }
 }

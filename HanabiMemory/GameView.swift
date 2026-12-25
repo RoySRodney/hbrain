@@ -19,6 +19,7 @@ struct GameView: View {
                 FocusedCardView(
                     gameViewNamespace: cardNamespace,
                     onDismiss: { edited in
+                        guard case .editing(let current) = interaction, current.id == edited.id else { return }
                         withAnimation {
                             gameModel.updateCard(card: edited)
                             interaction = .idle
@@ -26,6 +27,8 @@ struct GameView: View {
                     },
                     focusCard: card
                 )
+                // A new card needs its own draft even while the previous editor is animating out.
+                .id(card.id)
                 .padding(.vertical)
             } else {
                 GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace, tips: tips)

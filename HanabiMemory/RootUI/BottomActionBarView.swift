@@ -62,9 +62,7 @@ struct BottomActionBarView: View {
                         .fontWeight(.semibold)
                         .frame(width: 30, height: 30)
                 case .suite(let suite):
-                    suite.icon
-                        .resizable()
-                        .scaledToFit()
+                    SuitIcon(suit: suite)
                         .frame(width: 30, height: 30)
                 }
             }

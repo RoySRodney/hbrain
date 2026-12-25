@@ -1,12 +1,13 @@
-import Combine
+import Observation
 import CoreMotion
 import UIKit
 
+@Observable
 final class TiltObserver {
     static let shared = TiltObserver()
 
     private let motion = CMMotionManager()
-    let tiltOpacity = CurrentValueSubject<CGFloat, Never>(0)
+    private(set) var tiltOpacity: CGFloat = 0
 
     private init() {}
 
@@ -36,6 +37,6 @@ final class TiltObserver {
         default: return
         }
 
-        tiltOpacity.send(CGFloat((tilt - 0.1) * 1.5).clamped(in: 0..<1))
+        tiltOpacity = CGFloat((tilt - 0.1) * 1.5).clamped(in: 0..<1)
     }
 }
