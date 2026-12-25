@@ -43,21 +43,6 @@ struct SettingsView: View {
             }
             .padding()
         }
-        .overlay(alignment: .top) {
-            Group {
-                if isToastingResetButtonSuccess {
-                    Text("Tips reset!")
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .foregroundStyle(Color(.Theme.buttonText))
-                        .background(Color(.Theme.primaryButtonBackground))
-                        .clipShape(Capsule())
-                        .padding()
-                        .transition(.move(edge: .top))
-                }
-            }
-            .animation(.easeInOut, value: isToastingResetButtonSuccess)
-        }
     }
 
     @ViewBuilder private var cardOrderPicker: some View {
@@ -105,36 +90,26 @@ struct SettingsView: View {
         }
     }
 
-    @State private var isResetTipsButtonInProgress = false
-    @State private var isToastingResetButtonSuccess = false
+    @State private var isPresentingResetTipsDialog = false
 
     @ViewBuilder private var resetTipsButton: some View {
-        Button("Reset tips", systemImage: "questionmark.circle") {
-            isResetTipsButtonInProgress = true
-            Task { @MainActor in
-                defer {
-                    isResetTipsButtonInProgress = false
-                }
-
-                let tips = getAllTips()
-                for tip in tips {
-                    await tip.resetEligibility()
-                }
-            }
+        Button("Restart app tutorial", systemImage: "questionmark.circle") {
+            isPresentingResetTipsDialog = true
         }
-        .overlay {
-            if isResetTipsButtonInProgress {
-                ProgressView()
-            }
-        }
-        .onChange(of: isResetTipsButtonInProgress) { _, newValue in
-            if newValue {
-                isToastingResetButtonSuccess = true
-                Task {
-                    try? await Task.sleep(for: .seconds(2))
-                    isToastingResetButtonSuccess = false
+        .confirmationDialog(
+            "Restart app tutorial?",
+            isPresented: $isPresentingResetTipsDialog
+        ) {
+            Button("Confirm", role: .confirm) {
+                Task { @MainActor in
+                    let tips = getAllTips()
+                    for tip in tips {
+                        await tip.resetEligibility()
+                    }
+                    dismiss()
                 }
             }
+            Button("Umm no actually", role: .cancel) {}
         }
     }
 
