@@ -43,7 +43,7 @@ struct ImplicitNoteView: View {
         .background {
             AuroraBackground(weights: SuitWeights(suits))
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: suits)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(GameStyle.cardShape)
         }
     }
 }

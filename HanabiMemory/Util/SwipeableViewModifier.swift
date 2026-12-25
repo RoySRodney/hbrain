@@ -37,17 +37,17 @@ struct SwipeableViewModifier: ViewModifier {
             .offset(offset)
             .rotation3DEffect(.degrees(offset.width / 10), axis: (x: 0, y: 1, z: 0))
             .rotation3DEffect(.degrees(-offset.height.clamped(in: -5..<20) / 10), axis: (x: 1, y: 0, z: 0))
-            .animation(.spring, value: drag == nil)
+            .animation(GameStyle.drag, value: drag == nil)
             .sensoryFeedback(.selection, trigger: drag.map(ready) == true) { _, crossed in crossed }
             .gesture(
                 DragGesture(minimumDistance: 10, coordinateSpace: .global)
                     .updating($drag) { value, state, _ in state = value }
                     .onEnded { value in
                         guard ready(value) else { return }
-                        withAnimation { removeViewOnSwipeUp() }
+                        withAnimation(GameStyle.transition) { removeViewOnSwipeUp() }
                     }
                     .exclusively(before: TapGesture().onEnded {
-                        withAnimation { triggerOnPress() }
+                        withAnimation(GameStyle.transition) { triggerOnPress() }
                     })
             )
             .zIndex(drag == nil ? 0 : 1)

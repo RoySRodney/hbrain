@@ -46,7 +46,7 @@ struct GameToolbar: View {
                 titleVisibility: .visible
             ) {
                 Button("Undo") {
-                    withAnimation {
+                    withAnimation(GameStyle.transition) {
                         gameModel.undo()
                     }
                 }
@@ -65,7 +65,7 @@ struct GameToolbar: View {
 
     @ViewBuilder private var showHistoryButton: some View {
         Button(settingsModel.isShowingHistory ? "Hide history" : "Show history") {
-            withAnimation {
+            withAnimation(GameStyle.transition) {
                 settingsModel.isShowingHistory.toggle()
             }
         }
@@ -92,7 +92,7 @@ struct GameToolbar: View {
                 titleVisibility: .visible
             ) { size in
                 Button("Start new game", role: .destructive) {
-                    withAnimation { gameModel.startGame(handSize: size) }
+                    withAnimation(GameStyle.transition) { gameModel.startGame(handSize: size) }
                 }
             }
     }
@@ -101,7 +101,7 @@ struct GameToolbar: View {
         if didStartGame {
             restartHandSize = size
         } else {
-            withAnimation { gameModel.startGame(handSize: size) }
+            withAnimation(GameStyle.transition) { gameModel.startGame(handSize: size) }
         }
     }
 }

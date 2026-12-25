@@ -20,7 +20,7 @@ struct GameView: View {
                     gameViewNamespace: cardNamespace,
                     onDismiss: { edited in
                         guard case .editing(let current) = interaction, current.id == edited.id else { return }
-                        withAnimation {
+                        withAnimation(GameStyle.transition) {
                             gameModel.updateCard(card: edited)
                             interaction = .idle
                         }
@@ -44,7 +44,7 @@ struct GameView: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
-                .onTapGesture { withAnimation { interaction = .idle } }
+                .onTapGesture { withAnimation(GameStyle.transition) { interaction = .idle } }
         }
         .foregroundStyle(Color(.Theme.primaryText))
         .tint(Color(.Theme.primaryButtonBackground))
@@ -69,9 +69,7 @@ struct GameView: View {
                 Spacer()
             }
         }
-        .padding(.horizontal, 12)
-        .background(Color(.Theme.background).opacity(0.56), in: Capsule())
-        .padding(.vertical, 6)
+        .gameToolbarStyle()
     }
 
     @ViewBuilder private var bottomBar: some View {

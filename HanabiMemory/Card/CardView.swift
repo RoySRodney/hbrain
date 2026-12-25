@@ -35,18 +35,18 @@ struct CardView: View {
     }
 
     @ViewBuilder private var cardShape: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .aspectRatio(0.707, contentMode: .fit)
+        GameStyle.cardShape
+            .aspectRatio(GameStyle.cardAspectRatio, contentMode: .fit)
             .foregroundStyle(Color(.Theme.cardBackground))
             .overlay {
-                RoundedRectangle(cornerRadius: 8)
+                GameStyle.cardShape
                     .strokeBorder(Color(.Theme.primaryButtonBackground).opacity(0.45))
             }
             .shadow(color: .black.opacity(0.18), radius: 4, y: 3)
     }
 
     @ViewBuilder private var activeBorder: some View {
-        RoundedRectangle(cornerRadius: 8)
+        GameStyle.cardShape
             .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: 4)
     }
 
@@ -181,7 +181,7 @@ struct CardView: View {
                     .resizable()
                     .opacity(noteViewModel.modifier == .negation ? 0.2 : 0)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(GameStyle.cardShape)
         }
     }
 }

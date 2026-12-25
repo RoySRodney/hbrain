@@ -47,8 +47,7 @@ struct GameHandView: View {
             Button {
                 selection.toggle(card.id)
             } label: {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color(.Theme.primaryButtonBackground).opacity(selected ? 0.25 : 0.06))
+                GameStyle.selection(opacity: selected ? 0.25 : 0.06)
                     .overlay {
                         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                             .font(.title)
@@ -61,13 +60,12 @@ struct GameHandView: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
         case .playing:
             Button {
-                withAnimation {
+                withAnimation(GameStyle.transition) {
                     interaction = .idle
                     gameModel.playCard(id: card.id)
                 }
             } label: {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color(.Theme.primaryButtonBackground).opacity(0.18))
+                GameStyle.selection(opacity: 0.18)
                     .overlay { Image(systemName: "chevron.up.circle.fill").font(.title) }
             }
             .accessibilityLabel("Play card")

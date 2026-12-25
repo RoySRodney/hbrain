@@ -35,10 +35,8 @@ struct BottomActionBarView: View {
         .overlay {
             optionalConfirmButton
         }
-        .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Color(.Theme.background).opacity(0.56), in: Capsule())
-        .padding(.vertical, 6)
+        .gameToolbarStyle()
     }
 
     @ViewBuilder private func optionalHintButton(hint: Note.ExplicitHint) -> some View {
@@ -94,7 +92,7 @@ struct BottomActionBarView: View {
                     guard interaction.isPlaying || interaction.isIdle else { return }
                     interaction = playing ? .playing : .idle
                 }
-            ).animation()) {
+            ).animation(GameStyle.transition)) {
                 ViewThatFits {
                     Text("Play Card")
                         .fixedSize(horizontal: true, vertical: false)

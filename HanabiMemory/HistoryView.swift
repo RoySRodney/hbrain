@@ -28,7 +28,7 @@ struct HistoryView: View {
                         .id(scrollEndId)
                 }
                 .onAppear {
-                    withAnimation {
+                    withAnimation(GameStyle.transition) {
                         proxy.scrollTo(scrollEndId, anchor: .trailing)
                     }
                 }
