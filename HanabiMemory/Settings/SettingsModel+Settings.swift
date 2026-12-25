@@ -92,7 +92,4 @@ extension SettingsModel {
         }
     }
 
-    typealias MultiSetting = Bool
-    typealias BlackSetting = Bool
-    typealias MarkStartingHandSetting = Bool
 }

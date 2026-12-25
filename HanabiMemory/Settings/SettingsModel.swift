@@ -1,53 +1,83 @@
-//
-//  SettingsModel.swift
-//  HanabiMemory
-//
-//  Created by Rodney, Roy on 14.05.25.
-//
-
-import SwiftUI
+import Foundation
+import Observation
 
 @Observable
-class SettingsModel {
-    public static var shared: SettingsModel = .init()
-
-    private init() {}
+final class SettingsModel {
+    static let shared = SettingsModel()
 
     enum SuitIconStyle: String {
         case original, fireworks
     }
 
-    var suitIconStyle: SuitIconStyle = SuitIconStyle(rawValue: UserDefaults.standard.string(forKey: "suitIconStyle") ?? "") ?? .original {
-        didSet { UserDefaults.standard.set(suitIconStyle.rawValue, forKey: "suitIconStyle") }
+    // Raw values are the original preferences keys.
+    private enum Key: String {
+        case suitIconStyle, cardOrderSetting, tiltSetting, chopSetting
+        case multiSetting, blackSetting, markStartingHandSetting, isShowingHistory
     }
 
+    private let defaults: UserDefaults?
 
-    var cardOrderSetting: CardOrderSetting = CardOrderSetting(rawValue: UserDefaults.standard.string(forKey: "cardOrderSetting") ?? "") ?? .chopRight {
-        didSet { UserDefaults.standard.set(cardOrderSetting.rawValue, forKey: "cardOrderSetting") }
+    /// Passing nil keeps previews and transient sessions entirely in memory.
+    init(defaults: UserDefaults? = .standard) {
+        self.defaults = defaults
+
+        func read<T: RawRepresentable>(_ key: Key, _ fallback: T) -> T where T.RawValue == String {
+            guard let raw = defaults?.string(forKey: key.rawValue) else { return fallback }
+            return T(rawValue: raw) ?? fallback
+        }
+
+        func flag(_ key: Key, _ fallback: Bool) -> Bool {
+            defaults?.object(forKey: key.rawValue) as? Bool ?? fallback
+        }
+
+        suitIconStyle = read(.suitIconStyle, .original)
+        cardOrderSetting = read(.cardOrderSetting, .chopRight)
+        tiltSetting = read(.tiltSetting, .tiltHidesAll)
+        chopSetting = read(.chopSetting, .enabled)
+        multiSetting = flag(.multiSetting, true)
+        blackSetting = flag(.blackSetting, false)
+        markStartingHandSetting = flag(.markStartingHandSetting, true)
+        isShowingHistory = flag(.isShowingHistory, false)
     }
 
-    var tiltSetting: TiltSetting = TiltSetting(rawValue: UserDefaults.standard.string(forKey: "tiltSetting") ?? "") ?? .tiltHidesAll {
-        didSet { UserDefaults.standard.set(tiltSetting.rawValue, forKey: "tiltSetting") }
+    private func persist(_ value: Any, _ key: Key) {
+        defaults?.set(value, forKey: key.rawValue)
     }
 
-    var chopSetting: ChopSetting = ChopSetting(rawValue: UserDefaults.standard.string(forKey: "chopSetting") ?? "") ?? .enabled {
-        didSet { UserDefaults.standard.set(chopSetting.rawValue, forKey: "chopSetting") }
+    var suitIconStyle: SuitIconStyle {
+        didSet { persist(suitIconStyle.rawValue, .suitIconStyle) }
+    }
+    var cardOrderSetting: CardOrderSetting {
+        didSet { persist(cardOrderSetting.rawValue, .cardOrderSetting) }
+    }
+    var tiltSetting: TiltSetting {
+        didSet { persist(tiltSetting.rawValue, .tiltSetting) }
+    }
+    var chopSetting: ChopSetting {
+        didSet { persist(chopSetting.rawValue, .chopSetting) }
+    }
+    var multiSetting: Bool {
+        didSet { persist(multiSetting, .multiSetting) }
+    }
+    var blackSetting: Bool {
+        didSet { persist(blackSetting, .blackSetting) }
+    }
+    var markStartingHandSetting: Bool {
+        didSet { persist(markStartingHandSetting, .markStartingHandSetting) }
+    }
+    var isShowingHistory: Bool {
+        didSet { persist(isShowingHistory, .isShowingHistory) }
     }
 
-    var multiSetting: MultiSetting = UserDefaults.standard.object(forKey: "multiSetting") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(multiSetting, forKey: "multiSetting") }
+    func reset() {
+        let initial = SettingsModel(defaults: nil)
+        suitIconStyle = initial.suitIconStyle
+        cardOrderSetting = initial.cardOrderSetting
+        tiltSetting = initial.tiltSetting
+        chopSetting = initial.chopSetting
+        multiSetting = initial.multiSetting
+        blackSetting = initial.blackSetting
+        markStartingHandSetting = initial.markStartingHandSetting
+        isShowingHistory = initial.isShowingHistory
     }
-
-    var blackSetting: BlackSetting = UserDefaults.standard.object(forKey: "blackSetting") as? Bool ?? false {
-        didSet { UserDefaults.standard.set(blackSetting, forKey: "blackSetting") }
-    }
-
-    var markStartingHandSetting: MarkStartingHandSetting = UserDefaults.standard.object(forKey: "markStartingHandSetting") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(markStartingHandSetting, forKey: "markStartingHandSetting") }
-    }
-
-    var isShowingHistory: Bool = UserDefaults.standard.object(forKey: "isShowingHistory") as? Bool ?? false {
-        didSet { UserDefaults.standard.set(isShowingHistory, forKey: "isShowingHistory") }
-    }
-
 }
