@@ -88,7 +88,7 @@ struct BottomActionBarView: View {
                 Label("Confirm tip", systemImage: "checkmark.circle.fill")
                     .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 80)
+            .padding(.horizontal, 120)
         }
     }
 
