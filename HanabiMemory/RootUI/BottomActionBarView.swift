@@ -64,6 +64,7 @@ struct BottomActionBarView: View {
                         .frame(width: 30, height: 30)
                 }
             }
+            .accessibilityIdentifier("hint.\(hint.description)")
             .toggleStyle(ButtonToggleStyle())
             .disabled(interaction.isPlaying)
             .opacity(interaction.isPlaying ? 0 : 1)

@@ -32,6 +32,15 @@ struct GameHandView: View {
                             gameModel.playCard(id: card.id)
                         }
                     ))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("card.\(card.id)")
+                    .accessibilityLabel("Card \(card.id + 1)")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction {
+                        guard interaction.isIdle else { return }
+                        interaction = .editing(card)
+                    }
+                    .accessibilityHidden(!interaction.isIdle)
                     .allowsHitTesting(interaction.isIdle)
                     .overlay { selectionOverlay(for: card) }
                     .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
@@ -56,6 +65,7 @@ struct GameHandView: View {
                     }
             }
             .disabled(!selection.allowed.contains(card.id))
+            .accessibilityIdentifier("select.\(card.id)")
             .accessibilityLabel("Select card for hint")
             .accessibilityAddTraits(selected ? .isSelected : [])
         case .playing:

@@ -1,43 +1,112 @@
-//
-//  HanabiMemoryUITests.swift
-//  HanabiMemoryUITests
-//
-//  Created by Rodney, Roy on 28.04.25.
-//
-
 import XCTest
 
 final class HanabiMemoryUITests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
+    @MainActor private func startGame() -> XCUIApplication {
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
         let app = XCUIApplication()
+        app.launchEnvironment["HANABI_UI_TEST"] = UUID().uuidString
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        XCTAssertTrue(app.item("card.0").waitForExistence(timeout: 8))
+        return app
     }
 
-    @MainActor
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
-            // This measures how long it takes to launch your application.
-            measure(metrics: [XCTApplicationLaunchMetric()]) {
-                XCUIApplication().launch()
-            }
+    @MainActor func testSwitchCardsAndReopenNotes() {
+        let app = startGame()
+        let frame = app.item("card.2").frame
+        let next = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+        app.item("card.0").tap()
+        let note = app.item("note.1.1")
+        note.tap()
+        XCTAssertTrue(note.isSelected)
+        app.item("close.0").tap()
+        next.tap()
+        XCTAssertTrue(app.item("close.2").waitForExistence(timeout: 3))
+        XCTAssertFalse(note.isSelected)
+        app.item("close.2").tap()
+        app.item("card.0").tap()
+        XCTAssertTrue(note.isSelected)
+    }
+
+    @MainActor func testCancelSwipeThenPlayAndUndo() {
+        let app = startGame()
+        let card = app.item("card.1")
+        let start = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -35)))
+        XCTAssertTrue(card.isHittable)
+        XCTAssertFalse(app.item("close.1").exists)
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -215)))
+        XCTAssertTrue(app.item("card.4").waitForExistence(timeout: 3))
+        XCTAssertFalse(card.exists)
+        app.buttons["Undo"].tap()
+        app.item("confirmUndo").tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.item("card.4").exists)
+    }
+
+    @MainActor func testCancelAndConfirmHint() {
+        let app = startGame()
+        let hint = app.item("hint.Rank hint: two")
+        hint.tap()
+        let selection = app.item("select.0")
+        selection.tap()
+        XCTAssertTrue(selection.isSelected)
+        hint.tap()
+        XCTAssertFalse(app.buttons["Undo"].exists)
+        hint.tap()
+        XCTAssertFalse(selection.isSelected)
+        selection.tap()
+        app.buttons["Confirm hint"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 3))
+        hint.tap()
+        XCTAssertTrue(selection.isSelected)
+        XCTAssertFalse(app.item("select.1").isEnabled)
+    }
+
+    @MainActor func testRestoreAndCancelNewGame() {
+        let app = startGame()
+        app.buttons["Give hint"].tap()
+        XCTAssertTrue(app.staticTexts["Round 2"].waitForExistence(timeout: 3))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Round 2"].waitForExistence(timeout: 8))
+        app.buttons["New game"].tap()
+        app.buttons["5 Cards (2 - 3 players)"].tap()
+        XCTAssertTrue(app.buttons["Start new game"].waitForExistence(timeout: 3))
+        if app.buttons["Cancel"].exists {
+            app.buttons["Cancel"].tap()
+        } else {
+            // Landscape popovers dismiss when the player taps outside.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5)).tap()
         }
+        XCTAssertTrue(app.buttons["Start new game"].waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Round 2"].exists)
+        XCTAssertFalse(app.item("card.4").exists)
+    }
+
+    @MainActor func testReverseOrderAndChangeVariants() {
+        let app = startGame()
+        let first = app.item("card.0")
+        let last = app.item("card.3")
+        XCTAssertGreaterThan(first.frame.midX, last.frame.midX)
+        app.buttons["Settings"].tap()
+        app.item("cardOrder").tap()
+        app.buttons["Chop left, draw right"].tap()
+        app.swipeUp()
+        for name in ["Multi variant", "Black variant"] {
+            let toggle = app.switches[name]
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        }
+        app.buttons["Dismiss settings"].tap()
+        XCTAssertLessThan(first.frame.midX, last.frame.midX)
+        first.tap()
+        XCTAssertTrue(app.item("note.7.1").exists)
+        XCTAssertFalse(app.item("note.6.1").exists)
+    }
+}
+
+private extension XCUIApplication {
+    func item(_ identifier: String) -> XCUIElement {
+        descendants(matching: .any)[identifier].firstMatch
     }
 }

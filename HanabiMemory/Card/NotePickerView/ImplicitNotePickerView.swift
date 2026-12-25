@@ -53,6 +53,8 @@ struct ImplicitNotePickerView: View {
                 .opacity(modifier == .negation ? 0.2 : 0)
         }
         .clipShape(Capsule())
+        .accessibilityIdentifier("note.\(suit.rawValue).\(rank.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var isSelected: Bool {

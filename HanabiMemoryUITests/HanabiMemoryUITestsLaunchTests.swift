@@ -20,6 +20,7 @@ final class HanabiMemoryUITestsLaunchTests: XCTestCase {
     @MainActor
     func testLaunch() throws {
         let app = XCUIApplication()
+        app.launchEnvironment["HANABI_UI_TEST"] = UUID().uuidString
         app.launch()
 
         // Insert steps here to perform after app launch but before taking a screenshot,
@@ -29,5 +30,15 @@ final class HanabiMemoryUITestsLaunchTests: XCTestCase {
         attachment.name = "Launch Screen"
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+final class LaunchPerformanceTests: XCTestCase {
+    @MainActor func testLaunchPerformance() {
+        let app = XCUIApplication()
+        app.launchEnvironment["HANABI_UI_TEST"] = UUID().uuidString
+        measure(metrics: [XCTApplicationLaunchMetric()]) {
+            app.launch()
+        }
     }
 }

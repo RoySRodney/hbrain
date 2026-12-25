@@ -50,6 +50,7 @@ struct GameToolbar: View {
                         gameModel.undo()
                     }
                 }
+                .accessibilityIdentifier("confirmUndo")
             }
         }
     }

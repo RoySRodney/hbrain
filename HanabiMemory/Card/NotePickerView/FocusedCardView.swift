@@ -82,11 +82,18 @@ struct FocusedCardView: View {
 
     @ViewBuilder private var toolbar: some View {
         HStack {
-            Button("Close") {
-                self.onDismiss(focusCard)
+            Button {
+                onDismiss(focusCard)
+            } label: {
+                Text("Close")
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Color(.Theme.primaryButtonBackground).opacity(0.15), in: Capsule())
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("close.\(focusCard.id)")
             .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
-            .buttonStyle(.bordered)
 
             Picker("Condition", selection: $noteCondition) {
                 ForEach(NoteCondition.allCases, id: \.rawValue) {

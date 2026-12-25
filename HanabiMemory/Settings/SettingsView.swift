@@ -62,6 +62,7 @@ struct SettingsView: View {
                 systemImage: settingsModel.cardOrderSetting.systemImageName
             )
         }
+        .accessibilityIdentifier("cardOrder")
     }
 
     @ViewBuilder private var chopPicker: some View {
