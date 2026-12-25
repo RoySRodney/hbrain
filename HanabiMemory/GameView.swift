@@ -55,21 +55,15 @@ struct GameView: View {
                 if focusCard == nil {
                     BottomActionBarView(
                         hintInProgress: $selectingTip,
+                        selectingCardToPlay: $selectingCardToPlay,
                         focusCard: focusCard,
                         tips: tips
-                    ) { action in
-                        switch action {
-                        case .confirmHint(let hint):
-                            gameModel.markExplicitHint(
-                                hint,
-                                cardIds: selectingCardsForTip,
-                                touchCards: isMarkTipModifierEnabled
-                            )
-                        case .playCard:
-                            withAnimation {
-                                self.selectingCardToPlay.toggle()
-                            }
-                        }
+                    ) { hint in
+                        gameModel.markExplicitHint(
+                            hint,
+                            cardIds: selectingCardsForTip,
+                            touchCards: isMarkTipModifierEnabled
+                        )
                     }
                 }
             }
@@ -77,7 +71,7 @@ struct GameView: View {
         .opacity(didStartGame ? 1 : 0)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
-                if focusCard == nil && selectingTip == nil {
+                if focusCard == nil && selectingTip == nil && !selectingCardToPlay {
                     if didStartGame {
                         Text("Round \(gameModel.currentRound)")
                             .contentTransition(.numericText())

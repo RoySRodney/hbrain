@@ -10,14 +10,10 @@ import TipKit
 
 struct BottomActionBarView: View {
     @Binding var hintInProgress: Note.ExplicitHint?
+    @Binding var selectingCardToPlay: Bool
     var focusCard: Card?
     let tips: TipGroup
-    let onAction: (Action) -> Void
-
-    enum Action {
-        case confirmHint(Note.ExplicitHint)
-        case playCard
-    }
+    let onConfirmHint: (Note.ExplicitHint) -> Void
 
     var body: some View {
         HStack {
@@ -76,13 +72,16 @@ struct BottomActionBarView: View {
                     }
                 }
                 .toggleStyle(ButtonToggleStyle())
+                .disabled(selectingCardToPlay)
+                .opacity(selectingCardToPlay ? 0 : 1)
+                .accessibilityHidden(selectingCardToPlay)
         }
     }
 
     @ViewBuilder private var optionalConfirmButton: some View {
         if let hint = hintInProgress {
             Button {
-                onAction(.confirmHint(hint))
+                onConfirmHint(hint)
                 hintInProgress = nil
             } label: {
                 Label("Confirm tip", systemImage: "checkmark.circle.fill")
@@ -94,19 +93,15 @@ struct BottomActionBarView: View {
 
     @ViewBuilder private var playCardButton: some View {
         if focusCard == nil && hintInProgress == nil {
-            Button {
-                guard focusCard == nil else {
-                    // Prevent tap during animation bug
-                    return
-                }
-                onAction(.playCard)
-            } label: {
+            Toggle(isOn: $selectingCardToPlay.animation()) {
                 ViewThatFits {
                     Text("Play Card")
                         .fixedSize(horizontal: true, vertical: false)
                     Image(systemName: "chevron.up.square")
                 }
             }
+            .toggleStyle(.button)
+            .accessibilityLabel("Play Card")
             .popoverTip(tips.currentTip as? PlayACardTip)
         }
     }
