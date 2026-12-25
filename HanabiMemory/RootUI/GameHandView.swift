@@ -1,0 +1,106 @@
+import SwiftUI
+import TipKit
+
+struct GameHandView: View {
+    @Environment(SettingsModel.self) private var settingsModel
+    @Environment(GameModel.self) private var gameModel
+    @Binding var interaction: GameInteraction
+    let gameViewNamespace: Namespace.ID
+    let tips: TipGroup
+
+    var body: some View {
+        let cards: [Card] = switch settingsModel.cardOrderSetting {
+        case .chopRight:
+            gameModel.resolvedHandCards.reversed()
+        case .chopLeft:
+            gameModel.resolvedHandCards
+        }
+
+        ForEach(cards) { card in
+            VStack(spacing: 5) {
+                optionalCardChopContent(card: card)
+                optionalCardStartingHandContent(card: card)
+
+                CardView(card: card)
+                    .modifier(SwipeableViewModifier(
+                        triggerOnPress: {
+                            guard interaction.isIdle else { return }
+                            interaction = .editing(card)
+                        },
+                        removeViewOnSwipeUp: {
+                            guard interaction.isIdle else { return }
+                            gameModel.playCard(id: card.id)
+                        }
+                    ))
+                    .allowsHitTesting(interaction.isIdle)
+                    .overlay { selectionOverlay(for: card) }
+                    .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
+                    .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+            }
+        }
+    }
+
+    @ViewBuilder private func selectionOverlay(for card: Card) -> some View {
+        switch interaction {
+        case .hinting(let selection):
+            let selected = selection.selected.contains(card.id)
+            Button {
+                selection.toggle(card.id)
+            } label: {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color(.Theme.primaryButtonBackground).opacity(selected ? 0.25 : 0.06))
+                    .overlay {
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .font(.title)
+                            .padding(4)
+                            .background(Color(.Theme.background), in: Circle())
+                    }
+            }
+            .disabled(!selection.allowed.contains(card.id))
+            .accessibilityLabel("Select card for hint")
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        case .playing:
+            Button {
+                withAnimation {
+                    interaction = .idle
+                    gameModel.playCard(id: card.id)
+                }
+            } label: {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color(.Theme.primaryButtonBackground).opacity(0.18))
+                    .overlay { Image(systemName: "chevron.up.circle.fill").font(.title) }
+            }
+            .accessibilityLabel("Play card")
+        default:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder private func optionalCardChopContent(card: Card) -> some View {
+        if settingsModel.chopSetting.isEnabled {
+            ZStack {
+                Color.clear
+
+                CardChopContentView(
+                    interactor: gameModel,
+                    card: card,
+                    isDisabled: !interaction.isIdle,
+                    tips: tips
+                )
+            }
+            .frame(height: 18)
+        }
+    }
+
+    @ViewBuilder private func optionalCardStartingHandContent(card: Card) -> some View {
+        if settingsModel.markStartingHandSetting {
+            Text("Starting hand")
+                .italic()
+                .font(.caption2)
+                .foregroundStyle(Color(.Theme.secondaryText))
+                .padding(.horizontal, 6)
+                .background(Color(.Theme.background), in: Capsule())
+                .opacity(gameModel.wasInStartingHand(card) ? 1 : 0)
+        }
+    }
+}

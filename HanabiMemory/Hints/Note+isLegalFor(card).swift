@@ -8,10 +8,10 @@
 import Foundation
 
 extension Note.ExplicitHint {
-    func isLegalFor(card: Card) -> Bool {
+    func isLegalFor(card: Card, multi: Bool) -> Bool {
         switch self {
         case .suite(let suite):
-            suite.isLegalFor(card: card)
+            suite.isLegalFor(card: card, multi: multi)
         case .rank(let rank):
             rank.isLegalFor(card: card)
         }
@@ -19,10 +19,8 @@ extension Note.ExplicitHint {
 }
 
 private extension Note.Suite {
-    func isLegalFor(card: Card) -> Bool {
-        let isMultiVariant = SettingsModel.shared.multiSetting
-
-        if isMultiVariant {
+    func isLegalFor(card: Card, multi: Bool) -> Bool {
+        if multi {
             return multiVariantOnlyIsLegalFor(card: card)
         }
 

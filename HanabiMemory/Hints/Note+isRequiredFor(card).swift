@@ -1,58 +1,15 @@
-//
-//  Note+isRequiredFor(card).swift
-//  HanabiMemory
-//
-//  Created by Rodney, Roy on 06.05.25.
-//
-
-import Foundation
-
 extension Note.ExplicitHint {
-    func isRequiredFor(card: Card) -> Bool {
-        switch self {
-        case .suite(let suite):
-            suite.isRequiredFor(card: card)
-        case .rank(let rank):
-            rank.isRequiredFor(card: card)
+    func isRequiredFor(card: Card, multi: Bool) -> Bool {
+        if card.notes.contains(where: { $0.hint == .explicitHint(self) }) {
+            return true
         }
-    }
-}
 
-private extension Note.Suite {
-    func isRequiredFor(card: Card) -> Bool {
-        let suiteTips = Set(
-            card.notes.compactMap {
-                switch $0.hint {
-                case .explicitHint(.suite(let suite)):
-                    suite
-                default:
-                    nil
-                }
-            }
-        )
-
-        let isMultiVariant = SettingsModel.shared.multiSetting
-
-        if isMultiVariant {
-            return suiteTips.contains(self) || suiteTips.count > 1
-        } else {
-            return suiteTips.contains(self)
+        // Two different positive suit hints identify a multicolor card.
+        guard multi, isSuite else { return false }
+        let suits = card.notes.compactMap { note -> Note.Suite? in
+            guard case .explicitHint(.suite(let suit)) = note.hint else { return nil }
+            return suit
         }
-    }
-}
-
-private extension Note.Rank {
-    func isRequiredFor(card: Card) -> Bool {
-        let rankTips = Set(
-            card.rankTips
-                .filter {
-                    !$0.isNegativeTip
-                }
-                .map {
-                    $0.rank
-                }
-        )
-
-        return rankTips.contains(self)
+        return Set(suits).count > 1
     }
 }

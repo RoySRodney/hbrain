@@ -12,11 +12,10 @@ struct FocusedCardView: View {
     @Environment(SettingsModel.self) var settingsModel: SettingsModel
 
     let gameViewNamespace: Namespace.ID
-    let onDismiss: () -> Void
+    let onDismiss: (Card) -> Void
 
-    @Binding var focusCard: Card
+    @State var focusCard: Card
 
-    @StateObject private var visibilityViewModel = CardViewVisibilityViewModel()
 
     @State private var tips = TipGroup {
         CardFocusTip()
@@ -31,7 +30,7 @@ struct FocusedCardView: View {
 
             CardView(card: focusCard)
                 .onTapGesture {
-                    onDismiss()
+                    onDismiss(focusCard)
                 }
                 .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
         }
@@ -48,7 +47,7 @@ struct FocusedCardView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    onDismiss()
+                    onDismiss(focusCard)
                 }
         }
     }
@@ -57,12 +56,22 @@ struct FocusedCardView: View {
     @State private var noteCondition: NoteCondition?
 
     @ViewBuilder private var notesSelection: some View {
+        let possibilities = Dictionary(grouping: focusCard.remainingPossibilities, by: { $0.0 })
         ScrollView {
             HStack {
-                ForEach(Note.Suite.allCases, id: \.self) {
-                    if ($0 != .multi || settingsModel.multiSetting) &&
-                        ($0 != .black || settingsModel.blackSetting) {
-                        suiteColumn($0)
+                ForEach(Note.Suite.allCases, id: \.self) { suite in
+                    if (suite != .multi || settingsModel.multiSetting) &&
+                        (suite != .black || settingsModel.blackSetting) {
+                        if let options = possibilities[suite] {
+                            VStack {
+                                ForEach(options.map { $0.1 }, id: \.self) { rank in
+                                    ImplicitNotePickerView(
+                                        modifier: noteModifier, condition: noteCondition,
+                                        rank: rank, suite: suite, notes: $focusCard.notes
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
                 Spacer()
@@ -78,7 +87,7 @@ struct FocusedCardView: View {
     @ViewBuilder private var toolbar: some View {
         HStack {
             Button("Close") {
-                self.onDismiss()
+                self.onDismiss(focusCard)
             }
             .popoverTip(tips.currentTip as? ExitCardFocusTip, arrowEdge: .bottom)
             .buttonStyle(.bordered)
@@ -127,39 +136,6 @@ struct FocusedCardView: View {
             }
         }
     }
-
-    @ViewBuilder private func suiteColumn(_ suite: Note.Suite) -> some View {
-        let isSuiteAvailable = focusCard.remainingPossibilities
-            .contains { validSuite, validRank in
-                validSuite == suite
-            }
-
-        if isSuiteAvailable {
-            VStack {
-                ForEach(Note.Rank.allCases, id: \.self) {
-                    noteSelectionItem(suite, $0)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func noteSelectionItem(_ suite: Note.Suite, _ rank: Note.Rank) -> some View {
-
-        let isAvailable = focusCard.remainingPossibilities
-            .contains { validSuite, validRank in
-                validSuite == suite && validRank == rank
-            }
-
-        if isAvailable {
-            ImplicitNotePickerView(
-                modifier: noteModifier,
-                condition: noteCondition,
-                rank: rank,
-                suite: suite,
-                notes: $focusCard.notes
-            )
-        }
-    }
 }
 
 #Preview(traits: .landscapeRight) {
@@ -168,9 +144,8 @@ struct FocusedCardView: View {
 
     FocusedCardView(
         gameViewNamespace: Namespace().wrappedValue.self,
-        onDismiss: {
-        },
-        focusCard: $focusCard
+        onDismiss: { _ in },
+        focusCard: focusCard
     )
     .padding()
     .background(Color.secondary)

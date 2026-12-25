@@ -8,15 +8,10 @@
 import SwiftUI
 
 struct SwipeableViewModifier: ViewModifier {
-    /// Long press gesture successful
-    @State private var isActive = false
     /// Any press in progress
     @State private var isPressed = false
 
     @State private var dragOffset: CGSize = .zero
-    @GestureState private var isDetectingLongPress = false
-    @State private var activeDragStartPosition: CGPoint = .zero
-
     @State private var isLeaving = false
 
     let triggerOnPress: () -> Void
@@ -29,10 +24,7 @@ struct SwipeableViewModifier: ViewModifier {
             .offset(dragOffset)
             .animation(.spring, value: isPressed)
             .onLongPressGesture(minimumDuration: 0.8) {
-                print("Performed")
-                self.isActive = true
             } onPressingChanged: { state in
-                print("Changed: \(state)")
                 withAnimation {
                     self.isPressed = state
                     if !state && !isLeaving {
@@ -40,7 +32,6 @@ struct SwipeableViewModifier: ViewModifier {
                             (-20..<20).contains(dragOffset.height) {
                             triggerOnPress()
                         }
-                        self.isActive = false
                         dragOffset = .zero
                     }
                 }
@@ -57,12 +48,9 @@ struct SwipeableViewModifier: ViewModifier {
             .zIndex(isPressed ? 1 : 0)
     }
 
-    var dragGesture: some Gesture {
+    private var dragGesture: some Gesture {
         DragGesture()
             .onChanged { dragValue in
-                if dragOffset == .zero && isPressed {
-                    activeDragStartPosition = dragValue.location
-                }
                 if isPressed && !isLeaving {
                     dragOffset = CGSize(
                         width: dragValue.translation.width.softClamped(in: -20..<20),

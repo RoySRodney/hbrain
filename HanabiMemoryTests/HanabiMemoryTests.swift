@@ -75,4 +75,42 @@ struct HanabiMemoryTests {
         )
         #expect(!(suite < suite))
     }
+
+    @Test func hintSelectionProtectsRequiredAndExcludedCards() {
+        let game = GameModel()
+        game.startGame(handSize: 3)
+        game.markExplicitHint(.rank(.two), cardIds: [0])
+        game.playCard(id: 2)
+        let draft = HintSelection(hint: .rank(.two), hand: game.resolvedHandCards, multi: false)
+        #expect(draft.selected == [0])
+        draft.toggle(0)
+        draft.toggle(1)
+        draft.toggle(3)
+        #expect(draft.selected == [0, 3])
+        draft.toggle(3)
+        #expect(draft.selected == [0])
+    }
+
+    @Test func multiSuitRulesUseTheSelectedVariant() {
+        var card = Card(id: 4)
+        card.notes = [Note(round: 1, hint: .explicitHint(.suite(.blue)))]
+        let red = Note.ExplicitHint.suite(.red)
+        #expect(!red.isLegalFor(card: card, multi: false))
+        #expect(red.isLegalFor(card: card, multi: true))
+        card.notes.append(Note(round: 2, hint: .explicitHint(.suite(.yellow))))
+        #expect(HintSelection(hint: red, hand: [card], multi: true).selected == [4])
+        #expect(!red.isRequiredFor(card: card, multi: false))
+    }
+
+    @Test func cancellingAHintDiscardsItsDraft() {
+        let hand = [Card(id: 0)]
+        var mode = GameInteraction.hinting(HintSelection(hint: .rank(.one), hand: hand, multi: false))
+        mode.selection?.toggle(0)
+        mode.selection?.marksCards = false
+        mode = .idle
+        #expect(mode.selection == nil)
+        mode = .hinting(HintSelection(hint: .rank(.one), hand: hand, multi: false))
+        #expect(mode.selection?.selected.isEmpty == true)
+        #expect(mode.selection?.marksCards == true)
+    }
 }
