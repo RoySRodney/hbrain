@@ -12,16 +12,16 @@ struct SettingsTests {
         defaults.set(false, forKey: "multiSetting")
         let settings = SettingsModel(defaults: defaults)
         #expect(settings.tiltSetting == .tiltHidesAll)
-        #expect(!settings.multiSetting)
-        settings.blackSetting = true
+        #expect(!settings.gameRules.isMulticolorEnabled)
+        settings.gameRules.isBlackSuitEnabled = true
         settings.cardOrderSetting = .chopLeft
         let restored = SettingsModel(defaults: defaults)
-        #expect(restored.blackSetting)
+        #expect(restored.gameRules.isBlackSuitEnabled)
         #expect(restored.cardOrderSetting == .chopLeft)
         restored.reset()
         let reset = SettingsModel(defaults: defaults)
         #expect(reset.cardOrderSetting == .chopRight)
-        #expect(reset.multiSetting && !reset.blackSetting)
+        #expect(reset.gameRules.isMulticolorEnabled && !reset.gameRules.isBlackSuitEnabled)
         #expect(defaults.bool(forKey: "unrelated"))
     }
 }

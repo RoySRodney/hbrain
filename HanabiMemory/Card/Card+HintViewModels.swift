@@ -41,7 +41,7 @@ struct CardHints {
     let suits: [Card.SuiteHintViewModel]
     let implicit: [Card.ImplicitHintViewModel]
 
-    init(card: Card, showChop: Bool, showHistory: Bool, multi: Bool, black: Bool) {
+    init(card: Card, showChop: Bool, showHistory: Bool, rules: GameRules) {
         let knowledge = CardKnowledge(notes: card.notes)
         var rankHints = Set<Card.RankHintViewModel>()
         var suitHints = Set<Card.SuiteHintViewModel>()
@@ -84,14 +84,14 @@ struct CardHints {
 
         let included = knowledge.includedSuits.count
         let hasExclusions = !knowledge.excludedSuits.isEmpty
-        if multi {
+        if rules.isMulticolorEnabled {
             if hasExclusions && included <= 1 {
                 addVariant(.multi, negative: true)
             } else if !hasExclusions && included > 0 {
                 addVariant(.multi, negative: false)
             }
         }
-        if black && (included > 0 || hasExclusions) {
+        if rules.isBlackSuitEnabled && (included > 0 || hasExclusions) {
             addVariant(.black, negative: included > 0)
         }
 

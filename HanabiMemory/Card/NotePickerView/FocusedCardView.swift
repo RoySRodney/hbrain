@@ -61,8 +61,7 @@ struct FocusedCardView: View {
         ScrollView {
             HStack {
                 ForEach(knowledge.orderedSuits, id: \.self) { suite in
-                    if (suite != .multi || settingsModel.multiSetting) &&
-                        (suite != .black || settingsModel.blackSetting) {
+                    if settingsModel.gameRules.includes(suite) {
                         VStack {
                             ForEach(ranks, id: \.self) { rank in
                                 ImplicitNotePickerView(

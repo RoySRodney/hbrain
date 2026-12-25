@@ -36,8 +36,11 @@ final class SettingsModel {
         cardOrderSetting = read(.cardOrderSetting, .chopRight)
         tiltSetting = read(.tiltSetting, .tiltHidesAll)
         chopSetting = read(.chopSetting, .enabled)
-        multiSetting = flag(.multiSetting, true)
-        blackSetting = flag(.blackSetting, false)
+        let rules = GameRules()
+        gameRules = GameRules(
+            isMulticolorEnabled: flag(.multiSetting, rules.isMulticolorEnabled),
+            isBlackSuitEnabled: flag(.blackSetting, rules.isBlackSuitEnabled)
+        )
         markStartingHandSetting = flag(.markStartingHandSetting, true)
         isShowingHistory = flag(.isShowingHistory, false)
     }
@@ -58,11 +61,11 @@ final class SettingsModel {
     var chopSetting: ChopSetting {
         didSet { persist(chopSetting.rawValue, .chopSetting) }
     }
-    var multiSetting: Bool {
-        didSet { persist(multiSetting, .multiSetting) }
-    }
-    var blackSetting: Bool {
-        didSet { persist(blackSetting, .blackSetting) }
+    var gameRules: GameRules {
+        didSet {
+            persist(gameRules.isMulticolorEnabled, .multiSetting)
+            persist(gameRules.isBlackSuitEnabled, .blackSetting)
+        }
     }
     var markStartingHandSetting: Bool {
         didSet { persist(markStartingHandSetting, .markStartingHandSetting) }
@@ -77,8 +80,7 @@ final class SettingsModel {
         cardOrderSetting = initial.cardOrderSetting
         tiltSetting = initial.tiltSetting
         chopSetting = initial.chopSetting
-        multiSetting = initial.multiSetting
-        blackSetting = initial.blackSetting
+        gameRules = initial.gameRules
         markStartingHandSetting = initial.markStartingHandSetting
         isShowingHistory = initial.isShowingHistory
     }

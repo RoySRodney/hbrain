@@ -15,7 +15,7 @@ struct CardView: View {
     var body: some View {
         let hints = CardHints(
             card: card, showChop: settings.chopSetting.isEnabled,
-            showHistory: settings.isShowingHistory, multi: settings.multiSetting, black: settings.blackSetting
+            showHistory: settings.isShowingHistory, rules: settings.gameRules
         )
         cardShape
             .overlay {

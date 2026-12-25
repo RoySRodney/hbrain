@@ -120,13 +120,13 @@ struct SettingsView: View {
     @ViewBuilder private var multiToggle: some View {
         @Bindable var settingsModel = settingsModel
 
-        Toggle("Multi variant", isOn: $settingsModel.multiSetting)
+        Toggle("Multi variant", isOn: $settingsModel.gameRules.isMulticolorEnabled)
     }
 
     @ViewBuilder private var blackToggle: some View {
         @Bindable var settingsModel = settingsModel
 
-        Toggle("Black variant", isOn: $settingsModel.blackSetting)
+        Toggle("Black variant", isOn: $settingsModel.gameRules.isBlackSuitEnabled)
     }
 
     @ViewBuilder private var markStartingHandToggle: some View {

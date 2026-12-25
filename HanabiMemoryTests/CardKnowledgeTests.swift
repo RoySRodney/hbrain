@@ -7,7 +7,7 @@ struct CardKnowledgeTests {
     }
 
     private func display(_ card: Card, variants: Bool = false) -> CardHints {
-        CardHints(card: card, showChop: false, showHistory: false, multi: variants, black: variants)
+        CardHints(card: card, showChop: false, showHistory: false, rules: GameRules(isMulticolorEnabled: variants, isBlackSuitEnabled: variants))
     }
 
     @Test func suitEvidenceDistinguishesBlackAndMulti() {
@@ -47,7 +47,7 @@ struct CardKnowledgeTests {
         let compact = display(source)
         #expect(compact.ranks.map(\.rank) == [.three])
         #expect(compact.ranks.first?.touchedWhileChop == false)
-        let detailed = CardHints(card: source, showChop: true, showHistory: true, multi: false, black: false)
+        let detailed = CardHints(card: source, showChop: true, showHistory: true, rules: GameRules(isMulticolorEnabled: false))
         #expect(detailed.ranks.compactMap(\.givenInRound) == [1, 3])
         #expect(detailed.ranks.map(\.touchedWhileChop) == [true, false])
         #expect(CardKnowledge(notes: source.notes).orderedRanks == [.three])

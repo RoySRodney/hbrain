@@ -48,7 +48,7 @@ struct BottomActionBarView: View {
                 set: { enabled in
                     if enabled && interaction.isIdle {
                         interaction = .hinting(HintSelection(
-                            hint: hint, hand: game.resolvedHandCards, multi: settings.multiSetting
+                            hint: hint, hand: game.resolvedHandCards, multi: settings.gameRules.isMulticolorEnabled
                         ))
                     } else if !enabled && interaction.selection?.hint == hint {
                         interaction = .idle
