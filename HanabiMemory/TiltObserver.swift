@@ -1,62 +1,41 @@
-//
-//  TiltObserver.swift
-//  HanabiMemory
-//
-//  Created by Rodney, Roy on 06.05.25.
-//
-
-
-import SwiftUI
+import Combine
 import CoreMotion
 import UIKit
-import Combine
 
-class TiltObserver: ObservableObject {
+final class TiltObserver {
+    static let shared = TiltObserver()
+
+    private let motion = CMMotionManager()
+    let tiltOpacity = CurrentValueSubject<CGFloat, Never>(0)
+
     private init() {}
 
-    public static var shared: TiltObserver = .init()
-
-    let motion = CMMotionManager()
-    var timer: Timer?
-
-    var tiltOpacity: CurrentValueSubject<CGFloat, Never> = .init(0)
-
     func startDeviceMotion() {
-        let interval: Double = 1.0 / 20 // (1 / times per second)
-        if motion.isDeviceMotionAvailable {
-            self.motion.deviceMotionUpdateInterval = interval
-            self.motion.showsDeviceMovementDisplay = true
-            self.motion.startDeviceMotionUpdates(using: .xArbitraryCorrectedZVertical)
-
-            // Configure a timer to fetch the motion data.
-            self.timer = Timer(fire: Date(), interval: interval, repeats: true,
-                               block: { (timer) in
-                if let data = self.motion.deviceMotion {
-                    // Get the attitude relative to the magnetic north reference frame.
-                    let y = data.attitude.roll
-
-                    switch UIApplication.shared.windows.first?.windowScene?.interfaceOrientation {
-                    case .landscapeLeft:
-                        self.setOpacity(forUserTilt: y)
-                    case .landscapeRight:
-                        self.setOpacity(forUserTilt: -y)
-                    default:
-                        break
-                    }
-                }
-            })
-
-            // Add the timer to the current run loop.
-            RunLoop.current.add(self.timer!, forMode: RunLoop.Mode.default)
+        guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
+        motion.deviceMotionUpdateInterval = 1.0 / 20
+        motion.showsDeviceMovementDisplay = true
+        motion.startDeviceMotionUpdates(using: .xArbitraryCorrectedZVertical, to: .main) { [weak self] data, _ in
+            guard let self, let data, self.motion.isDeviceMotionActive else { return }
+            self.updateOpacity(roll: data.attitude.roll)
         }
     }
 
-    private func setOpacity(forUserTilt userTilt: Double) {
-        let nudgedTilt = userTilt - 0.1
-        let adjustedOpacity = nudgedTilt * 1.5
+    func stopDeviceMotion() {
+        motion.stopDeviceMotionUpdates()
+    }
 
-        self.tiltOpacity.send(
-            CGFloat(adjustedOpacity).clamped(in: 0..<1)
-        )
+    private func updateOpacity(roll: Double) {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+
+        let tilt: Double
+        switch scene?.effectiveGeometry.interfaceOrientation {
+        case .landscapeLeft: tilt = roll
+        case .landscapeRight: tilt = -roll
+        default: return
+        }
+
+        tiltOpacity.send(CGFloat((tilt - 0.1) * 1.5).clamped(in: 0..<1))
     }
 }

@@ -1,231 +1,148 @@
-//
-//  GameModel.swift
-//  HanabiMemory
-//
-//  Created by Rodney, Roy on 28.04.25.
-//
-
-
 import Foundation
-import SwiftUI
+import Observation
 
 typealias Round = Int
 
 @Observable
-class GameModel {
-    private let saveURL: URL?
+final class GameModel {
+    typealias GameHistory = [RoundState]
+
+    struct RoundState: Hashable, Codable {
+        var currentRound: Round = 1
+        /// IDs are stable indices into this append-only collection.
+        var cards: [Card] = []
+        var handCards: [Card.ID] = []
+        var lastAction = ""
+
+        var isValid: Bool {
+            currentRound > 0 &&
+            cards.indices.allSatisfy { cards[$0].id == $0 } &&
+            handCards.allSatisfy(cards.indices.contains) &&
+            Set(handCards).count == handCards.count
+        }
+
+        mutating func draw() {
+            let id = cards.count
+            cards.append(Card(id: id))
+            handCards.append(id)
+        }
+    }
+
+    private let store: GameHistoryStore?
+    private(set) var gameHistory: GameHistory = [] {
+        didSet {
+            do {
+                try store?.save(gameHistory)
+            } catch {
+                print("Could not save game: \(error)")
+            }
+        }
+    }
 
     init(saveURL: URL? = nil) {
-        self.saveURL = saveURL
-        guard let saveURL, FileManager.default.fileExists(atPath: saveURL.path) else { return }
-
+        store = saveURL.map(GameHistoryStore.init(url:))
         do {
-            let history = try JSONDecoder().decode(GameHistory.self, from: Data(contentsOf: saveURL))
-            guard let latest = history.last, history.allSatisfy({ state in
-                state.cards.indices.allSatisfy { state.cards[$0].id == $0 } &&
-                state.handCards.allSatisfy { state.cards.indices.contains($0) }
-            }) else { return }
-
-            gameHistory = history
-            restore(latest)
+            gameHistory = try store?.load() ?? []
         } catch {
             print("Could not load game: \(error)")
         }
     }
 
-    private func restore(_ state: RoundState) {
-        currentRound = state.currentRound
-        cards = state.cards
-        handCards = state.handCards
+    private var current: RoundState { gameHistory.last ?? RoundState() }
+    var currentRound: Round { current.currentRound }
+    var cards: [Card] { current.cards }
+    var handCards: [Card.ID] { current.handCards }
+    var resolvedHandCards: [Card] { handCards.map { cards[$0] } }
+
+    /// The newest card occupies slot one in the history's left-to-right convention.
+    private func slot(of id: Card.ID) -> Int? {
+        handCards.firstIndex(of: id).map { handCards.count - $0 }
     }
 
-    private func persistHistory() {
-        guard let saveURL else { return }
-        do {
-            try FileManager.default.createDirectory(
-                at: saveURL.deletingLastPathComponent(), withIntermediateDirectories: true
-            )
-            try JSONEncoder().encode(gameHistory).write(to: saveURL, options: .atomic)
-        } catch {
-            print("Could not save game: \(error)")
-        }
-    }
-
-    private(set) var currentRound: Round = 1
-    /// All cards tracked by the game so far
-    /// Card's ID corresponds to their index, so never remove from this array lol :)
-    private(set) var cards: [Card] = []
-    /// Cards held in hand
-    var handCards: [Array.Index] = []
-
-
-    private(set) var gameHistory: GameHistory = []
-
-    typealias GameHistory = [RoundState]
-    struct RoundState: Hashable, Codable {
-        let currentRound: Round
-        let cards: [Card]
-        let handCards: [Array.Index]
-        let lastAction: String
-    }
-
-    private func drawNewCard() {
-        self.cards.append(.init(id: cards.count))
-        self.handCards.append(cards.count - 1)
-    }
-
-    var resolvedHandCards: [Card] {
-        handCards.map {
-            cards[$0]
-        }
-    }
-
-    private func saveCurrentRound(lastAction: String) {
-        self.gameHistory.append(
-            RoundState(
-                currentRound: currentRound,
-                cards: cards,
-                handCards: handCards,
-                lastAction: lastAction
-            )
-        )
-        persistHistory()
+    private func record(_ action: String, changes: (inout RoundState) -> Void) {
+        var next = current
+        changes(&next)
+        next.lastAction = action
+        gameHistory.append(next)
     }
 }
 
-
 extension GameModel: GameInteractor {
     func startGame(handSize: Int) {
-        self.cards = []
-        self.currentRound = 1
-        self.handCards = []
-        self.gameHistory = []
-
-        while handCards.count < handSize {
-            drawNewCard()
-        }
-
-        saveCurrentRound(lastAction: "Started game.")
+        guard handSize > 0 else { return }
+        var initial = RoundState(lastAction: "Started game.")
+        for _ in 0..<handSize { initial.draw() }
+        gameHistory = [initial]
     }
 
     func playCard(id: Card.ID) {
-        let cardPosition = getPositionInHand(of: id)
-        handCards.removeAll {  $0 == id }
-        drawNewCard()
-
-        currentRound += 1
-
-        saveCurrentRound(lastAction: "Played card in slot \(cardPosition) (from left)")
+        guard let position = slot(of: id) else { return }
+        record("Played card in slot \(position) (from left)") { state in
+            state.handCards.removeAll { $0 == id }
+            state.draw()
+            state.currentRound += 1
+        }
     }
-    
+
     func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>, touchCards: Bool = true) {
-        let chopPositionBeforeIteration = self.chopPosition
+        guard !handCards.isEmpty, cardIds.isSubset(of: handCards) else { return }
+        let chop = chopPosition
+        let slots = cardIds.compactMap(slot(of:)).sorted()
+        let action = switch slots.count {
+        case 0: "\(hint.description) touching no cards."
+        case 1: "\(hint.description) touching card in slot \(slots[0]) (from left)"
+        default: "\(hint.description) touching cards in slots \(slots.map(String.init).joined(separator: ", ")) (from left)"
+        }
 
-        for handCardRef in self.handCards{
-            if cardIds.contains(handCardRef) {
+        record(action) { state in
+            for (index, id) in state.handCards.enumerated() {
+                let selected = cardIds.contains(id)
                 var note = Note(
-                    round: self.currentRound,
-                    hint: .explicitHint(hint)
+                    round: state.currentRound,
+                    hint: selected ? .explicitHint(hint) : .negativeHint(hint)
                 )
-
-                if !touchCards {
-                    note.modifiers.insert(.noTouch)
-                }
-
-                if chopPositionBeforeIteration == self.handCards.firstIndex(of: handCardRef) {
-                    note.modifiers.insert(.touchedWhileChop)
-                }
-
-                // Touched
-                self.cards[handCardRef].notes.append(
-                    note
-                )
-            } else {
-                // Not touched
-                self.cards[handCardRef].notes.append(
-                    .init(
-                        round: self.currentRound,
-                        hint: .negativeHint(hint)
-                    )
-                )
+                if selected && !touchCards { note.modifiers.insert(.noTouch) }
+                if selected && index == chop { note.modifiers.insert(.touchedWhileChop) }
+                state.cards[id].notes.append(note)
             }
         }
-
-        let lastAction = switch cardIds.count {
-        case 0: hint.description + " touching no cards."
-        case 1: hint.description + " touching card in slot " + cardIds.map {
-            "\(getPositionInHand(of: $0))"
-        }.joined(separator: ", ") + " (from left)"
-        default: hint.description + " touching cards in slots " + cardIds.map {
-            "\(getPositionInHand(of: $0))"
-        }.joined(separator: ", ") + " (from left)"
-        }
-
-        saveCurrentRound(lastAction: lastAction)
-    }
-
-    /// Returns position in hand (as slot, from left, as per h-group https://hanabi.github.io/beginner/card-layout)
-    private func getPositionInHand(of cardId: Card.ID) -> Int {
-        resolvedHandCards.count - (self.resolvedHandCards.firstIndex(where: { $0.id == cardId }) ?? 0)
     }
 
     func updateCard(card: Card) {
-        guard let index = cards.firstIndex(where: { $0.id == card.id}) else {
-            return
-        }
-
-        if self.cards[index].hashValue == card.hashValue {
-            // skip update if nothing happens
-            return
-        }
-
-        self.cards[index] = card
-
-        saveCurrentRound(lastAction: "Note for card slot \(getPositionInHand(of: card.id)) (from left)")
+        guard let position = slot(of: card.id), cards[card.id] != card else { return }
+        record("Note for card slot \(position) (from left)") { $0.cards[card.id] = card }
     }
-
 
     func undo() {
         guard gameHistory.count > 1 else { return }
         gameHistory.removeLast()
-        if let previous = gameHistory.last {
-            restore(previous)
-            persistHistory()
-        }
     }
 
     func giveTip() {
-        self.currentRound += 1
-        self.saveCurrentRound(lastAction: "Gave tip")
+        guard !handCards.isEmpty else { return }
+        record("Gave tip") { $0.currentRound += 1 }
     }
 }
 
-// MARK: - Chop
-
 extension GameModel {
+    var chopPosition: Int? {
+        handCards.firstIndex { !cards[$0].isChopMoved && !cards[$0].isActive }
+    }
+
     func isChop(card: Card) -> Bool {
         isChop(cardId: card.id)
     }
 
     func isChop(cardId: Card.ID) -> Bool {
-        resolvedHandCards.firstIndex { $0.id == cardId } == chopPosition
-    }
-
-    var chopPosition: Int? {
-        resolvedHandCards.firstIndex {
-            !$0.isChopMoved &&
-            $0.notes.allSatisfy {
-                !$0.touchesCard
-            }
-        }
+        guard let chopPosition else { return false }
+        return handCards[chopPosition] == cardId
     }
 
     func setChopMove(for card: Card, value: Bool) {
-        if let index = cards.firstIndex(of: card) {
-            self.cards[index].isChopMoved = value
+        guard let position = slot(of: card.id), cards[card.id].isChopMoved != value else { return }
+        let action = value ? "Chop moved" : "Undid chop move"
+        record("\(action) card slot \(position) (from left)") {
+            $0.cards[card.id].isChopMoved = value
         }
-
-        let actionDescription = value ? "Chop moved" : "Undid chop move"
-        saveCurrentRound(lastAction: "\(actionDescription) card slot \(getPositionInHand(of: card.id)) (from left)")
     }
 }

@@ -8,60 +8,29 @@
 import Foundation
 
 extension Card.SuiteHintViewModel: Comparable {
-    static func < (lhs: Card.SuiteHintViewModel, rhs: Card.SuiteHintViewModel) -> Bool {
-        if lhs.isNegativeTip && !rhs.isNegativeTip {
-            return true
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.sortKey < rhs.sortKey
+    }
 
-        }
+    private var sortKey: (Int, Note.Suite, Round, Int) {
+        (isNegativeTip ? 0 : 1, suite, givenInRound ?? 0, touchedWhileChop ? 0 : 1)
+    }
+}
 
-        if rhs.isNegativeTip && !lhs.isNegativeTip {
-            return false
-        }
+extension Card.RankHintViewModel: Comparable {
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.sortKey < rhs.sortKey
+    }
 
-        if lhs.suite != rhs.suite {
-            return lhs.suite < rhs.suite
-        }
-
-        if (lhs.givenInRound ?? 0) != (rhs.givenInRound ?? 0) {
-            return (lhs.givenInRound ?? 0) < (rhs.givenInRound ?? 0)
-        }
-
-        return lhs.touchedWhileChop
+    private var sortKey: (Int, Note.Rank, Round, Int) {
+        (isNegativeTip ? 0 : 1, rank, givenInRound ?? 0, touchedWhileChop ? 0 : 1)
     }
 }
 
 extension Note.Suite: Comparable {
-    static func < (lhs: Note.Suite, rhs: Note.Suite) -> Bool {
-        return lhs.rawValue < rhs.rawValue
-    }
-}
-
-
-extension Card.RankHintViewModel: Comparable {
-    static func < (lhs: Card.RankHintViewModel, rhs: Card.RankHintViewModel) -> Bool {
-        if lhs.isNegativeTip && !rhs.isNegativeTip {
-            return true
-
-        }
-
-        if rhs.isNegativeTip && !lhs.isNegativeTip {
-            return false
-        }
-
-        if lhs.rank != rhs.rank {
-            return lhs.rank < rhs.rank
-        }
-
-        if (lhs.givenInRound ?? 0) != (rhs.givenInRound ?? 0) {
-            return (lhs.givenInRound ?? 0) < (rhs.givenInRound ?? 0)
-        }
-
-        return lhs.touchedWhileChop
-    }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
 extension Note.Rank: Comparable {
-    static func < (lhs: Note.Rank, rhs: Note.Rank) -> Bool {
-        return lhs.rawValue < rhs.rawValue
-    }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
