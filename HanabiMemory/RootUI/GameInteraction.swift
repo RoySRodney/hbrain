@@ -30,11 +30,20 @@ final class HintSelection {
     private(set) var selected: Set<Card.ID>
     var marksCards = true
 
-    init(hint: Note.ExplicitHint, hand: [Card], multi: Bool) {
+    init(hint: Note.ExplicitHint, hand: [Card], rules: GameRules) {
         self.hint = hint
-        let legal = hand.filter { hint.isLegalFor(card: $0, multi: multi) }
-        allowed = Set(legal.map(\.id))
-        let mandatory = Set(legal.filter { hint.isRequiredFor(card: $0, multi: multi) }.map(\.id))
+        var eligible = Set<Card.ID>()
+        var mandatory = Set<Card.ID>()
+        for card in hand {
+            let knowledge = CardKnowledge(notes: card.notes)
+            switch knowledge.eligibility(for: hint, using: rules) {
+            case .excluded: continue
+            case .required: mandatory.insert(card.id)
+            case .optional: break
+            }
+            eligible.insert(card.id)
+        }
+        allowed = eligible
         required = mandatory
         selected = mandatory
     }

@@ -67,3 +67,19 @@ struct CardKnowledgeTests {
         #expect(Set(rows.map(\.id)).count == 3)
     }
 }
+
+extension CardKnowledgeTests {
+    @Test func pickerAndHintEligibilityAgreeOnSpecialSuits() {
+        let rules = GameRules(isBlackSuitEnabled: true)
+        let colors = Note.Suite.allCases.filter(\.canBeHintedDirectly)
+        let black = CardKnowledge(notes: colors.map { Note(round: 1, hint: .negativeHint(.suite($0))) })
+        let multi = CardKnowledge(notes: colors.prefix(2).map { Note(round: 1, hint: .explicitHint(.suite($0))) })
+        #expect(black.isDefinitelyBlack && multi.isDefinitelyMulti)
+        #expect(black.possibleSuits(using: rules) == [.black])
+        #expect(black.possibleSuits(using: GameRules()).isEmpty)
+        for color in colors {
+            #expect(black.eligibility(for: .suite(color), using: rules) == .excluded)
+            #expect(multi.eligibility(for: .suite(color), using: rules) == .required)
+        }
+    }
+}

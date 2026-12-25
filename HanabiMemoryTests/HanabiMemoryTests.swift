@@ -81,7 +81,7 @@ struct HanabiMemoryTests {
         game.startGame(handSize: 3)
         game.markExplicitHint(.rank(.two), cardIds: [0])
         game.playCard(id: 2)
-        let draft = HintSelection(hint: .rank(.two), hand: game.resolvedHandCards, multi: false)
+        let draft = HintSelection(hint: .rank(.two), hand: game.resolvedHandCards, rules: GameRules(isMulticolorEnabled: false))
         #expect(draft.selected == [0])
         draft.toggle(0)
         draft.toggle(1)
@@ -95,21 +95,23 @@ struct HanabiMemoryTests {
         var card = Card(id: 4)
         card.notes = [Note(round: 1, hint: .explicitHint(.suite(.blue)))]
         let red = Note.ExplicitHint.suite(.red)
-        #expect(!red.isLegalFor(card: card, multi: false))
-        #expect(red.isLegalFor(card: card, multi: true))
+        let knowledge = CardKnowledge(notes: card.notes)
+        let standard = GameRules(isMulticolorEnabled: false)
+        #expect(knowledge.eligibility(for: red, using: standard) == .excluded)
+        #expect(knowledge.eligibility(for: red, using: GameRules()) == .optional)
         card.notes.append(Note(round: 2, hint: .explicitHint(.suite(.yellow))))
-        #expect(HintSelection(hint: red, hand: [card], multi: true).selected == [4])
-        #expect(!red.isRequiredFor(card: card, multi: false))
+        #expect(HintSelection(hint: red, hand: [card], rules: GameRules()).selected == [4])
+        #expect(CardKnowledge(notes: card.notes).eligibility(for: red, using: standard) == .excluded)
     }
 
     @Test func cancellingAHintDiscardsItsDraft() {
         let hand = [Card(id: 0)]
-        var mode = GameInteraction.hinting(HintSelection(hint: .rank(.one), hand: hand, multi: false))
+        var mode = GameInteraction.hinting(HintSelection(hint: .rank(.one), hand: hand, rules: GameRules(isMulticolorEnabled: false)))
         mode.selection?.toggle(0)
         mode.selection?.marksCards = false
         mode = .idle
         #expect(mode.selection == nil)
-        mode = .hinting(HintSelection(hint: .rank(.one), hand: hand, multi: false))
+        mode = .hinting(HintSelection(hint: .rank(.one), hand: hand, rules: GameRules(isMulticolorEnabled: false)))
         #expect(mode.selection?.selected.isEmpty == true)
         #expect(mode.selection?.marksCards == true)
     }

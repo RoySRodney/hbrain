@@ -37,3 +37,30 @@ struct CardKnowledge {
     var orderedRanks: [Note.Rank] { Note.Rank.allCases.filter(ranks.contains) }
     var orderedSuits: [Note.Suite] { Note.Suite.allCases.filter(suits.contains) }
 }
+
+extension CardKnowledge {
+    enum Eligibility {
+        case excluded, optional, required
+    }
+
+    func possibleSuits(using rules: GameRules) -> [Note.Suite] {
+        orderedSuits.filter(rules.includes)
+    }
+
+    func eligibility(for hint: Note.ExplicitHint, using rules: GameRules) -> Eligibility {
+        switch hint {
+        case .rank(let rank):
+            guard ranks.contains(rank) else { return .excluded }
+            return hasExplicitRank ? .required : .optional
+        case .suite(let suit):
+            guard suit.canBeHintedDirectly else { return .excluded }
+            let candidates = possibleSuits(using: rules)
+            guard candidates.contains(suit) || candidates.contains(.multi) else { return .excluded }
+            // Only positive evidence forces a selection. Negative clues alone stay optional.
+            return includedSuits.contains(suit) || candidates == [.multi] ? .required : .optional
+        }
+    }
+
+    var isDefinitelyMulti: Bool { suits == [.multi] }
+    var isDefinitelyBlack: Bool { suits == [.black] }
+}

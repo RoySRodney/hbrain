@@ -60,15 +60,13 @@ struct FocusedCardView: View {
         let ranks = knowledge.orderedRanks
         ScrollView {
             HStack {
-                ForEach(knowledge.orderedSuits, id: \.self) { suite in
-                    if settingsModel.gameRules.includes(suite) {
-                        VStack {
-                            ForEach(ranks, id: \.self) { rank in
-                                ImplicitNotePickerView(
-                                    modifier: noteModifier, condition: noteCondition,
-                                    rank: rank, suite: suite, notes: $focusCard.notes
-                                )
-                            }
+                ForEach(knowledge.possibleSuits(using: settingsModel.gameRules), id: \.self) { suite in
+                    VStack {
+                        ForEach(ranks, id: \.self) { rank in
+                            ImplicitNotePickerView(
+                                modifier: noteModifier, condition: noteCondition,
+                                rank: rank, suite: suite, notes: $focusCard.notes
+                            )
                         }
                     }
                 }
