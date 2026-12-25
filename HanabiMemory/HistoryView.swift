@@ -19,8 +19,8 @@ struct HistoryView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             ScrollViewReader { proxy in
                 HStack {
-                    ForEach(history, id: \.self) { round in
-                        Text(round.lastAction)
+                    ForEach(history.enumerated(), id: \.offset) { _, snapshot in
+                        Text(snapshot.lastAction.description)
                             .padding(8)
                             .background(Color(.Theme.background), in: Capsule())
                     }

@@ -41,7 +41,7 @@ struct GameToolbar: View {
                 isPresentingUndoConfirmation = true
             }
             .confirmationDialog(
-                gameModel.gameHistory.last?.lastAction ?? "",
+                gameModel.gameHistory.last?.lastAction.description ?? "",
                 isPresented: $isPresentingUndoConfirmation,
                 titleVisibility: .visible
             ) {

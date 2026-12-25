@@ -8,11 +8,15 @@ final class GameModel {
     typealias GameHistory = [RoundState]
 
     struct RoundState: Hashable, Codable {
+        enum CodingKeys: String, CodingKey {
+            case currentRound, cards, handCards, lastAction
+        }
+
         var currentRound: Round = 1
         /// IDs are stable indices into this append-only collection.
         var cards: [Card] = []
         var handCards: [Card.ID] = []
-        var lastAction = ""
+        var lastAction: GameAction = .legacy("")
 
         var isValid: Bool {
             currentRound > 0 &&
@@ -59,7 +63,7 @@ final class GameModel {
         handCards.firstIndex(of: id).map { handCards.count - $0 }
     }
 
-    private func record(_ action: String, changes: (inout RoundState) -> Void) {
+    private func record(_ action: GameAction, changes: (inout RoundState) -> Void) {
         var next = current
         changes(&next)
         next.lastAction = action
@@ -70,14 +74,14 @@ final class GameModel {
 extension GameModel: GameInteractor {
     func startGame(handSize: Int) {
         guard handSize > 0 else { return }
-        var initial = RoundState(lastAction: "Started game.")
+        var initial = RoundState(lastAction: .started(handSize: handSize))
         for _ in 0..<handSize { initial.draw() }
         gameHistory = [initial]
     }
 
     func playCard(id: Card.ID) {
         guard let position = slot(of: id) else { return }
-        record("Played card in slot \(position) (from left)") { state in
+        record(.played(slot: position)) { state in
             state.handCards.removeAll { $0 == id }
             state.draw()
             state.currentRound += 1
@@ -88,13 +92,7 @@ extension GameModel: GameInteractor {
         guard !handCards.isEmpty, cardIds.isSubset(of: handCards) else { return }
         let chop = chopPosition
         let slots = cardIds.compactMap(slot(of:)).sorted()
-        let action = switch slots.count {
-        case 0: "\(hint.description) touching no cards."
-        case 1: "\(hint.description) touching card in slot \(slots[0]) (from left)"
-        default: "\(hint.description) touching cards in slots \(slots.map(String.init).joined(separator: ", ")) (from left)"
-        }
-
-        record(action) { state in
+        record(.receivedHint(hint, slots: slots, marksCards: touchCards)) { state in
             for (index, id) in state.handCards.enumerated() {
                 let selected = cardIds.contains(id)
                 var note = Note(
@@ -110,7 +108,7 @@ extension GameModel: GameInteractor {
 
     func updateCard(card: Card) {
         guard let position = slot(of: card.id), cards[card.id] != card else { return }
-        record("Note for card slot \(position) (from left)") { $0.cards[card.id] = card }
+        record(.editedNotes(slot: position)) { $0.cards[card.id] = card }
     }
 
     func undo() {
@@ -120,7 +118,7 @@ extension GameModel: GameInteractor {
 
     func giveTip() {
         guard !handCards.isEmpty else { return }
-        record("Gave tip") { $0.currentRound += 1 }
+        record(.gaveHint) { $0.currentRound += 1 }
     }
 }
 
@@ -140,8 +138,7 @@ extension GameModel {
 
     func setChopMove(for card: Card, value: Bool) {
         guard let position = slot(of: card.id), cards[card.id].isChopMoved != value else { return }
-        let action = value ? "Chop moved" : "Undid chop move"
-        record("\(action) card slot \(position) (from left)") {
+        record(.changedChop(slot: position, moved: value)) {
             $0.cards[card.id].isChopMoved = value
         }
     }

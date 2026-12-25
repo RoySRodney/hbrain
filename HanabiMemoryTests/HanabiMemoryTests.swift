@@ -27,7 +27,7 @@ struct HanabiMemoryTests {
         #expect(game.cards[1].notes.first?.touchedWhileChop == false)
         #expect(game.cards[2].notes.first?.hint == .negativeHint(.rank(.three)))
         #expect(game.isChop(cardId: 2))
-        #expect(game.gameHistory.last?.lastAction == "Rank hint: three touching cards in slots 2, 3 (from left)")
+        #expect(game.gameHistory.last?.lastAction.description == "Rank hint: three touching cards in slots 2, 3 (from left)")
         game.markExplicitHint(.suite(.blue), cardIds: [2], touchCards: false)
         #expect(game.isChop(cardId: 2))
         #expect(game.currentRound == 1)
