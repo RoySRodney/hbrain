@@ -10,7 +10,7 @@ import TipKit
 
 @main
 struct HanabiMemoryApp: App {
-    @State private var gameModel = GameModel()
+    @State private var gameModel = GameModel(saveURL: URL.applicationSupportDirectory.appending(path: "game-v1.json"))
     @State private var settingsModel = SettingsModel.shared
 
     var body: some Scene {

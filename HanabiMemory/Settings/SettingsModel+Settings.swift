@@ -9,7 +9,7 @@
 import SwiftUI
 
 extension SettingsModel {
-    enum ChopSetting: Hashable, CaseIterable {
+    enum ChopSetting: String, Hashable, CaseIterable {
         case enabled, tiltHidden, disabled
         var title: String {
             switch self {
@@ -43,7 +43,7 @@ extension SettingsModel {
         }
     }
 
-    enum TiltSetting: Hashable, CaseIterable {
+    enum TiltSetting: String, Hashable, CaseIterable {
         case alwaysVisible, tiltHidesAll, selectionButtonVisible
 
         var title: String {
@@ -69,7 +69,7 @@ extension SettingsModel {
         }
     }
 
-    enum CardOrderSetting: Hashable, CaseIterable {
+    enum CardOrderSetting: String, Hashable, CaseIterable {
         case chopRight
         case chopLeft
 

@@ -8,13 +8,48 @@
 
 import Foundation
 import SwiftUI
-import Combine
 
 typealias Round = Int
 
 @Observable
 class GameModel {
-    init() {}
+    private let saveURL: URL?
+
+    init(saveURL: URL? = nil) {
+        self.saveURL = saveURL
+        guard let saveURL, FileManager.default.fileExists(atPath: saveURL.path) else { return }
+
+        do {
+            let history = try JSONDecoder().decode(GameHistory.self, from: Data(contentsOf: saveURL))
+            guard let latest = history.last, history.allSatisfy({ state in
+                state.cards.indices.allSatisfy { state.cards[$0].id == $0 } &&
+                state.handCards.allSatisfy { state.cards.indices.contains($0) }
+            }) else { return }
+
+            gameHistory = history
+            restore(latest)
+        } catch {
+            print("Could not load game: \(error)")
+        }
+    }
+
+    private func restore(_ state: RoundState) {
+        currentRound = state.currentRound
+        cards = state.cards
+        handCards = state.handCards
+    }
+
+    private func persistHistory() {
+        guard let saveURL else { return }
+        do {
+            try FileManager.default.createDirectory(
+                at: saveURL.deletingLastPathComponent(), withIntermediateDirectories: true
+            )
+            try JSONEncoder().encode(gameHistory).write(to: saveURL, options: .atomic)
+        } catch {
+            print("Could not save game: \(error)")
+        }
+    }
 
     private(set) var currentRound: Round = 1
     /// All cards tracked by the game so far
@@ -26,11 +61,8 @@ class GameModel {
 
     private(set) var gameHistory: GameHistory = []
 
-    @ObservationIgnored
-    private var cancellables = Set<AnyCancellable>()
-
     typealias GameHistory = [RoundState]
-    struct RoundState: Hashable {
+    struct RoundState: Hashable, Codable {
         let currentRound: Round
         let cards: [Card]
         let handCards: [Array.Index]
@@ -57,6 +89,7 @@ class GameModel {
                 lastAction: lastAction
             )
         )
+        persistHistory()
     }
 }
 
@@ -153,15 +186,12 @@ extension GameModel: GameInteractor {
 
 
     func undo() {
-        gameHistory.removeLast(1)
-
-        guard let restoredState = gameHistory.last else {
-            return
+        guard gameHistory.count > 1 else { return }
+        gameHistory.removeLast()
+        if let previous = gameHistory.last {
+            restore(previous)
+            persistHistory()
         }
-
-        self.currentRound = restoredState.currentRound
-        self.handCards = restoredState.handCards
-        self.cards = restoredState.cards
     }
 
     func giveTip() {

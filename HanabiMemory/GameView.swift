@@ -23,7 +23,12 @@ struct GameView: View {
     @State private var selectingCardToPlay = false
 
     @State private var isPresentingUndoConfirmation = false
-    @State private var isPresentingNewGameMenu = true
+    @State private var isPresentingNewGameMenu: Bool
+
+    init(gameModel: GameModel) {
+        self.gameModel = gameModel
+        _isPresentingNewGameMenu = State(initialValue: gameModel.handCards.isEmpty)
+    }
 
     @State private var tips = TipGroup {
         IntroTip()
