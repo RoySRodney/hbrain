@@ -11,10 +11,10 @@ struct GameToolbar: View {
 
     init(gameModel: GameModel) {
         self.gameModel = gameModel
-        _isPresentingNewGameMenu = State(initialValue: gameModel.handCards.isEmpty)
+        _isPresentingNewGameMenu = State(initialValue: gameModel.handCardIDs.isEmpty)
     }
 
-    private var didStartGame: Bool { !gameModel.handCards.isEmpty }
+    private var didStartGame: Bool { !gameModel.handCardIDs.isEmpty }
 
     var body: some View {
         HStack {
@@ -24,7 +24,7 @@ struct GameToolbar: View {
                     .animation(.default, value: gameModel.currentRound)
                 undoButton
                 showHistoryButton
-                giveTipButton
+                giveHintButton
             }
             settingsButton
             Spacer()
@@ -71,9 +71,9 @@ struct GameToolbar: View {
         }
     }
 
-    @ViewBuilder private var giveTipButton: some View {
-        Button("Give tip") {
-            gameModel.giveTip()
+    @ViewBuilder private var giveHintButton: some View {
+        Button("Give hint") {
+            gameModel.giveHint()
         }
     }
 

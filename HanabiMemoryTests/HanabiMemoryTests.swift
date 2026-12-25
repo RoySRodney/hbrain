@@ -9,27 +9,27 @@ struct HanabiMemoryTests {
         game.startGame(handSize: 4)
         let opening = game.gameHistory
         game.playCard(id: 1)
-        #expect(game.handCards == [0, 2, 3, 4])
+        #expect(game.handCardIDs == [0, 2, 3, 4])
         #expect(game.currentRound == 2)
         #expect(!game.wasInStartingHand(game.cards[4]))
         game.undo()
         game.undo()
         #expect(game.gameHistory == opening)
-        #expect(game.handCards == [0, 1, 2, 3])
+        #expect(game.handCardIDs == [0, 1, 2, 3])
         #expect(game.currentRound == 1)
     }
 
     @Test func hintUsesOriginalChopAndOrderedSlots() {
         let game = GameModel()
         game.startGame(handSize: 3)
-        game.markExplicitHint(.rank(.three), cardIds: [0, 1])
+        game.receiveHint(.rank(.three), cardIDs: [0, 1])
         #expect(game.cards[0].notes.first?.touchedWhileChop == true)
         #expect(game.cards[1].notes.first?.touchedWhileChop == false)
         #expect(game.cards[2].notes.first?.hint == .negativeHint(.rank(.three)))
-        #expect(game.isChop(cardId: 2))
+        #expect(game.isChop(cardID: 2))
         #expect(game.gameHistory.last?.lastAction.description == "Rank hint: three touching cards in slots 2, 3 (from left)")
-        game.markExplicitHint(.suite(.blue), cardIds: [2], touchCards: false)
-        #expect(game.isChop(cardId: 2))
+        game.receiveHint(.suit(.blue), cardIDs: [2], touchCards: false)
+        #expect(game.isChop(cardID: 2))
         #expect(game.currentRound == 1)
     }
 
@@ -40,7 +40,7 @@ struct HanabiMemoryTests {
         let history = game.gameHistory
         game.playCard(id: 0)
         game.updateCard(card: game.cards[1])
-        game.markExplicitHint(.rank(.one), cardIds: [0, 1])
+        game.receiveHint(.rank(.one), cardIDs: [0, 1])
         game.setChopMove(for: game.cards[1], value: false)
         #expect(game.gameHistory == history)
     }
@@ -53,7 +53,7 @@ struct HanabiMemoryTests {
         game.startGame(handSize: 3)
         game.setChopMove(for: game.cards[0], value: true)
         let expected = game.gameHistory
-        game.giveTip()
+        game.giveHint()
         let restored = GameModel(saveURL: url)
         #expect(restored.currentRound == 2)
         restored.undo()
@@ -64,24 +64,24 @@ struct HanabiMemoryTests {
 
     @Test func chopHintsSortFirstAndNeverBeforeThemselves() {
         let rank = Card.RankHintViewModel(
-            rank: .one, touchedWhileChop: true, isNegativeTip: false, givenInRound: 1
+            rank: .one, touchedWhileChop: true, isNegativeHint: false, givenInRound: 1
         )
         var ordinary = rank
         ordinary.touchedWhileChop = false
         #expect(!(rank < rank))
         #expect([ordinary, rank].sorted() == [rank, ordinary])
-        let suite = Card.SuiteHintViewModel(
-            suite: .blue, touchedWhileChop: true, isNegativeTip: false, givenInRound: nil
+        let suit = Card.SuitHintViewModel(
+            suit: .blue, touchedWhileChop: true, isNegativeHint: false, givenInRound: nil
         )
-        #expect(!(suite < suite))
+        #expect(!(suit < suit))
     }
 
     @Test func hintSelectionProtectsRequiredAndExcludedCards() {
         let game = GameModel()
         game.startGame(handSize: 3)
-        game.markExplicitHint(.rank(.two), cardIds: [0])
+        game.receiveHint(.rank(.two), cardIDs: [0])
         game.playCard(id: 2)
-        let draft = HintSelection(hint: .rank(.two), hand: game.resolvedHandCards, rules: GameRules(isMulticolorEnabled: false))
+        let draft = HintSelection(hint: .rank(.two), hand: game.hand, rules: GameRules(isMulticolorEnabled: false))
         #expect(draft.selected == [0])
         draft.toggle(0)
         draft.toggle(1)
@@ -93,13 +93,13 @@ struct HanabiMemoryTests {
 
     @Test func multiSuitRulesUseTheSelectedVariant() {
         var card = Card(id: 4)
-        card.notes = [Note(round: 1, hint: .explicitHint(.suite(.blue)))]
-        let red = Note.ExplicitHint.suite(.red)
+        card.notes = [Note(round: 1, hint: .explicitHint(.suit(.blue)))]
+        let red = Note.ExplicitHint.suit(.red)
         let knowledge = CardKnowledge(notes: card.notes)
         let standard = GameRules(isMulticolorEnabled: false)
         #expect(knowledge.eligibility(for: red, using: standard) == .excluded)
         #expect(knowledge.eligibility(for: red, using: GameRules()) == .optional)
-        card.notes.append(Note(round: 2, hint: .explicitHint(.suite(.yellow))))
+        card.notes.append(Note(round: 2, hint: .explicitHint(.suit(.yellow))))
         #expect(HintSelection(hint: red, hand: [card], rules: GameRules()).selected == [4])
         #expect(CardKnowledge(notes: card.notes).eligibility(for: red, using: standard) == .excluded)
     }

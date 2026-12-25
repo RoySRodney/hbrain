@@ -13,7 +13,7 @@ struct ImplicitNotePickerView: View {
     let condition: NoteCondition?
 
     let rank: Note.Rank
-    let suite: Note.Suite
+    let suit: Note.Suit
 
     @Binding var notes: [Note]
 
@@ -29,13 +29,13 @@ struct ImplicitNotePickerView: View {
                 Text(rank.description)
                     .font(.headline)
                     .fontWeight(.semibold)
-                    .foregroundStyle(suite.color == .black ? .white : .black)
+                    .foregroundStyle(suit.color == .black ? .white : .black)
 
-                SuitIcon(suit: suite)
+                SuitIcon(suit: suit)
                     .frame(maxHeight: 20)
             }
             .padding()
-            .background(suite.color, in: Capsule())
+            .background(suit.color, in: Capsule())
             .overlay {
                 if isSelected {
                     Capsule()
@@ -71,13 +71,13 @@ struct ImplicitNotePickerView: View {
         notes.append(
             Note(
                 round: 0, // TODO: Round of implicit notes? Remove or fix
-                hint: .implicit(suite, rank, modifier, condition)
+                hint: .implicit(suit, rank, modifier, condition)
             )
         )
     }
 
     private func matchesNote(_ note: Note) -> Bool {
-        if case .implicit(suite, rank, modifier, condition) = note.hint {
+        if case .implicit(suit, rank, modifier, condition) = note.hint {
             return true
         }
         return false
@@ -91,8 +91,8 @@ struct ImplicitNotePickerView: View {
     )]
 
     VStack {
-        ImplicitNotePickerView(modifier: nil, condition: nil, rank: .one, suite: .white, notes: $notes)
-        ImplicitNotePickerView(modifier: .negation, condition: .finesse, rank: .three, suite: .green, notes: $notes)
+        ImplicitNotePickerView(modifier: nil, condition: nil, rank: .one, suit: .white, notes: $notes)
+        ImplicitNotePickerView(modifier: .negation, condition: .finesse, rank: .three, suit: .green, notes: $notes)
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

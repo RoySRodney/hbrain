@@ -21,7 +21,7 @@ struct CardView: View {
             .overlay {
                 ZStack {
                     VStack {
-                        suitesOverlay(hints.suits)
+                        suitsOverlay(hints.suits)
                         implicitsOverlay(hints.implicit)
                             .modifier(TiltVisibility(.notes))
                         ranksOverlay(hints.ranks)
@@ -50,10 +50,10 @@ struct CardView: View {
             .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: 4)
     }
 
-    @ViewBuilder private func ranksOverlay(_ tips: [Card.RankHintViewModel]) -> some View {
+    @ViewBuilder private func ranksOverlay(_ hints: [Card.RankHintViewModel]) -> some View {
         ViewThatFits {
-            rankTips(tips, isMini: false)
-            rankTips(tips, isMini: true)
+            rankHints(hints, isMini: false)
+            rankHints(hints, isMini: true)
         }
         .fontWeight(.semibold)
         .frame(maxHeight: 20, alignment: .bottom)
@@ -64,28 +64,28 @@ struct CardView: View {
         )
     }
 
-    @ViewBuilder private func rankTips(_ tips: [Card.RankHintViewModel], isMini: Bool) -> some View {
+    @ViewBuilder private func rankHints(_ hints: [Card.RankHintViewModel], isMini: Bool) -> some View {
         HStack(spacing: isMini ? 2 : 4) {
-            ForEach(tips, id: \.self) { rankTip in
-                if rankTip.isNegativeTip {
+            ForEach(hints, id: \.self) { rankHint in
+                if rankHint.isNegativeHint {
                     Image(systemName: "circle.slash")
                         .resizable()
                         .scaledToFit()
                         .opacity(0.5)
                         .background {
-                            Text(rankTip.rank.description)
+                            Text(rankHint.rank.description)
                                 .font(isMini ? .footnote : nil)
                                 .padding(.horizontal, isMini ? 1 : 5)
                         }
                         .padding(.horizontal, -1)
                 } else {
                     VStack(spacing: 0) {
-                        Text(rankTip.rank.description)
+                        Text(rankHint.rank.description)
                             .font(.title)
-                        if rankTip.touchedWhileChop {
+                        if rankHint.touchedWhileChop {
                             Text("C")
                         }
-                        if let givenInRound = rankTip.givenInRound {
+                        if let givenInRound = rankHint.givenInRound {
                             Text("\(givenInRound)")
                         }
                     }
@@ -94,31 +94,31 @@ struct CardView: View {
         }
     }
 
-    @ViewBuilder private func suitesOverlay(_ tips: [Card.SuiteHintViewModel]) -> some View {
+    @ViewBuilder private func suitsOverlay(_ hints: [Card.SuitHintViewModel]) -> some View {
         ViewThatFits {
             HStack(alignment: .top, spacing: 0) {
-                ForEach(tips, id: \.self) {
-                    defaultSuiteView($0)
+                ForEach(hints, id: \.self) {
+                    defaultSuitView($0)
                 }
             }
             HStack(alignment: .top, spacing: 0) {
-                ForEach(tips, id: \.self) {
-                    miniSuiteView($0)
+                ForEach(hints, id: \.self) {
+                    miniSuitView($0)
                 }
             }
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(tips.enumerated().filter {
+                    ForEach(hints.enumerated().filter {
                         $0.0 % 2 == 0
                     }, id: \.1.self) {
-                        miniSuiteView($0.1)
+                        miniSuitView($0.1)
                     }
                 }
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(tips.enumerated().filter {
+                    ForEach(hints.enumerated().filter {
                         $0.0 % 2 == 1
                     }, id: \.1.self) {
-                        miniSuiteView($0.1)
+                        miniSuitView($0.1)
                     }
                 }
             }
@@ -130,50 +130,50 @@ struct CardView: View {
         )
     }
 
-    @ViewBuilder private func defaultSuiteView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
-        suiteView(suiteTip, height: 30, backgroundPadding: 4, padding: 2)
+    @ViewBuilder private func defaultSuitView(_ suitHint: Card.SuitHintViewModel) -> some View {
+        suitView(suitHint, height: 30, backgroundPadding: 4, padding: 2)
     }
 
-    @ViewBuilder private func miniSuiteView(_ suiteTip: Card.SuiteHintViewModel) -> some View {
-        suiteView(suiteTip, height: 15, backgroundPadding: 2, padding: 2)
+    @ViewBuilder private func miniSuitView(_ suitHint: Card.SuitHintViewModel) -> some View {
+        suitView(suitHint, height: 15, backgroundPadding: 2, padding: 2)
     }
 
-    @ViewBuilder private func suiteView(
-        _ suiteTip: Card.SuiteHintViewModel,
+    @ViewBuilder private func suitView(
+        _ suitHint: Card.SuitHintViewModel,
         height: CGFloat,
         backgroundPadding: CGFloat,
         padding: CGFloat
     ) -> some View {
         VStack(spacing: 0) {
-            SuitIcon(suit: suiteTip.suite)
+            SuitIcon(suit: suitHint.suit)
                 .frame(height: height)
                 .fixedSize()
                 .padding(backgroundPadding)
-                .background(suiteTip.suite.color, in: Circle())
+                .background(suitHint.suit.color, in: Circle())
                 .overlay { Circle().strokeBorder(Color(.Theme.primaryText).opacity(0.35)) }
                 .padding(padding)
                 .overlay {
-                    if suiteTip.isNegativeTip {
+                    if suitHint.isNegativeHint {
                         Image(systemName: "circle.slash")
                             .resizable()
                             .scaledToFit()
                             .opacity(0.7)
                     }
                 }
-            if suiteTip.touchedWhileChop {
+            if suitHint.touchedWhileChop {
                 Text("C")
             }
-            if let givenInRound = suiteTip.givenInRound {
+            if let givenInRound = suitHint.givenInRound {
                 Text("\(givenInRound)")
             }
         }
     }
 
-    @ViewBuilder private func implicitsOverlay(_ tips: [Card.ImplicitHintViewModel]) -> some View {
-        ForEach(tips) { noteViewModel in
+    @ViewBuilder private func implicitsOverlay(_ hints: [Card.ImplicitHintViewModel]) -> some View {
+        ForEach(hints) { noteViewModel in
             ImplicitNoteView(
                 ranks: noteViewModel.ranks,
-                suites: noteViewModel.suites,
+                suits: noteViewModel.suits,
                 condition: noteViewModel.condition
             )
             .overlay {
@@ -196,9 +196,9 @@ struct CardView: View {
                 id: 0,
                 notes: [
                     .init(round: 1, hint: .explicitHint(.rank(.one))),
-                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                    .init(round: 1, hint: .explicitHint(.suite(.green))),
-                    .init(round: 1, hint: .negativeHint(.suite(.yellow))),
+                    .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                    .init(round: 1, hint: .explicitHint(.suit(.green))),
+                    .init(round: 1, hint: .negativeHint(.suit(.yellow))),
                 ]
             )
         )
@@ -208,28 +208,28 @@ struct CardView: View {
                 .init(round: 1, hint: .explicitHint(.rank(.four))),
                 .init(round: 1, hint: .implicit(.red, .four, nil, .prompt)),
                 .init(round: 1, hint: .implicit(.blue, .four, .negation, .finesse)),
-                .init(round: 1, hint: .explicitHint(.suite(.blue))),
-                .init(round: 1, hint: .explicitHint(.suite(.green))),
-                .init(round: 1, hint: .explicitHint(.suite(.yellow))),
+                .init(round: 1, hint: .explicitHint(.suit(.blue))),
+                .init(round: 1, hint: .explicitHint(.suit(.green))),
+                .init(round: 1, hint: .explicitHint(.suit(.yellow))),
             ]
         ))
         CardView(card: Card(
             id: 0,
             notes: [
                 .init(round: 1, hint: .explicitHint(.rank(.one))),
-                .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                .init(round: 1, hint: .negativeHint(.suite(.green))),
-                .init(round: 1, hint: .negativeHint(.suite(.yellow))),
-                .init(round: 1, hint: .negativeHint(.suite(.white))),
+                .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                .init(round: 1, hint: .negativeHint(.suit(.green))),
+                .init(round: 1, hint: .negativeHint(.suit(.yellow))),
+                .init(round: 1, hint: .negativeHint(.suit(.white))),
             ]
         ))
         CardView(card: Card(
             id: 0,
             notes: [
                 .init(round: 1, hint: .explicitHint(.rank(.one))),
-                .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                .init(round: 1, hint: .negativeHint(.suite(.green))),
-                .init(round: 1, hint: .negativeHint(.suite(.yellow)))
+                .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                .init(round: 1, hint: .negativeHint(.suit(.green))),
+                .init(round: 1, hint: .negativeHint(.suit(.yellow)))
             ]
         ))
         CardView(card: Card(
@@ -262,9 +262,9 @@ struct CardView: View {
                     id: 0,
                     notes: [
                         .init(round: 1, hint: .explicitHint(.rank(.one))),
-                        .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                        .init(round: 1, hint: .explicitHint(.suite(.green))),
-                        .init(round: 1, hint: .negativeHint(.suite(.yellow))),
+                        .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                        .init(round: 1, hint: .explicitHint(.suit(.green))),
+                        .init(round: 1, hint: .negativeHint(.suit(.yellow))),
                     ]
                 )
             )
@@ -274,28 +274,28 @@ struct CardView: View {
                     .init(round: 1, hint: .explicitHint(.rank(.four))),
                     .init(round: 1, hint: .implicit(.red, .four, .negation, .prompt)),
                     .init(round: 1, hint: .implicit(.blue, .four, nil, nil)),
-                    .init(round: 1, hint: .explicitHint(.suite(.blue))),
-                    .init(round: 1, hint: .explicitHint(.suite(.green))),
-                    .init(round: 1, hint: .explicitHint(.suite(.yellow))),
+                    .init(round: 1, hint: .explicitHint(.suit(.blue))),
+                    .init(round: 1, hint: .explicitHint(.suit(.green))),
+                    .init(round: 1, hint: .explicitHint(.suit(.yellow))),
                 ]
             ))
             CardView(card: Card(
                 id: 0,
                 notes: [
                     .init(round: 1, hint: .explicitHint(.rank(.one))),
-                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                    .init(round: 1, hint: .negativeHint(.suite(.green))),
-                    .init(round: 1, hint: .negativeHint(.suite(.yellow))),
-                    .init(round: 1, hint: .negativeHint(.suite(.white))),
+                    .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                    .init(round: 1, hint: .negativeHint(.suit(.green))),
+                    .init(round: 1, hint: .negativeHint(.suit(.yellow))),
+                    .init(round: 1, hint: .negativeHint(.suit(.white))),
                 ]
             ))
             CardView(card: Card(
                 id: 0,
                 notes: [
                     .init(round: 1, hint: .explicitHint(.rank(.one))),
-                    .init(round: 1, hint: .negativeHint(.suite(.blue))),
-                    .init(round: 1, hint: .negativeHint(.suite(.green))),
-                    .init(round: 1, hint: .negativeHint(.suite(.yellow)))
+                    .init(round: 1, hint: .negativeHint(.suit(.blue))),
+                    .init(round: 1, hint: .negativeHint(.suit(.green))),
+                    .init(round: 1, hint: .negativeHint(.suit(.yellow)))
                 ]
             ))
             CardView(card: Card(

@@ -2,21 +2,21 @@ extension Card {
     struct RankHintViewModel: Hashable {
         let rank: Note.Rank
         var touchedWhileChop: Bool
-        let isNegativeTip: Bool
+        let isNegativeHint: Bool
         let givenInRound: Round?
     }
 
-    struct SuiteHintViewModel: Hashable {
-        let suite: Note.Suite
+    struct SuitHintViewModel: Hashable {
+        let suit: Note.Suit
         var touchedWhileChop: Bool
-        let isNegativeTip: Bool
+        let isNegativeHint: Bool
         let givenInRound: Round?
     }
 
     struct ImplicitHintViewModel: Hashable, Identifiable {
         enum Group: Hashable {
             case rank(Note.Rank)
-            case suite(Note.Suite)
+            case suit(Note.Suit)
         }
 
         struct ID: Hashable {
@@ -31,20 +31,20 @@ extension Card {
         var modifier: NoteModifier?
         var condition: NoteCondition?
 
-        var suites: [Note.Suite]
+        var suits: [Note.Suit]
         var ranks: [Note.Rank]
     }
 }
 
 struct CardHints {
     let ranks: [Card.RankHintViewModel]
-    let suits: [Card.SuiteHintViewModel]
+    let suits: [Card.SuitHintViewModel]
     let implicit: [Card.ImplicitHintViewModel]
 
     init(card: Card, showChop: Bool, showHistory: Bool, rules: GameRules) {
         let knowledge = CardKnowledge(notes: card.notes)
         var rankHints = Set<Card.RankHintViewModel>()
-        var suitHints = Set<Card.SuiteHintViewModel>()
+        var suitHints = Set<Card.SuitHintViewModel>()
         var groups: [Context: [Possibility]] = [:]
 
         for note in card.notes {
@@ -70,16 +70,16 @@ struct CardHints {
             case .rank(let rank):
                 guard !negative || !knowledge.hasExplicitRank else { continue }
                 rankHints.insert(.init(rank: rank, touchedWhileChop: chop,
-                                       isNegativeTip: negative, givenInRound: round))
-            case .suite(let suit):
-                suitHints.insert(.init(suite: suit, touchedWhileChop: chop,
-                                       isNegativeTip: negative, givenInRound: round))
+                                       isNegativeHint: negative, givenInRound: round))
+            case .suit(let suit):
+                suitHints.insert(.init(suit: suit, touchedWhileChop: chop,
+                                       isNegativeHint: negative, givenInRound: round))
             }
         }
 
-        func addVariant(_ suit: Note.Suite, negative: Bool) {
-            suitHints.insert(.init(suite: suit, touchedWhileChop: false,
-                                   isNegativeTip: negative, givenInRound: nil))
+        func addVariant(_ suit: Note.Suit, negative: Bool) {
+            suitHints.insert(.init(suit: suit, touchedWhileChop: false,
+                                   isNegativeHint: negative, givenInRound: nil))
         }
 
         let included = knowledge.includedSuits.count
@@ -103,7 +103,7 @@ struct CardHints {
         }
     }
 
-    private typealias Possibility = (suit: Note.Suite, rank: Note.Rank)
+    private typealias Possibility = (suit: Note.Suit, rank: Note.Rank)
 
     private struct Context: Hashable {
         let modifier: NoteModifier?
@@ -126,13 +126,13 @@ struct CardHints {
         // Use the fewest rows. Equal counts historically favor grouping by rank.
         if bySuit.count < byRank.count {
             return bySuit.keys.sorted().map { suit in
-                .init(group: .suite(suit), modifier: context.modifier, condition: context.condition,
-                      suites: [suit], ranks: bySuit[suit, default: []].map { $0.rank })
+                .init(group: .suit(suit), modifier: context.modifier, condition: context.condition,
+                      suits: [suit], ranks: bySuit[suit, default: []].map { $0.rank })
             }
         }
         return byRank.keys.sorted().map { rank in
             .init(group: .rank(rank), modifier: context.modifier, condition: context.condition,
-                  suites: byRank[rank, default: []].map { $0.suit }, ranks: [rank])
+                  suits: byRank[rank, default: []].map { $0.suit }, ranks: [rank])
         }
     }
 }

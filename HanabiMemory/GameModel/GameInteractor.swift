@@ -19,13 +19,13 @@ protocol GameInteractor {
     /// Marks cards with an explicit hint.
     /// Other hand cards are marked negatively.
     /// This does not advance the round.
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>, touchCards: Bool)
+    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool)
 
     /// Updates the selected card without affecting any others (e.g for implicit hints)
     func updateCard(card: Card)
 
-    /// Give another player a tip - advance the round without doing anything
-    func giveTip()
+    /// Give another player a hint - advance the round without doing anything
+    func giveHint()
 
     func startGame(handSize: Int)
 

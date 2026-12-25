@@ -11,7 +11,7 @@ import TipKit
 @main
 struct HanabiMemoryApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var gameModel = GameModel(saveURL: URL.applicationSupportDirectory.appending(path: "game-v1.json"))
+    @State private var gameModel = GameModel(saveURL: URL.applicationSupportDirectory.appending(path: "game.json"))
     @State private var settingsModel = SettingsModel()
     @State private var tilt = TiltObserver()
 

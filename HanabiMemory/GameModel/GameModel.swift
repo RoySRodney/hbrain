@@ -9,27 +9,23 @@ final class GameModel {
     typealias GameHistory = [RoundState]
 
     struct RoundState: Hashable, Codable {
-        enum CodingKeys: String, CodingKey {
-            case currentRound, cards, handCards, lastAction
-        }
-
         var currentRound: Round = 1
         /// IDs are stable indices into this append-only collection.
         var cards: [Card] = []
-        var handCards: [Card.ID] = []
-        var lastAction: GameAction = .legacy("")
+        var handCardIDs: [Card.ID] = []
+        var lastAction: GameAction = .started(handSize: 0)
 
         var isValid: Bool {
             currentRound > 0 &&
             cards.indices.allSatisfy { cards[$0].id == $0 } &&
-            handCards.allSatisfy(cards.indices.contains) &&
-            Set(handCards).count == handCards.count
+            handCardIDs.allSatisfy(cards.indices.contains) &&
+            Set(handCardIDs).count == handCardIDs.count
         }
 
         mutating func draw() {
             let id = cards.count
             cards.append(Card(id: id))
-            handCards.append(id)
+            handCardIDs.append(id)
         }
     }
 
@@ -60,12 +56,12 @@ final class GameModel {
     private var current: RoundState { gameHistory.last ?? RoundState() }
     var currentRound: Round { current.currentRound }
     var cards: [Card] { current.cards }
-    var handCards: [Card.ID] { current.handCards }
-    var resolvedHandCards: [Card] { handCards.map { cards[$0] } }
+    var handCardIDs: [Card.ID] { current.handCardIDs }
+    var hand: [Card] { handCardIDs.map { cards[$0] } }
 
     /// The newest card occupies slot one in the history's left-to-right convention.
     private func slot(of id: Card.ID) -> Int? {
-        handCards.firstIndex(of: id).map { handCards.count - $0 }
+        handCardIDs.firstIndex(of: id).map { handCardIDs.count - $0 }
     }
 
     private func record(_ action: GameAction, changes: (inout RoundState) -> Void) {
@@ -87,19 +83,19 @@ extension GameModel: GameInteractor {
     func playCard(id: Card.ID) {
         guard let position = slot(of: id) else { return }
         record(.played(slot: position)) { state in
-            state.handCards.removeAll { $0 == id }
+            state.handCardIDs.removeAll { $0 == id }
             state.draw()
             state.currentRound += 1
         }
     }
 
-    func markExplicitHint(_ hint: Note.ExplicitHint, cardIds: Set<Card.ID>, touchCards: Bool = true) {
-        guard !handCards.isEmpty, cardIds.isSubset(of: handCards) else { return }
+    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool = true) {
+        guard !handCardIDs.isEmpty, cardIDs.isSubset(of: handCardIDs) else { return }
         let chop = chopPosition
-        let slots = cardIds.compactMap(slot(of:)).sorted()
+        let slots = cardIDs.compactMap(slot(of:)).sorted()
         record(.receivedHint(hint, slots: slots, marksCards: touchCards)) { state in
-            for (index, id) in state.handCards.enumerated() {
-                let selected = cardIds.contains(id)
+            for (index, id) in state.handCardIDs.enumerated() {
+                let selected = cardIDs.contains(id)
                 var note = Note(
                     round: state.currentRound,
                     hint: selected ? .explicitHint(hint) : .negativeHint(hint)
@@ -121,24 +117,24 @@ extension GameModel: GameInteractor {
         gameHistory.removeLast()
     }
 
-    func giveTip() {
-        guard !handCards.isEmpty else { return }
+    func giveHint() {
+        guard !handCardIDs.isEmpty else { return }
         record(.gaveHint) { $0.currentRound += 1 }
     }
 }
 
 extension GameModel {
     var chopPosition: Int? {
-        handCards.firstIndex { !cards[$0].isChopMoved && !cards[$0].isActive }
+        handCardIDs.firstIndex { !cards[$0].isChopMoved && !cards[$0].isActive }
     }
 
     func isChop(card: Card) -> Bool {
-        isChop(cardId: card.id)
+        isChop(cardID: card.id)
     }
 
-    func isChop(cardId: Card.ID) -> Bool {
+    func isChop(cardID: Card.ID) -> Bool {
         guard let chopPosition else { return false }
-        return handCards[chopPosition] == cardId
+        return handCardIDs[chopPosition] == cardID
     }
 
     func setChopMove(for card: Card, value: Bool) {

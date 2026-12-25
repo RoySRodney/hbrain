@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 struct Note: Hashable, Codable {
-    enum Suite: Int, CaseIterable, Codable {
+    enum Suit: Int, CaseIterable, Codable {
         case green = 1, blue, yellow, white, red, multi, black
 
         var canBeHintedDirectly: Bool {
@@ -31,13 +31,13 @@ struct Note: Hashable, Codable {
     }
 
     enum ExplicitHint: Hashable, Codable {
-        case suite(Suite)
+        case suit(Suit)
         case rank(Rank)
 
         var description: String {
             switch self {
-            case .suite(let suite):
-                let suiteString = switch suite {
+            case .suit(let suit):
+                let suitString = switch suit {
                 case .green:
                     "green"
                 case .blue:
@@ -53,7 +53,7 @@ struct Note: Hashable, Codable {
                 case .black:
                     "black"
                 }
-                return "Suite hint: " + suiteString
+                return "Suit hint: " + suitString
             case .rank(let rank):
                 let rankString = switch rank {
                 case .one:
@@ -74,11 +74,11 @@ struct Note: Hashable, Codable {
 
     enum ExplicitNoteModifier: Codable {
         case touchedWhileChop
-        /// E.g for a fix tip, the card has an active tip but is not touched
+        /// E.g for a fix hint, the card has an active hint but is not touched
         case noTouch
     }
     enum Hint: Hashable, Codable {
-        case implicit(Suite, Rank, NoteModifier?, NoteCondition?)
+        case implicit(Suit, Rank, NoteModifier?, NoteCondition?)
         case explicitHint(ExplicitHint)
         /// An explicit hint did not apply to this card
         case negativeHint(ExplicitHint)
@@ -111,9 +111,9 @@ struct Note: Hashable, Codable {
 }
 
 extension Note.ExplicitHint {
-    var isSuite: Bool {
+    var isSuit: Bool {
         switch self {
-        case .suite:
+        case .suit:
             true
         case .rank:
             false
@@ -122,7 +122,7 @@ extension Note.ExplicitHint {
 
     var isRank: Bool {
         switch self {
-        case .suite:
+        case .suit:
             false
         case .rank:
             true

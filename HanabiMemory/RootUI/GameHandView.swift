@@ -11,9 +11,9 @@ struct GameHandView: View {
     var body: some View {
         let cards: [Card] = switch settingsModel.cardOrderSetting {
         case .chopRight:
-            gameModel.resolvedHandCards.reversed()
+            gameModel.hand.reversed()
         case .chopLeft:
-            gameModel.resolvedHandCards
+            gameModel.hand
         }
 
         ForEach(cards) { card in

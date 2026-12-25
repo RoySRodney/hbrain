@@ -16,9 +16,9 @@ struct BottomActionBarView: View {
 
     var body: some View {
         HStack {
-            ForEach(Note.Suite.allCases, id: \.self) { suite in
-                if suite.canBeHintedDirectly {
-                    optionalHintButton(hint: .suite(suite))
+            ForEach(Note.Suit.allCases, id: \.self) { suit in
+                if suit.canBeHintedDirectly {
+                    optionalHintButton(hint: .suit(suit))
                 }
             }
 
@@ -48,7 +48,7 @@ struct BottomActionBarView: View {
                 set: { enabled in
                     if enabled && interaction.isIdle {
                         interaction = .hinting(HintSelection(
-                            hint: hint, hand: game.resolvedHandCards, rules: settings.gameRules
+                            hint: hint, hand: game.hand, rules: settings.gameRules
                         ))
                     } else if !enabled && interaction.selection?.hint == hint {
                         interaction = .idle
@@ -61,8 +61,8 @@ struct BottomActionBarView: View {
                         .font(.title)
                         .fontWeight(.semibold)
                         .frame(width: 30, height: 30)
-                case .suite(let suite):
-                    SuitIcon(suit: suite)
+                case .suit(let suit):
+                    SuitIcon(suit: suit)
                         .frame(width: 30, height: 30)
                 }
             }
@@ -76,10 +76,10 @@ struct BottomActionBarView: View {
     @ViewBuilder private var optionalConfirmButton: some View {
         if let selection = interaction.selection {
             Button {
-                game.markExplicitHint(selection.hint, cardIds: selection.selected, touchCards: selection.marksCards)
+                game.receiveHint(selection.hint, cardIDs: selection.selected, touchCards: selection.marksCards)
                 interaction = .idle
             } label: {
-                Label("Confirm tip", systemImage: "checkmark.circle.fill")
+                Label("Confirm hint", systemImage: "checkmark.circle.fill")
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, 120)

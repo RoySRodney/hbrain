@@ -18,7 +18,7 @@ struct GameHistoryStoreTests {
         try withStore { store in
             let model = GameModel(saveURL: store.url)
             model.startGame(handSize: 4)
-            for _ in 0..<20 { model.giveTip() }
+            for _ in 0..<20 { model.giveHint() }
             model.undo()
             model.startGame(handSize: 5)
             model.playCard(id: 1)
@@ -35,18 +35,6 @@ struct GameHistoryStoreTests {
             GameModel(saveURL: store.url).startGame(handSize: 4)
             store.flush()
             #expect(try Data(contentsOf: store.url) == future)
-        }
-    }
-
-    @Test func loadingLegacyHistoryDoesNotRewriteItUntilAnAction() throws {
-        try withStore { store in
-            let old = Data(#"[{"currentRound":1,"cards":[{"id":0,"notes":[],"isChopMoved":false}],"handCards":[0],"lastAction":"Started game."}]"#.utf8)
-            try old.write(to: store.url)
-            let game = GameModel(saveURL: store.url)
-            store.flush()
-            #expect(try Data(contentsOf: store.url) == old)
-            game.giveTip()
-            #expect(try store.load().map(\.lastAction) == [.legacy("Started game."), .gaveHint])
         }
     }
 }

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SuitIcon: View {
     @Environment(SettingsModel.self) private var settings
-    let suit: Note.Suite
+    let suit: Note.Suit
 
     var body: some View {
         suit.icon(style: settings.suitIconStyle)
@@ -18,7 +18,7 @@ struct SuitIcon: View {
     }
 }
 
-extension Note.Suite {
+extension Note.Suit {
     var color: Color {
         switch self {
         case .green:
@@ -72,7 +72,7 @@ extension Note.Suite {
 
 #Preview {
     HStack {
-        ForEach(Note.Suite.allCases, id: \.self) {
+        ForEach(Note.Suit.allCases, id: \.self) {
             SuitIcon(suit: $0)
                 .padding()
                 .background($0.color, in: Circle())

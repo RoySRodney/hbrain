@@ -2,9 +2,9 @@
 /// Implicit notes are player guesses and never constrain this evidence.
 struct CardKnowledge {
     private(set) var ranks = Set(Note.Rank.allCases)
-    private(set) var suits = Set(Note.Suite.allCases)
-    private(set) var includedSuits = Set<Note.Suite>()
-    private(set) var excludedSuits = Set<Note.Suite>()
+    private(set) var suits = Set(Note.Suit.allCases)
+    private(set) var includedSuits = Set<Note.Suit>()
+    private(set) var excludedSuits = Set<Note.Suit>()
     private(set) var hasExplicitRank = false
 
     init(notes: [Note]) {
@@ -16,9 +16,9 @@ struct CardKnowledge {
                 ranks.formIntersection([rank])
             case .negativeHint(.rank(let rank)):
                 excludedRanks.insert(rank)
-            case .explicitHint(.suite(let suit)) where suit.canBeHintedDirectly:
+            case .explicitHint(.suit(let suit)) where suit.canBeHintedDirectly:
                 includedSuits.insert(suit)
-            case .negativeHint(.suite(let suit)) where suit.canBeHintedDirectly:
+            case .negativeHint(.suit(let suit)) where suit.canBeHintedDirectly:
                 excludedSuits.insert(suit)
             default:
                 continue
@@ -35,7 +35,7 @@ struct CardKnowledge {
     }
 
     var orderedRanks: [Note.Rank] { Note.Rank.allCases.filter(ranks.contains) }
-    var orderedSuits: [Note.Suite] { Note.Suite.allCases.filter(suits.contains) }
+    var orderedSuits: [Note.Suit] { Note.Suit.allCases.filter(suits.contains) }
 }
 
 extension CardKnowledge {
@@ -43,7 +43,7 @@ extension CardKnowledge {
         case excluded, optional, required
     }
 
-    func possibleSuits(using rules: GameRules) -> [Note.Suite] {
+    func possibleSuits(using rules: GameRules) -> [Note.Suit] {
         orderedSuits.filter(rules.includes)
     }
 
@@ -52,7 +52,7 @@ extension CardKnowledge {
         case .rank(let rank):
             guard ranks.contains(rank) else { return .excluded }
             return hasExplicitRank ? .required : .optional
-        case .suite(let suit):
+        case .suit(let suit):
             guard suit.canBeHintedDirectly else { return .excluded }
             let candidates = possibleSuits(using: rules)
             guard candidates.contains(suit) || candidates.contains(.multi) else { return .excluded }

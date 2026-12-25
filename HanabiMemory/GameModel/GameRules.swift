@@ -3,7 +3,7 @@ struct GameRules: Equatable, Codable {
     var isMulticolorEnabled = true
     var isBlackSuitEnabled = false
 
-    func includes(_ suit: Note.Suite) -> Bool {
+    func includes(_ suit: Note.Suit) -> Bool {
         switch suit {
         case .multi: isMulticolorEnabled
         case .black: isBlackSuitEnabled

@@ -37,7 +37,7 @@ struct GameView: View {
         .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
-        .opacity(gameModel.handCards.isEmpty ? 0 : 1)
+        .opacity(gameModel.handCardIDs.isEmpty ? 0 : 1)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .background {
             Image(.Theme.festivalSky)

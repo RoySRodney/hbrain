@@ -10,7 +10,7 @@ struct GameHistoryStore {
         let history: GameModel.GameHistory
     }
 
-    private static let version = 2
+    private static let version = 1
     private static let logger = Logger(subsystem: "HanabiMemory", category: "Saves")
     // Also orders a new model's initial read after any outstanding writes from the old model.
     private static let queue = DispatchQueue(label: "HanabiMemory.saves", qos: .utility)
@@ -38,14 +38,9 @@ struct GameHistoryStore {
     private func decode(_ source: URL) throws -> GameModel.GameHistory {
         let data = try Data(contentsOf: source)
         let decoder = JSONDecoder()
-        let history: GameModel.GameHistory
-        if let header = try? decoder.decode(Header.self, from: data) {
-            guard header.version == Self.version else { throw StoreError.unsupportedVersion(header.version) }
-            history = try decoder.decode(Archive.self, from: data).history
-        } else {
-            // Version one stored a bare array of snapshots.
-            history = try decoder.decode(GameModel.GameHistory.self, from: data)
-        }
+        let header = try decoder.decode(Header.self, from: data)
+        guard header.version == Self.version else { throw StoreError.unsupportedVersion(header.version) }
+        let history = try decoder.decode(Archive.self, from: data).history
         guard !history.isEmpty, history.allSatisfy(\.isValid) else { throw CocoaError(.fileReadCorruptFile) }
         return history
     }

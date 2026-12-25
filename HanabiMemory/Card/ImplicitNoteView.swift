@@ -11,11 +11,11 @@ struct ImplicitNoteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let ranks: [Note.Rank]
-    let suites: [Note.Suite]
+    let suits: [Note.Suit]
     var condition: NoteCondition? = nil
 
-    private var orderedSuites: [Note.Suite] {
-        Note.Suite.allCases.filter { suites.contains($0) }
+    private var orderedSuits: [Note.Suit] {
+        Note.Suit.allCases.filter { suits.contains($0) }
     }
 
     var body: some View {
@@ -31,7 +31,7 @@ struct ImplicitNoteView: View {
 
             Spacer()
 
-            ForEach(orderedSuites, id: \.self) {
+            ForEach(orderedSuits, id: \.self) {
                 SuitIcon(suit: $0)
                     .frame(maxHeight: 20)
             }
@@ -39,10 +39,10 @@ struct ImplicitNoteView: View {
         }
         .minimumScaleFactor(0.4)
         .padding(8)
-        .foregroundStyle(orderedSuites.first == .black ? Color.white : .black)
+        .foregroundStyle(orderedSuits.first == .black ? Color.white : .black)
         .background {
-            AuroraBackground(weights: SuitWeights(suites))
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: suites)
+            AuroraBackground(weights: SuitWeights(suits))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: suits)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
@@ -52,9 +52,9 @@ struct ImplicitNoteView: View {
 private struct SuitWeights: VectorArithmetic {
     var values = SIMD8<Double>.zero
 
-    init(_ suites: [Note.Suite] = []) {
-        for suite in suites {
-            values[suite.rawValue - 1] = 1
+    init(_ suits: [Note.Suit] = []) {
+        for suit in suits {
+            values[suit.rawValue - 1] = 1
         }
     }
 
@@ -83,7 +83,7 @@ private struct AuroraBackground: View, Animatable {
     }
 
     var body: some View {
-        let active = Note.Suite.allCases.filter { weights.values[$0.rawValue - 1] > 0 }
+        let active = Note.Suit.allCases.filter { weights.values[$0.rawValue - 1] > 0 }
         if active.count > 1 {
             let row = palette(active)
             MeshGradient(
@@ -107,13 +107,13 @@ private struct AuroraBackground: View, Animatable {
     }
 
     // As a suit fades, its neighbors move toward its former center.
-    private func palette(_ active: [Note.Suite]) -> [Color] {
+    private func palette(_ active: [Note.Suit]) -> [Color] {
         let total = weights.values.sum()
         var start = 0.0
-        let bands = active.map { suite in
-            let width = weights.values[suite.rawValue - 1]
+        let bands = active.map { suit in
+            let width = weights.values[suit.rawValue - 1]
             defer { start += width }
-            return (color: suite.color, center: start + width / 2, width: width)
+            return (color: suit.color, center: start + width / 2, width: width)
         }
 
         return (0..<Self.columns).map { column in
@@ -176,15 +176,15 @@ private struct AuroraBackground: View, Animatable {
 #Preview {
     @Previewable @State var showYellow = true
     VStack {
-        ImplicitNoteView(ranks: [.one], suites: [.white], condition: .finesse)
-        ImplicitNoteView(ranks: [.two], suites: [.black, .yellow])
+        ImplicitNoteView(ranks: [.one], suits: [.white], condition: .finesse)
+        ImplicitNoteView(ranks: [.two], suits: [.black, .yellow])
         ImplicitNoteView(
             ranks: [.four],
-            suites: showYellow ? [.green, .blue, .yellow, .red] : [.green, .blue, .red]
+            suits: showYellow ? [.green, .blue, .yellow, .red] : [.green, .blue, .red]
         )
         Button("Toggle yellow") { showYellow.toggle() }
-        ImplicitNoteView(ranks: [.three], suites: [.green, .white, .blue])
-        ImplicitNoteView(ranks: [.three, .four], suites: [.green])
+        ImplicitNoteView(ranks: [.three], suits: [.green, .white, .blue])
+        ImplicitNoteView(ranks: [.three, .four], suits: [.green])
     }
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)

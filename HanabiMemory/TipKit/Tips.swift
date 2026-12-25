@@ -31,7 +31,7 @@ struct IntroTip: Tip {
         Text(
              """
 H-Brain is a fan app to help with note taking while playing Hanabi with real cards.
-• Tap on a rank or suite in the bottom bar to begin noting a hint.
+• Tap on a rank or suit in the bottom bar to begin noting a hint.
 • Tap on a card for note taking.
 The app also supports certain variants and notates H-Group meta conventions per default - this can be adjusted in the settings.
 The app is not affiliated with anyone at all. Just me :)

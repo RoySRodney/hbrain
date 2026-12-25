@@ -11,32 +11,32 @@ struct CardKnowledgeTests {
     }
 
     @Test func suitEvidenceDistinguishesBlackAndMulti() {
-        let positive = Note.Hint.explicitHint(.suite(.blue))
-        let negative = Note.Hint.negativeHint(.suite(.red))
+        let positive = Note.Hint.explicitHint(.suit(.blue))
+        let negative = Note.Hint.negativeHint(.suit(.red))
         #expect(CardKnowledge(notes: card(positive).notes).suits == [.blue, .multi])
         #expect(CardKnowledge(notes: card(positive, negative).notes).suits == [.blue])
         let excluded = CardKnowledge(notes: card(negative).notes)
         #expect(excluded.suits.contains(.black))
         #expect(!excluded.suits.contains(.multi))
         #expect(!excluded.suits.contains(.red))
-        let twoColors = card(positive, .explicitHint(.suite(.green)))
+        let twoColors = card(positive, .explicitHint(.suit(.green)))
         #expect(CardKnowledge(notes: twoColors.notes).suits == [.multi])
     }
 
     @Test func displayOptionsDoNotChangeAvailableNotes() {
         let source = card(
-            .explicitHint(.suite(.blue)), .negativeHint(.rank(.one)),
+            .explicitHint(.suit(.blue)), .negativeHint(.rank(.one)),
             .implicit(.multi, .two, nil, nil), .implicit(.blue, .one, nil, nil),
             .implicit(.black, .two, nil, nil)
         )
         let normal = display(source)
         let variants = display(source, variants: true)
-        #expect(normal.suits.map(\.suite) == [.blue])
-        #expect(variants.suits.map(\.suite) == [.black, .blue, .multi])
-        #expect(variants.suits.first?.isNegativeTip == true)
+        #expect(normal.suits.map(\.suit) == [.blue])
+        #expect(variants.suits.map(\.suit) == [.black, .blue, .multi])
+        #expect(variants.suits.first?.isNegativeHint == true)
         #expect(variants.implicit == normal.implicit)
         #expect(normal.implicit.count == 1)
-        #expect(normal.implicit.first?.suites == [.multi])
+        #expect(normal.implicit.first?.suits == [.multi])
         #expect(normal.implicit.first?.ranks == [.two])
     }
 
@@ -60,7 +60,7 @@ struct CardKnowledgeTests {
             .implicit(.green, .one, .negation, nil)
         )
         let rows = display(source).implicit
-        #expect(rows.map(\.group) == [.rank(.one), .rank(.two), .suite(.green)])
+        #expect(rows.map(\.group) == [.rank(.one), .rank(.two), .suit(.green)])
         #expect(rows.map(\.modifier) == [.negation, nil, nil])
         #expect(rows.map(\.condition) == [nil, .save, nil])
         #expect(rows.last?.ranks == [.one, .two])
@@ -71,15 +71,15 @@ struct CardKnowledgeTests {
 extension CardKnowledgeTests {
     @Test func pickerAndHintEligibilityAgreeOnSpecialSuits() {
         let rules = GameRules(isBlackSuitEnabled: true)
-        let colors = Note.Suite.allCases.filter(\.canBeHintedDirectly)
-        let black = CardKnowledge(notes: colors.map { Note(round: 1, hint: .negativeHint(.suite($0))) })
-        let multi = CardKnowledge(notes: colors.prefix(2).map { Note(round: 1, hint: .explicitHint(.suite($0))) })
+        let colors = Note.Suit.allCases.filter(\.canBeHintedDirectly)
+        let black = CardKnowledge(notes: colors.map { Note(round: 1, hint: .negativeHint(.suit($0))) })
+        let multi = CardKnowledge(notes: colors.prefix(2).map { Note(round: 1, hint: .explicitHint(.suit($0))) })
         #expect(black.isDefinitelyBlack && multi.isDefinitelyMulti)
         #expect(black.possibleSuits(using: rules) == [.black])
         #expect(black.possibleSuits(using: GameRules()).isEmpty)
         for color in colors {
-            #expect(black.eligibility(for: .suite(color), using: rules) == .excluded)
-            #expect(multi.eligibility(for: .suite(color), using: rules) == .required)
+            #expect(black.eligibility(for: .suit(color), using: rules) == .excluded)
+            #expect(multi.eligibility(for: .suit(color), using: rules) == .required)
         }
     }
 }

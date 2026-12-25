@@ -46,9 +46,9 @@ struct HistoryView: View {
         .frame(maxHeight: .infinity, alignment: .bottom)
         .onAppear {
             gameModel.startGame(handSize: 5)
-            gameModel.markExplicitHint(.rank(.three), cardIds: [0, 1, 2])
-            gameModel.markExplicitHint(.suite(.blue), cardIds: [3])
+            gameModel.receiveHint(.rank(.three), cardIDs: [0, 1, 2])
+            gameModel.receiveHint(.suit(.blue), cardIDs: [3])
             gameModel.playCard(id: 3)
-            gameModel.markExplicitHint(.rank(.five), cardIds: [5])
+            gameModel.receiveHint(.rank(.five), cardIDs: [5])
         }
 }

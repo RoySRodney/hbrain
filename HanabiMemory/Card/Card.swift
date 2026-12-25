@@ -12,7 +12,7 @@ struct Card: Identifiable, Codable, Hashable {
 
     var isChopMoved = false
     
-    /// A card is active if a tip has matched it
+    /// A card is active if a hint has matched it
     var isActive: Bool {
         notes.contains {
             $0.touchesCard
