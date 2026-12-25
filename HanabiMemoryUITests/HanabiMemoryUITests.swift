@@ -28,6 +28,24 @@ final class HanabiMemoryUITests: XCTestCase {
         XCTAssertTrue(note.isSelected)
     }
 
+    @MainActor func testDragFocusedCardAndSaveNotes() {
+        let app = startGame()
+        let card = app.item("card.0")
+        card.tap()
+        let note = app.item("note.1.1")
+        note.tap()
+        let detail = app.item("focusedCard.0")
+        let center = detail.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.4, thenDragTo: center.withOffset(CGVector(dx: -30, dy: 0)))
+        XCTAssertTrue(detail.isHittable)
+        center.press(forDuration: 0.4, thenDragTo: center.withOffset(CGVector(dx: -120, dy: 0)))
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        card.tap()
+        XCTAssertTrue(note.isSelected)
+        detail.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+    }
+
     @MainActor func testCancelSwipeThenPlayAndUndo() {
         let app = startGame()
         let card = app.item("card.1")

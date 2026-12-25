@@ -15,6 +15,8 @@ struct FocusedCardView: View {
     let onDismiss: (Card) -> Void
 
     @State var focusCard: Card
+    @GestureState(resetTransaction: Transaction(animation: .spring))
+    private var dragOffset: CGSize?
 
 
     @State private var tips = TipGroup {
@@ -23,15 +25,35 @@ struct FocusedCardView: View {
     }
 
     var body: some View {
+        let fadingOpacityOnDrag = max(
+            0,
+            1 - (abs((dragOffset ?? .zero).width) + abs((dragOffset ?? .zero).height))  / 100
+        )
         HStack {
             notesSelection
                 .padding(.trailing, 8)
                 .popoverTip(tips.currentTip as? CardFocusTip, arrowEdge: .leading)
+                .opacity(fadingOpacityOnDrag)
 
             CardView(card: focusCard)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("focusedCard.\(focusCard.id)")
+                .shadow(radius: dragOffset == nil ? 0 : 12)
+                .scaleEffect(dragOffset == nil ? 1 : 1.05)
+                .offset(dragOffset ?? .zero)
+                .rotation3DEffect(
+                    .degrees(Double((dragOffset?.width ?? 0) / 10)),
+                    axis: (x: 0, y: 1, z: 0)
+                )
+                .rotation3DEffect(
+                    .degrees(-Double((dragOffset?.height ?? 0).clamped(in: -5..<20) / 10)),
+                    axis: (x: 1, y: 0, z: 0)
+                )
+                .animation(.snappy, value: dragOffset != nil)
                 .onTapGesture {
                     onDismiss(focusCard)
                 }
+                .simultaneousGesture(dismissDrag)
                 .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
         }
         .safeAreaInset(edge: .bottom) {
@@ -41,6 +63,7 @@ struct FocusedCardView: View {
                 .background(Color(.Theme.background), in: Capsule())
                 .frame(maxWidth: .infinity, alignment: .center)
                 .animation(.default, value: noteCondition)
+                .opacity(fadingOpacityOnDrag)
         }
         .background {
             Color.clear
@@ -50,6 +73,29 @@ struct FocusedCardView: View {
                     onDismiss(focusCard)
                 }
         }
+    }
+
+    private var dismissDrag: some Gesture {
+        LongPressGesture(minimumDuration: 0.0)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+            .updating($dragOffset) { phase, offset, _ in
+                if case .second(true, let drag) = phase {
+                    if let drag {
+                        offset = CGSize(
+                            width: drag.translation.width.softClamped(in: -200..<20),
+                            height: drag.translation.height.softClamped(in: -20..<50)
+                        )
+                    } else {
+                        offset = .zero
+                    }
+                }
+            }
+            .onEnded { phase in
+                guard case .second(true, let drag?) = phase else { return }
+                if hypot(drag.translation.width, drag.translation.height) >= 60 {
+                    onDismiss(focusCard)
+                }
+            }
     }
 
     @State private var noteModifier: NoteModifier? = nil
