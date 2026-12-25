@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 
 typealias Round = Int
 
@@ -33,23 +34,27 @@ final class GameModel {
     }
 
     private let store: GameHistoryStore?
-    private(set) var gameHistory: GameHistory = [] {
-        didSet {
-            do {
-                try store?.save(gameHistory)
-            } catch {
-                print("Could not save game: \(error)")
-            }
-        }
+    private(set) var gameHistory: GameHistory {
+        didSet { store?.save(gameHistory) }
     }
 
     init(saveURL: URL? = nil) {
-        store = saveURL.map(GameHistoryStore.init(url:))
+        let candidate = saveURL.map(GameHistoryStore.init(url:))
+        let restored: GameHistory
         do {
-            gameHistory = try store?.load() ?? []
+            restored = try candidate?.load() ?? []
+            store = candidate
         } catch {
-            print("Could not load game: \(error)")
+            Logger(subsystem: "HanabiMemory", category: "Saves").error("Could not load game: \(error)")
+            // Never replace an archive from a newer release with an empty game.
+            store = error is GameHistoryStore.StoreError ? nil : candidate
+            restored = []
         }
+        gameHistory = restored
+    }
+
+    func finishPendingSaves() {
+        store?.flush()
     }
 
     private var current: RoundState { gameHistory.last ?? RoundState() }

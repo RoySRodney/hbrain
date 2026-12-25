@@ -22,6 +22,7 @@ struct HanabiMemoryApp: App {
                 .environment(tilt)
         }
         .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .background { gameModel.finishPendingSaves() }
             UIApplication.shared.isIdleTimerDisabled = scenePhase == .active
         }
         .onChange(of: scenePhase == .active && settingsModel.needsMotion, initial: true) { _, enabled in
