@@ -4,12 +4,8 @@ import UIKit
 
 @Observable
 final class TiltObserver {
-    static let shared = TiltObserver()
-
     private let motion = CMMotionManager()
     private(set) var tiltOpacity: CGFloat = 0
-
-    private init() {}
 
     func startDeviceMotion() {
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
@@ -23,6 +19,7 @@ final class TiltObserver {
 
     func stopDeviceMotion() {
         motion.stopDeviceMotionUpdates()
+        tiltOpacity = 0
     }
 
     private func updateOpacity(roll: Double) {

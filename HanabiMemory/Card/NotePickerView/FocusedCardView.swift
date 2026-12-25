@@ -139,7 +139,7 @@ struct FocusedCardView: View {
 
 #Preview(traits: .landscapeRight) {
     @State @Previewable var focusCard = Card(id: 0)
-    @State @Previewable var settingsModel = SettingsModel.shared
+    @State @Previewable var settingsModel = SettingsModel(defaults: nil)
 
     FocusedCardView(
         gameViewNamespace: Namespace().wrappedValue.self,
@@ -150,6 +150,7 @@ struct FocusedCardView: View {
     .background(Color.secondary)
     .tint(.black)
     .environment(settingsModel)
+    .environment(TiltObserver())
     .onAppear {
         settingsModel.tiltSetting = .alwaysVisible
     }

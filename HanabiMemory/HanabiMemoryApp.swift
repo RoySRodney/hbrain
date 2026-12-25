@@ -12,19 +12,23 @@ import TipKit
 struct HanabiMemoryApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var gameModel = GameModel(saveURL: URL.applicationSupportDirectory.appending(path: "game-v1.json"))
-    @State private var settingsModel = SettingsModel.shared
+    @State private var settingsModel = SettingsModel()
+    @State private var tilt = TiltObserver()
 
     var body: some Scene {
         WindowGroup {
             GameView(gameModel: gameModel)
                 .environment(settingsModel)
+                .environment(tilt)
         }
         .onChange(of: scenePhase, initial: true) {
             UIApplication.shared.isIdleTimerDisabled = scenePhase == .active
-            if scenePhase == .active {
-                TiltObserver.shared.startDeviceMotion()
+        }
+        .onChange(of: scenePhase == .active && settingsModel.needsMotion, initial: true) { _, enabled in
+            if enabled {
+                tilt.startDeviceMotion()
             } else {
-                TiltObserver.shared.stopDeviceMotion()
+                tilt.stopDeviceMotion()
             }
         }
     }

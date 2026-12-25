@@ -249,7 +249,8 @@ struct CardView: View {
             ]
         ))
     }
-    .environment(SettingsModel.shared)
+    .environment(SettingsModel(defaults: nil))
+    .environment(TiltObserver())
 }
 
 #Preview(traits: .sizeThatFitsLayout) {
@@ -316,5 +317,6 @@ struct CardView: View {
         }
     }
     .padding()
-    .environment(SettingsModel.shared)
+    .environment(SettingsModel(defaults: nil))
+    .environment(TiltObserver())
 }

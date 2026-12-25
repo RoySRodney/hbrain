@@ -3,7 +3,9 @@ import Observation
 
 @Observable
 final class SettingsModel {
-    static let shared = SettingsModel()
+    var needsMotion: Bool {
+        tiltSetting != .alwaysVisible || chopSetting == .tiltHidden
+    }
 
     enum SuitIconStyle: String {
         case original, fireworks

@@ -97,5 +97,6 @@ struct ImplicitNotePickerView: View {
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.secondary)
-    .environment(SettingsModel.shared)
+    .environment(SettingsModel(defaults: nil))
+    .environment(TiltObserver())
 }

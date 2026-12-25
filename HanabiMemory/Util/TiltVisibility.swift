@@ -6,6 +6,7 @@ struct TiltVisibility: ViewModifier {
     }
 
     @Environment(SettingsModel.self) private var settings
+    @Environment(TiltObserver.self) private var tilt
     private let element: Element
 
     init(_ element: Element) {
@@ -20,14 +21,14 @@ struct TiltVisibility: ViewModifier {
     private var opacity: CGFloat {
         switch element {
         case .notes:
-            settings.tiltSetting == .alwaysVisible ? 1 : TiltObserver.shared.tiltOpacity
+            settings.tiltSetting == .alwaysVisible ? 1 : tilt.tiltOpacity
         case .selection:
-            settings.tiltSetting == .tiltHidesAll ? TiltObserver.shared.tiltOpacity : 1
+            settings.tiltSetting == .tiltHidesAll ? tilt.tiltOpacity : 1
         case .chop:
             switch settings.chopSetting {
             case .enabled: 1
             case .disabled: 0
-            case .tiltHidden: TiltObserver.shared.tiltOpacity
+            case .tiltHidden: tilt.tiltOpacity
             }
         }
     }

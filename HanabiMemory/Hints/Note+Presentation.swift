@@ -82,5 +82,5 @@ extension Note.Suite {
                 }
         }
     }
-    .environment(SettingsModel.shared)
+    .environment(SettingsModel(defaults: nil))
 }

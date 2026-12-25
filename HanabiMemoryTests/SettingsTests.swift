@@ -25,3 +25,14 @@ struct SettingsTests {
         #expect(defaults.bool(forKey: "unrelated"))
     }
 }
+
+extension SettingsTests {
+    @Test func motionIsOnlyNeededForHiddenContent() {
+        let settings = SettingsModel(defaults: nil)
+        #expect(settings.needsMotion)
+        settings.tiltSetting = .alwaysVisible
+        #expect(!settings.needsMotion)
+        settings.chopSetting = .tiltHidden
+        #expect(settings.needsMotion)
+    }
+}

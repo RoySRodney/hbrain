@@ -140,6 +140,6 @@ struct SettingsView: View {
     Color.clear
         .sheet(isPresented: .constant(true)) {
             SettingsView()
-                .environment(SettingsModel.shared)
+                .environment(SettingsModel(defaults: nil))
         }
 }

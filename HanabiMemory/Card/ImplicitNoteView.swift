@@ -189,5 +189,5 @@ private struct AuroraBackground: View, Animatable {
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.secondary)
-    .environment(SettingsModel.shared)
+    .environment(SettingsModel(defaults: nil))
 }
