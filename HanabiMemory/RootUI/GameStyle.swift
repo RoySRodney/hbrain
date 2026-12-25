@@ -5,7 +5,6 @@ enum GameStyle {
     static let cardShape = RoundedRectangle(cornerRadius: 8)
     static let toolbarOpacity = 0.56
     static let transition: Animation = .default
-    static let drag: Animation = .spring
 
     static func selection(opacity: Double) -> some View {
         cardShape.fill(Color(.Theme.primaryButtonBackground).opacity(opacity))
