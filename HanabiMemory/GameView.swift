@@ -23,7 +23,7 @@ struct GameView: View {
     @State private var selectingCardToPlay = false
 
     @State private var isPresentingUndoConfirmation = false
-    @State private var isPresentingNewGameMenu = false
+    @State private var isPresentingNewGameMenu = true
 
     @State private var tips = TipGroup {
         IntroTip()
@@ -69,15 +69,18 @@ struct GameView: View {
                 }
             }
         }
+        .opacity(didStartGame ? 1 : 0)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
                 if focusCard == nil && selectingTip == nil {
-                    Text("Round \(gameModel.currentRound)")
-                        .contentTransition(.numericText())
-                        .animation(.default, value: gameModel.currentRound)
-                    undoButton
-                    showHistoryButton
-                    giveTipButton
+                    if didStartGame {
+                        Text("Round \(gameModel.currentRound)")
+                            .contentTransition(.numericText())
+                            .animation(.default, value: gameModel.currentRound)
+                        undoButton
+                        showHistoryButton
+                        giveTipButton
+                    }
                     settingsButton
                     Spacer()
 
@@ -119,6 +122,10 @@ struct GameView: View {
         .overlay {
             TipView(tips.currentTip as? IntroTip)
         }
+    }
+
+    private var didStartGame: Bool {
+        !gameModel.handCards.isEmpty
     }
 
     // MARK: - Cards
@@ -315,6 +322,8 @@ struct GameView: View {
         }
     }
 
+    @State private var isPresentingEndGameToRestartWithCardCount: Int?
+
     @ViewBuilder private var newGameButton: some View {
         if selectingCardToPlay == false {
             Button("New game") {
@@ -325,15 +334,33 @@ struct GameView: View {
             .padding(.vertical, 6)
             .confirmationDialog(
                 "Start new game?",
-                isPresented: $isPresentingNewGameMenu) {
-                    Button("4 Cards") {
+                isPresented: $isPresentingNewGameMenu
+            ) {
+                Button("4 Cards (4 - 5 players)") {
+                    if didStartGame {
+                        isPresentingEndGameToRestartWithCardCount = 4
+                    } else {
                         withAnimation {
                             gameModel.startGame(handSize: 4)
                         }
                     }
-                    Button("5 Cards") {
+                }
+                Button("5 Cards (2 - 3 players)") {
+                    if didStartGame {
+                        isPresentingEndGameToRestartWithCardCount = 5
+                    } else {
                         withAnimation {
                             gameModel.startGame(handSize: 5)
+                        }
+                    }
+                }
+            }
+            .confirmationDialog(
+                "You current game will end and can't be recovered.",
+                item: $isPresentingEndGameToRestartWithCardCount) { cardCount in
+                    Button("You current game will end and can't be recovered.", role: .destructive) {
+                        withAnimation {
+                            gameModel.startGame(handSize: cardCount)
                         }
                     }
                 }
@@ -341,13 +368,13 @@ struct GameView: View {
     }
 }
 
-#Preview(traits: .landscapeLeft) {
-    @State @Previewable var gameModel = GameModel()
-
-    GameView(
-        gameModel: gameModel
-    )
-    .onAppear {
-        gameModel.startGame(handSize: 5)
-    }
-}
+//#Preview(traits: .landscapeLeft) {
+//    @State @Previewable var gameModel = GameModel()
+//
+//    GameView(
+//        gameModel: gameModel
+//    )
+//    .onAppear {
+//        gameModel.startGame(handSize: 5)
+//    }
+//}
