@@ -55,14 +55,18 @@ struct GameHandView: View {
                                     gameModel.playCard(id: card.id)
                                 },
                                 inspect: { showing in
-                                    if showing { inspected = card }
-                                    else if inspected?.id == card.id { inspected = nil }
+                                    inspected = showing ? card : nil
+                                },
+                                moveInspection: { point in
+                                    guard let next = cards.first(where: { cardFrames[$0.id]?.contains(point) == true }),
+                                          next.id != inspected?.id else { return }
+                                    inspected = next
                                 }
                             ))
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("card.\(card.id)")
                             .accessibilityLabel("Card \(card.id + 1)")
-                            .accessibilityHint("Hold to see possible identities")
+                            .accessibilityHint("Hold to see possible identities, then slide across the hand.")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction {
                                 guard interaction.isIdle, !expanded else { return }
@@ -74,7 +78,7 @@ struct GameHandView: View {
                                 GameStyle.selection(opacity: 0.16)
                                     .overlay(GameStyle.cardShape.strokeBorder(.tint, lineWidth: 3))
                                     .shadow(color: Color(.Theme.primaryButtonBackground).opacity(0.65), radius: 6)
-                                    .opacity(targeted ? 1 : 0)
+                                    .opacity(targeted || inspected?.id == card.id ? 1 : 0)
                                     .animation(.easeOut(duration: 0.12), value: targeted)
                                     .allowsHitTesting(false)
                             }
@@ -109,8 +113,10 @@ struct GameHandView: View {
             }
         }
         .overlay {
-            if let inspected {
-                PossibilityView(card: inspected)
+            if let inspected, let index = cards.firstIndex(where: { $0.id == inspected.id }) {
+                PossibilityView(card: inspected, position: index + 1)
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, alignment: index < cards.count / 2 ? .trailing : .leading)
                     .allowsHitTesting(false)
             }
         }

@@ -16,17 +16,21 @@ struct SwipeableViewModifier: ViewModifier {
     let triggerOnPress: () -> Void
     let removeViewOnSwipeUp: () -> Void
     var inspect: (Bool) -> Void = { _ in }
+    var moveInspection: (CGPoint) -> Void = { _ in }
 
     func body(content: Content) -> some View {
         content
-            .shadow(radius: pressing ? 12 : 0)
-            .scaleEffect(pressing ? 1.05 : 1)
+            .shadow(radius: pressing && !inspecting ? 12 : 0)
+            .scaleEffect(pressing && !inspecting ? 1.05 : 1)
             .offset(dragOffset)
             .animation(.spring, value: pressing)
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
                 .updating($pressing) { _, down, _ in down = true }
                 .onChanged { value in
-                    guard !inspecting else { return }
+                    if inspecting {
+                        moveInspection(value.location)
+                        return
+                    }
                     let delta = value.translation
                     if hypot(delta.width, delta.height) > 12 { moved = true }
                     if moved {
@@ -45,7 +49,7 @@ struct SwipeableViewModifier: ViewModifier {
                 })
             .task(id: pressing && !moved) {
                 guard pressing, !moved else { return }
-                do { try await Task.sleep(for: .milliseconds(420)) } catch { return }
+                do { try await Task.sleep(for: .milliseconds(160)) } catch { return }
                 guard !Task.isCancelled, pressing, !moved else { return }
                 inspecting = true
                 inspect(true)

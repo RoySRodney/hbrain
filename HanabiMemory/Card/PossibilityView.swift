@@ -3,6 +3,7 @@ import SwiftUI
 struct PossibilityView: View {
     @Environment(SettingsModel.self) private var settings
     let card: Card
+    let position: Int
 
     var body: some View {
         let knowledge = CardKnowledge(notes: card.notes)
@@ -10,6 +11,9 @@ struct PossibilityView: View {
         let possible = knowledge.possibleSuits(using: settings.gameRules)
         let count = possible.count * knowledge.ranks.count
         VStack(spacing: 5) {
+            Text("Card \(position)")
+                .font(.caption.bold())
+                .foregroundStyle(Color(.Theme.secondaryText))
             Text(count == 1 ? "1 possible identity" : "\(count) possible identities")
                 .font(.subheadline.bold())
             Grid(horizontalSpacing: 12, verticalSpacing: 2) {
