@@ -20,11 +20,12 @@ struct CardChopContentView: View {
     let card: Card
     let isDisabled: Bool
     let tips: TipGroup?
+    let previewChop: Bool?
 
 
     var body: some View {
         Group {
-            if interactor.isChop(card: card) {
+            if previewChop ?? interactor.isChop(card: card) {
                 Menu("Chop") {
                     Button("Chop Move") {
                         interactor.setChopMove(for: card, value: true)

@@ -6,7 +6,7 @@ struct GameToolbar: View {
     let gameModel: GameModel
     let giveHintTip: GiveHintTip?
 
-    @State private var isPresentingUndoConfirmation = false
+    @Binding var isPresentingUndoConfirmation: Bool
     @Binding var isPresentingNewGameMenu: Bool
     @State private var isPresentingSettings = false
     @State private var restartHandSize: Int?
@@ -16,7 +16,7 @@ struct GameToolbar: View {
     var body: some View {
         HStack {
             if didStartGame {
-                Text("Round \(gameModel.currentRound)")
+                Text(isPresentingUndoConfirmation ? "Undo preview" : "Round \(gameModel.currentRound)")
                     .contentTransition(.numericText())
                     .animation(.default, value: gameModel.currentRound)
                 undoButton
@@ -46,6 +46,10 @@ struct GameToolbar: View {
                     }
                 }
                 .accessibilityIdentifier("confirmUndo")
+            } message: {
+                if let previous = gameModel.gameHistory.dropLast().last {
+                    Text("Previewing your hand after undo · Round \(previous.currentRound)")
+                }
             }
         }
     }

@@ -11,10 +11,12 @@ struct GameHandView: View {
     let drag: HintDrag?
     let cardFrames: [Card.ID: CGRect]
     let expanded: Bool
+    let undoPreview: GameModel.RoundState?
     @State private var inspected: Card?
 
     var body: some View {
-        let hand = interaction.selection.map { selection in
+        let previewHand = undoPreview.map { state in state.handCardIDs.map { state.cards[$0] } }
+        let hand = previewHand ?? interaction.selection.map { selection in
             gameModel.previewHint(selection.hint, cardIDs: selection.selected,
                                   touchCards: selection.marksCards, addNegativeHints: selection.addNegativeHints)
         } ?? gameModel.hand
@@ -32,7 +34,7 @@ struct GameHandView: View {
                 let targeted = recipients.contains(card.id)
                 let departing = interaction.departingCardID == card.id
                 VStack(spacing: 5) {
-                    optionalCardChopContent(card: card)
+                    optionalCardChopContent(card: card, previewHand: previewHand)
                         .opacity(drag == nil && !departing ? 1 : 0)
                         .animation(.easeOut(duration: 0.15), value: drag != nil)
                     optionalCardStartingHandContent(card: card)
@@ -175,7 +177,7 @@ struct GameHandView: View {
         }
     }
 
-    @ViewBuilder private func optionalCardChopContent(card: Card) -> some View {
+    @ViewBuilder private func optionalCardChopContent(card: Card, previewHand: [Card]?) -> some View {
         if settingsModel.chopSetting.isEnabled {
             ZStack {
                 Color.clear
@@ -184,7 +186,10 @@ struct GameHandView: View {
                     interactor: gameModel,
                     card: card,
                     isDisabled: !interaction.isIdle,
-                    tips: expanded || drag != nil || !interaction.isIdle ? nil : tips
+                    tips: expanded || drag != nil || !interaction.isIdle || previewHand != nil ? nil : tips,
+                    previewChop: previewHand.map { hand in
+                        hand.first { !$0.isChopMoved && !$0.isActive }?.id == card.id
+                    }
                 )
             }
             .frame(height: 18)

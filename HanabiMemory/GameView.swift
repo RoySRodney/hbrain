@@ -36,6 +36,7 @@ struct GameView: View {
     @State private var drag: HintDrag?
     @Namespace private var cardNamespace
     @State private var expanded = false
+    @State private var previewingUndo = false
     // The toolbar is recreated after each interaction. Only prompt on initial launch.
     @State private var showingNewGameMenu = true
     @State private var interaction: GameInteraction = .idle
@@ -56,8 +57,9 @@ struct GameView: View {
     var body: some View {
         ZStack {
             GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
-                         tips: tips, drag: drag, cardFrames: cardFrames, expanded: expanded)
-                .allowsHitTesting(!expanded)
+                         tips: tips, drag: drag, cardFrames: cardFrames, expanded: expanded,
+                         undoPreview: previewingUndo ? gameModel.gameHistory.dropLast().last : nil)
+                .allowsHitTesting(!expanded && !previewingUndo)
                 .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
 
             if case .editing(let card, let editId) = interaction {
@@ -215,6 +217,7 @@ struct GameView: View {
             if interaction.isIdle {
                 GameToolbar(gameModel: gameModel,
                             giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil,
+                            isPresentingUndoConfirmation: $previewingUndo,
                             isPresentingNewGameMenu: $showingNewGameMenu)
                 if !gameModel.handCardIDs.isEmpty {
                     Button("Expand hand", systemImage: "arrow.up.left.and.arrow.down.right") {
