@@ -15,7 +15,13 @@ func getAllTips() -> [any Tip] {
     [
         IntroTip(),
         PlayACardTip(),
+        ReceiveHintTip(),
+        QuickHintTip(),
+        GiveHintTip(),
+        ExpandHandTip(),
         ChopTip(),
+        MarkCardsTip(),
+        HistoryNavigationTip(),
         CardFocusTip(),
         ExitCardFocusTip()
     ]
@@ -44,7 +50,7 @@ The app is not affiliated with anyone at all. Just me :)
 
 struct PlayACardTip: Tip {
     var title: Text {
-        Text("Play a card using the button or by swiping a card away.")
+        Text("Tap Play Card, then choose a card. You can also swipe a card up to play it.")
     }
     var options: [any TipOption] {
         MaxDisplayCount(1)
@@ -53,7 +59,7 @@ struct PlayACardTip: Tip {
 
 struct ChopTip: Tip {
     var title: Text {
-        Text("H-Group convention: The Chop marked automatically according to your hand state. You can tap on the text to perform a Chop Move.")
+        Text("The app marks your chop automatically. Tap the label to record a Chop Move. You can disable or hide chop on tilt in settings.")
     }
     var options: [any TipOption] {
         MaxDisplayCount(1)
@@ -75,9 +81,57 @@ struct CardFocusTip: Tip {
 
 struct ExitCardFocusTip: Tip {
     var title: Text {
-        Text("Close this view using this button or by simply tapping the background or card.")
+        Text("Tap the card or background to close the editor. You can also swipe the card away.")
     }
     var options: [any TipOption] {
         MaxDisplayCount(1)
     }
+}
+
+struct ReceiveHintTip: Tip {
+    var title: Text { Text("Record a hint you received") }
+    var message: Text? {
+        Text("Tap a suit or rank, then tap each matching card. Press the checkmark to confirm, or tap the same hint again to cancel.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct GiveHintTip: Tip {
+    var title: Text { Text("Keep History in sync") }
+    var message: Text? {
+        Text("When you give another player a hint, don't forget to tap Give hint to end your turn. This will help keep your history accurate.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct QuickHintTip: Tip {
+    var title: Text { Text("Drag a hint onto a card") }
+    var message: Text? {
+        Text("Drag a rank or suit to apply it immediately. Required matches are included. If no cards match, drop on “No cards” in the bottom bar.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct ExpandHandTip: Tip {
+    var title: Text { Text("Get a closer look") }
+    var message: Text? {
+        Text("Expand your hand to hide the controls. Tap anywhere to bring them back. Cards are view-only while expanded.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct MarkCardsTip: Tip {
+    var title: Text { Text("Record a hint without marking cards") }
+    var message: Text? {
+        Text("Turn this off to keep the hint in your notes without marking matching cards as touched.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct HistoryNavigationTip: Tip {
+    var title: Text { Text("Swipe through your hand’s history") }
+    var message: Text? {
+        Text("Swipe left or right across the cards to step through moves. Swipe down to return to the game.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
 }

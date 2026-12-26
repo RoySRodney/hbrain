@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct HistoryRound {
     let number: Int
@@ -155,6 +156,7 @@ struct HistoryView: View {
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .padding(.horizontal, 14).padding(.vertical, 4)
                 .background(Color(.Theme.background).opacity(0.8), in: Capsule())
+            .popoverTip(HistoryNavigationTip(), arrowEdge: .bottom)
             strip(count: round.steps.count, selection: step, isRound: false) { index in
                 round.detail(at: index, newestFirst: newestFirst).title
             } select: { step = $0 }

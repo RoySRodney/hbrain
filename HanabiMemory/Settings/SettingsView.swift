@@ -107,9 +107,10 @@ struct SettingsView: View {
         }
         .confirmationDialog(
             "Restart app tutorial?",
-            isPresented: $isPresentingResetTipsDialog
+            isPresented: $isPresentingResetTipsDialog,
+            titleVisibility: .visible,
         ) {
-            Button("Confirm", role: .confirm) {
+            Button("OK", role: .confirm) {
                 Task { @MainActor in
                     let tips = getAllTips()
                     for tip in tips {

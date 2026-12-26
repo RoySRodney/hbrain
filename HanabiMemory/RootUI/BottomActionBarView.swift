@@ -109,6 +109,16 @@ struct BottomActionBarView: View {
             .disabled(interaction.isPlaying)
             .opacity(interaction.isPlaying ? 0 : 1)
             .accessibilityHidden(interaction.isPlaying)
+            .popoverTip(
+                hint == .suit(.green) && interaction.isIdle && drag == nil && !game.handCardIDs.isEmpty
+                    ? tips.currentTip as? ReceiveHintTip : nil,
+                arrowEdge: .bottom
+            )
+            .popoverTip(
+                hint == .rank(.one) && interaction.isIdle && drag == nil && !game.handCardIDs.isEmpty
+                    ? tips.currentTip as? QuickHintTip : nil,
+                arrowEdge: .bottom
+            )
         }
     }
 
@@ -194,7 +204,7 @@ struct BottomActionBarView: View {
             }
             .toggleStyle(.button)
             .accessibilityLabel("Play Card")
-            .popoverTip(tips.currentTip as? PlayACardTip)
+            .popoverTip(interaction.isIdle && drag == nil ? tips.currentTip as? PlayACardTip : nil)
         }
     }
 }

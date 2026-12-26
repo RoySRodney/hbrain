@@ -39,7 +39,11 @@ struct GameView: View {
     @State private var interaction: GameInteraction = .idle
     @State private var tips = TipGroup {
         IntroTip()
+        ReceiveHintTip()
+        QuickHintTip()
         PlayACardTip()
+        GiveHintTip()
+        ExpandHandTip()
         ChopTip()
     }
 
@@ -203,7 +207,7 @@ struct GameView: View {
     private var topBar: some View {
         HStack {
             if interaction.isIdle {
-                GameToolbar(gameModel: gameModel)
+                GameToolbar(gameModel: gameModel, giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil)
                 if !gameModel.handCardIDs.isEmpty {
                     Button("Expand hand", systemImage: "arrow.up.left.and.arrow.down.right") {
                         guard interaction.isIdle, drag == nil else { return }
@@ -212,6 +216,7 @@ struct GameView: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
                     .disabled(drag != nil)
+                    .popoverTip(drag == nil ? tips.currentTip as? ExpandHandTip : nil)
                 }
             } else {
                 if let selection = interaction.selection {
@@ -221,6 +226,7 @@ struct GameView: View {
                         isOn: $draft.marksCards
                     )
                     .fixedSize()
+                    .popoverTip(MarkCardsTip(), arrowEdge: .top)
                     .padding([.top, .leading])
                 }
                 Spacer()

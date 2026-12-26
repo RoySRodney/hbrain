@@ -1,16 +1,19 @@
 import SwiftUI
+import TipKit
 
 struct GameToolbar: View {
     @State private var showsHistory = false
     let gameModel: GameModel
+    let giveHintTip: GiveHintTip?
 
     @State private var isPresentingUndoConfirmation = false
     @State private var isPresentingNewGameMenu: Bool
     @State private var isPresentingSettings = false
     @State private var restartHandSize: Int?
 
-    init(gameModel: GameModel) {
+    init(gameModel: GameModel, giveHintTip: GiveHintTip?) {
         self.gameModel = gameModel
+        self.giveHintTip = giveHintTip
         _isPresentingNewGameMenu = State(initialValue: gameModel.handCardIDs.isEmpty)
     }
 
@@ -73,6 +76,7 @@ struct GameToolbar: View {
         Button("Give hint") {
             gameModel.giveHint()
         }
+        .popoverTip(giveHintTip, arrowEdge: .top)
     }
 
     private var newGameButton: some View {

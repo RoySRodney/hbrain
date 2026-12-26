@@ -172,7 +172,7 @@ struct GameHandView: View {
                     interactor: gameModel,
                     card: card,
                     isDisabled: !interaction.isIdle,
-                    tips: expanded ? nil : tips
+                    tips: expanded || drag != nil || !interaction.isIdle ? nil : tips
                 )
             }
             .frame(height: 18)
