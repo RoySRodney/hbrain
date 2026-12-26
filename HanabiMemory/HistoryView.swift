@@ -92,6 +92,28 @@ struct HistoryView: View {
         .background {
             Image(.Theme.festivalSky).resizable().scaledToFill().ignoresSafeArea()
         }
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 16).onEnded { drag in
+                let delta = drag.translation
+                if delta.height > 60, delta.height > abs(delta.width) * 1.3 {
+                    dismiss()
+                }
+            }
+        )
+    }
+
+    private func moveStep(by direction: Int) {
+        let next = step + direction
+        let adjacent = selectedRound + direction
+        withAnimation(GameStyle.transition) {
+            if rounds[selectedRound].steps.indices.contains(next) {
+                step = next
+            } else if rounds.indices.contains(adjacent) {
+                selectedRound = adjacent
+                step = direction > 0 ? 0 : rounds[adjacent].steps.count - 1
+            }
+        }
     }
 
     private func review(_ round: HistoryRound) -> some View {
@@ -119,6 +141,15 @@ struct HistoryView: View {
             }
             .padding(9)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 16).onEnded { drag in
+                    let delta = drag.translation
+                    guard abs(delta.width) > 40,
+                          abs(delta.width) > abs(delta.height) * 1.3 else { return }
+                    moveStep(by: delta.width < 0 ? 1 : -1)
+                }
+            )
             Text(detail.summary)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.75)
