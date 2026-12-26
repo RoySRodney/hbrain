@@ -14,26 +14,24 @@ struct GameView: View {
     }
 
     var body: some View {
-        HStack(alignment: .bottom) {
-            ZStack {
-                GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace, tips: tips)
+        ZStack {
+            GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace, tips: tips)
 
-                if case .editing(let card) = interaction {
-                    FocusedCardView(
-                        gameViewNamespace: cardNamespace,
-                        onDismiss: { edited in
-                            guard case .editing(let current) = interaction, current.id == edited.id else { return }
-                            withAnimation(GameStyle.transition) {
-                                gameModel.updateCard(card: edited)
-                                interaction = .idle
-                            }
-                        },
-                        focusCard: card
-                    )
-                    // A new card needs its own draft even while the previous editor is animating out.
-                    .id(card.id)
-                    .padding(.vertical)
-                }
+            if case .editing(let card, let editId) = interaction {
+                FocusedCardView(
+                    gameViewNamespace: cardNamespace,
+                    onDismiss: { edited in
+                        guard case .editing(let current, _) = interaction, current.id == edited.id else { return }
+                        withAnimation(GameStyle.transition) {
+                            gameModel.updateCard(card: edited)
+                            interaction = .idle
+                        }
+                    },
+                    focusCard: card
+                )
+                // A new card needs its own draft even while the previous editor is animating out.
+                .id(editId)
+                .padding(.vertical)
             }
         }
         .padding(.horizontal)

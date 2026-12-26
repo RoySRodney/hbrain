@@ -15,6 +15,7 @@ struct FocusedCardView: View {
     let onDismiss: (Card) -> Void
 
     @State var focusCard: Card
+    @State private var isDismissing = false
     @GestureState(resetTransaction: Transaction(animation: .spring))
     private var dragOffset: CGSize?
 
@@ -25,7 +26,7 @@ struct FocusedCardView: View {
     }
 
     var body: some View {
-        let fadingOpacityOnDrag = max(
+        let fadingOpacityOnDrag = isDismissing ? 0 : max(
             0,
             1 - (abs((dragOffset ?? .zero).width) + abs((dragOffset ?? .zero).height))  / 100
         )
@@ -39,7 +40,8 @@ struct FocusedCardView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("focusedCard.\(focusCard.id)")
                 .shadow(radius: dragOffset == nil ? 0 : 12)
-                .scaleEffect(dragOffset == nil ? 1 : 1.05)
+                .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
+                .scaleEffect(dragOffset == nil ? 1 : 0.9)
                 .offset(dragOffset ?? .zero)
                 .rotation3DEffect(
                     .degrees(Double((dragOffset?.width ?? 0) / 10)),
@@ -54,7 +56,6 @@ struct FocusedCardView: View {
                     onDismiss(focusCard)
                 }
                 .simultaneousGesture(dismissDrag)
-                .matchedGeometryEffect(id: focusCard.id, in: gameViewNamespace)
         }
         .safeAreaInset(edge: .bottom) {
             toolbar
@@ -93,6 +94,7 @@ struct FocusedCardView: View {
             .onEnded { phase in
                 guard case .second(true, let drag?) = phase else { return }
                 if hypot(drag.translation.width, drag.translation.height) >= 60 {
+                    isDismissing = true
                     onDismiss(focusCard)
                 }
             }
@@ -154,7 +156,7 @@ struct FocusedCardView: View {
 
             Picker("", selection: $noteModifier) {
                 Text(NoteModifier.negation.label)
-                        .tag(NoteModifier.negation)
+                    .tag(NoteModifier.negation)
 
                 Text("Simple")
                     .tag(NoteModifier?.none)

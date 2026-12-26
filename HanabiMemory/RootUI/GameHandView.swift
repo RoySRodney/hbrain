@@ -16,35 +16,42 @@ struct GameHandView: View {
             gameModel.hand
         }
 
-        ForEach(cards) { card in
-            VStack(spacing: 5) {
-                optionalCardChopContent(card: card)
-                optionalCardStartingHandContent(card: card)
+        HStack(alignment: .bottom) {
+            ForEach(cards) { card in
+                VStack(spacing: 5) {
+                    optionalCardChopContent(card: card)
+                    optionalCardStartingHandContent(card: card)
 
-                CardView(card: card)
-                    .modifier(SwipeableViewModifier(
-                        triggerOnPress: {
-                            guard interaction.isIdle else { return }
-                            interaction = .editing(card)
-                        },
-                        removeViewOnSwipeUp: {
-                            guard interaction.isIdle else { return }
-                            gameModel.playCard(id: card.id)
-                        }
-                    ))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("card.\(card.id)")
-                    .accessibilityLabel("Card \(card.id + 1)")
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction {
-                        guard interaction.isIdle else { return }
-                        interaction = .editing(card)
+                    if case .editing(let focused, _) = interaction, focused.id == card.id {
+                        // Reserve the slot without registering a second matched geometry source.
+                        CardView(card: card).hidden()
+                    } else {
+                        CardView(card: card)
+                            .modifier(SwipeableViewModifier(
+                                triggerOnPress: {
+                                    guard interaction.isIdle else { return }
+                                    interaction = .editing(card, UUID())
+                                },
+                                removeViewOnSwipeUp: {
+                                    guard interaction.isIdle else { return }
+                                    gameModel.playCard(id: card.id)
+                                }
+                            ))
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("card.\(card.id)")
+                            .accessibilityLabel("Card \(card.id + 1)")
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction {
+                                guard interaction.isIdle else { return }
+                                interaction = .editing(card, UUID())
+                            }
+                            .accessibilityHidden(!interaction.isIdle)
+                            .allowsHitTesting(interaction.isIdle)
+                            .overlay { selectionOverlay(for: card) }
+                            .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
+                            .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
                     }
-                    .accessibilityHidden(!interaction.isIdle)
-                    .allowsHitTesting(interaction.isIdle)
-                    .overlay { selectionOverlay(for: card) }
-                    .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
-                    .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+                }
             }
         }
     }

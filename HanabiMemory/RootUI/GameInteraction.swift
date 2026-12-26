@@ -1,9 +1,11 @@
 import Observation
+import Foundation
 
 enum GameInteraction {
     case idle
     case playing
-    case editing(Card)
+    /// UUID to create new view for each edit
+    case editing(Card, UUID)
     case hinting(HintSelection)
 
     var isIdle: Bool {
