@@ -10,6 +10,7 @@ struct GameHandView: View {
     let tips: TipGroup
     let drag: HintDrag?
     let cardFrames: [Card.ID: CGRect]
+    let expanded: Bool
 
     var body: some View {
         let cards: [Card] = switch settingsModel.cardOrderSetting {
@@ -44,11 +45,11 @@ struct GameHandView: View {
                         RevealingCard(card: card)
                             .modifier(SwipeableViewModifier(
                                 triggerOnPress: {
-                                    guard interaction.isIdle else { return }
+                                    guard interaction.isIdle, !expanded else { return }
                                     interaction = .editing(card, UUID())
                                 },
                                 removeViewOnSwipeUp: {
-                                    guard interaction.isIdle else { return }
+                                    guard interaction.isIdle, !expanded else { return }
                                     gameModel.playCard(id: card.id)
                                 }
                             ))
@@ -57,7 +58,7 @@ struct GameHandView: View {
                             .accessibilityLabel("Card \(card.id + 1)")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction {
-                                guard interaction.isIdle else { return }
+                                guard interaction.isIdle, !expanded else { return }
                                 interaction = .editing(card, UUID())
                             }
                             .accessibilityHidden(!interaction.isIdle)
@@ -171,7 +172,7 @@ struct GameHandView: View {
                     interactor: gameModel,
                     card: card,
                     isDisabled: !interaction.isIdle,
-                    tips: tips
+                    tips: expanded ? nil : tips
                 )
             }
             .frame(height: 18)

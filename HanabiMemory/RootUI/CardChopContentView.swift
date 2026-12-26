@@ -19,7 +19,7 @@ struct CardChopContentView: View {
     let interactor: any ChopInteractor
     let card: Card
     let isDisabled: Bool
-    let tips: TipGroup
+    let tips: TipGroup?
 
 
     var body: some View {
@@ -45,7 +45,7 @@ struct CardChopContentView: View {
         .padding(.vertical, 2)
         .background(Color(.Theme.background), in: Capsule())
         .disabled(isDisabled)
-        .popoverTip(tips.currentTip as? ChopTip)
+        .popoverTip(tips?.currentTip as? ChopTip)
         .modifier(TiltVisibility(.chop))
     }
 }

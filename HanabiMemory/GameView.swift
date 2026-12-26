@@ -35,6 +35,7 @@ struct GameView: View {
     @State private var noCardsFrame: CGRect = .zero
     @State private var drag: HintDrag?
     @Namespace private var cardNamespace
+    @State private var expanded = false
     @State private var interaction: GameInteraction = .idle
     @State private var tips = TipGroup {
         IntroTip()
@@ -45,7 +46,8 @@ struct GameView: View {
     var body: some View {
         ZStack {
             GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
-                         tips: tips, drag: drag, cardFrames: cardFrames)
+                         tips: tips, drag: drag, cardFrames: cardFrames, expanded: expanded)
+                .allowsHitTesting(!expanded)
                 .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
 
             if case .editing(let card, let editId) = interaction {
@@ -66,44 +68,49 @@ struct GameView: View {
             }
         }
         .padding(.horizontal)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .center : .bottom)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !expanded { bottomBar.transition(.opacity) }
+        }
         .opacity(gameModel.handCardIDs.isEmpty ? 0 : 1)
         .safeAreaInset(edge: .top, spacing: 0) {
-            topBar
-                .opacity(drag == nil ? 1 : 0)
-                .overlay {
-                    if let drag {
-                        HStack(spacing: 10) {
-                            HintSymbol(hint: drag.selection.hint)
-                                .background(.background, in: Circle())
-                                .accessibilityLabel(drag.selection.hint.description)
-                            Divider().frame(height: 16)
-                            if drag.destination == .noCards {
-                                Text("Release to hint no cards")
-                            } else if let target = drag.target {
-                                let count = drag.selection.quickHintCards(for: target).count
-                                Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
-                            } else {
-                                if drag.selection.allowed.isEmpty {
-                                    Text("Drop on “No cards”")
-                                } else if drag.selection.required.isEmpty {
-                                    Text("Drop on a card or “No cards”")
+            if !expanded {
+                topBar
+                    .opacity(drag == nil ? 1 : 0)
+                    .overlay {
+                        if let drag {
+                            HStack(spacing: 10) {
+                                HintSymbol(hint: drag.selection.hint)
+                                    .background(.background, in: Circle())
+                                    .accessibilityLabel(drag.selection.hint.description)
+                                Divider().frame(height: 16)
+                                if drag.destination == .noCards {
+                                    Text("Release to hint no cards")
+                                } else if let target = drag.target {
+                                    let count = drag.selection.quickHintCards(for: target).count
+                                    Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
                                 } else {
-                                    Text("Drop on a card")
+                                    if drag.selection.allowed.isEmpty {
+                                        Text("Drop on “No cards”")
+                                    } else if drag.selection.required.isEmpty {
+                                        Text("Drop on a card or “No cards”")
+                                    } else {
+                                        Text("Drop on a card")
+                                    }
                                 }
                             }
+                            .font(.subheadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(.regularMaterial, in: Capsule())
+                            .allowsHitTesting(false)
                         }
-                        .font(.subheadline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(.regularMaterial, in: Capsule())
-                        .allowsHitTesting(false)
                     }
-                }
-                .animation(.easeOut(duration: 0.15), value: drag != nil)
+                    .animation(.easeOut(duration: 0.15), value: drag != nil)
+                    .transition(.opacity)
+            }
         }
         .overlay {
             if let drag {
@@ -163,7 +170,20 @@ struct GameView: View {
         .tint(Color(.Theme.primaryButtonBackground))
         .animation(.default, value: interaction.selection?.hint)
         .environment(gameModel)
-        .overlay { TipView(tips.currentTip as? IntroTip) }
+        .overlay {
+            if expanded {
+                Button { expanded = false } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .ignoresSafeArea()
+                .accessibilityLabel("Show controls")
+                .accessibilityAction(.escape) { expanded = false }
+            } else {
+                TipView(tips.currentTip as? IntroTip)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: expanded)
     }
 
     private func noCardsTarget(active: Bool) -> some View {
@@ -184,6 +204,15 @@ struct GameView: View {
         HStack {
             if interaction.isIdle {
                 GameToolbar(gameModel: gameModel)
+                if !gameModel.handCardIDs.isEmpty {
+                    Button("Expand hand", systemImage: "arrow.up.left.and.arrow.down.right") {
+                        guard interaction.isIdle, drag == nil else { return }
+                        expanded = true
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.bordered)
+                    .disabled(drag != nil)
+                }
             } else {
                 if let selection = interaction.selection {
                     @Bindable var draft = selection
