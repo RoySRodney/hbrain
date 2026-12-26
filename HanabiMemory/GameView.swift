@@ -22,7 +22,7 @@ struct GameView: View {
     @State private var drop: HintDrop?
     @State private var dropCount = 0
     @State private var cardFrames: [Card.ID: CGRect] = [:]
-    @GestureState private var drag: HintDrag?
+    @State private var drag: HintDrag?
     @Namespace private var cardNamespace
     @State private var interaction: GameInteraction = .idle
     @State private var tips = TipGroup {
@@ -141,6 +141,7 @@ struct GameView: View {
         }
         .foregroundStyle(Color(.Theme.primaryText))
         .tint(Color(.Theme.primaryButtonBackground))
+        .animation(.default, value: interaction.selection?.hint)
         .environment(gameModel)
         .overlay { TipView(tips.currentTip as? IntroTip) }
     }
@@ -170,7 +171,7 @@ struct GameView: View {
             EmptyView()
         } else {
             BottomActionBarView(interaction: $interaction, tips: tips,
-                                cardFrames: cardFrames, dragState: $drag) { hint, point, id in
+                                cardFrames: cardFrames, drag: $drag) { hint, point, id in
                 dropCount += 1
                 guard !reduceMotion, let frame = cardFrames[id] else { return }
                 drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))

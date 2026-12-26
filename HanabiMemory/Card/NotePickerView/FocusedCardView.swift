@@ -123,7 +123,7 @@ struct FocusedCardView: View {
             .frame(maxWidth: .infinity)
         }
         .padding(8)
-        .background(Color(.Theme.background).opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color(.Theme.background), in: RoundedRectangle(cornerRadius: 16))
     }
 
     @State private var isPresentingRemoveAllConfirmationDialog = false

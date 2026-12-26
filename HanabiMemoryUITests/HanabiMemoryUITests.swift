@@ -78,11 +78,58 @@ final class HanabiMemoryUITests: XCTestCase {
     @MainActor func testQuickHintByDragging() {
         let app = startGame()
         let hint = app.item("hint.Rank hint: two")
-        hint.press(forDuration: 0.35, thenDragTo: app.item("card.2"))
+        hint.press(forDuration: 0.4)
+        XCTAssertFalse(app.item("select.0").exists)
+        XCTAssertFalse(app.buttons["Undo"].exists)
+
+        hint.press(forDuration: 0.22, thenDragTo: app.item("card.2"))
         XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 3))
         hint.tap()
         XCTAssertTrue(app.item("select.2").isSelected)
         XCTAssertFalse(app.item("select.0").isEnabled)
+    }
+
+    @MainActor func testImmediateHintCancellation() {
+        let app = startGame()
+        app.item("hint.Rank hint: two").doubleTap()
+        XCTAssertTrue(app.item("hint.Rank hint: five").waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Confirm hint"].exists)
+        XCTAssertFalse(app.buttons["Undo"].exists)
+    }
+
+    @MainActor func testHintCountAndBackgroundCancellation() {
+        let app = startGame()
+        let hint = app.item("hint.Rank hint: two")
+        let initialX = hint.frame.midX
+        hint.tap()
+        let confirm = app.buttons["Confirm hint"]
+        XCTAssertGreaterThan(hint.frame.midX, initialX)
+        XCTAssertEqual(confirm.frame.midX, app.frame.midX, accuracy: 3)
+        XCTAssertEqual(confirm.label, "Hint no cards")
+        app.item("select.0").tap()
+        XCTAssertEqual(confirm.label, "Hint 1 card")
+        app.item("select.1").tap()
+        XCTAssertEqual(confirm.label, "Hint 2 cards")
+
+        let gap = (hint.frame.minX - confirm.frame.maxX) / 2
+        XCTAssertGreaterThan(gap, 0)
+        confirm.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+            .withOffset(CGVector(dx: gap, dy: 0)).tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Undo"].exists)
+    }
+
+    @MainActor func testDoubleConfirmationRecordsOnlyOneHint() {
+        let app = startGame()
+        app.item("hint.Rank hint: two").tap()
+        app.item("select.0").tap()
+        app.buttons["Confirm hint"].doubleTap()
+        XCTAssertFalse(app.buttons["Confirm hint"].exists)
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        undo.tap()
+        app.item("confirmUndo").tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 3))
     }
 
     @MainActor func testCancelAndConfirmHint() {
