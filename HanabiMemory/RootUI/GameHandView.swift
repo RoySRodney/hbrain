@@ -14,12 +14,11 @@ struct GameHandView: View {
     @State private var inspected: Card?
 
     var body: some View {
-        let cards: [Card] = switch settingsModel.cardOrderSetting {
-        case .chopRight:
-            gameModel.hand.reversed()
-        case .chopLeft:
-            gameModel.hand
-        }
+        let hand = interaction.selection.map { selection in
+            gameModel.previewHint(selection.hint, cardIDs: selection.selected,
+                                  touchCards: selection.marksCards, addNegativeHints: selection.addNegativeHints)
+        } ?? gameModel.hand
+        let cards = settingsModel.cardOrderSetting == .chopRight ? Array(hand.reversed()) : hand
 
         let eligible = cards.filter { drag?.selection.allowed.contains($0.id) == true }.map(\.id)
 
@@ -136,12 +135,12 @@ struct GameHandView: View {
             Button {
                 selection.toggle(card.id)
             } label: {
-                GameStyle.selection(opacity: selected ? 0.25 : 0.06)
-                    .overlay {
+                GameStyle.selection(opacity: selected ? 0.14 : 0.04)
+                    .overlay(alignment: .topTrailing) {
                         Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                            .font(.title)
-                            .padding(4)
+                            .font(.title2)
                             .background(Color(.Theme.background), in: Circle())
+                            .offset(x: 3, y: -3)
                     }
             }
             .disabled(!selection.allowed.contains(card.id))

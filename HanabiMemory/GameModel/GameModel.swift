@@ -93,20 +93,25 @@ extension GameModel: GameInteractor {
                      addNegativeHints: Bool = true) {
         guard !handCardIDs.isEmpty, cardIDs.isSubset(of: handCardIDs) else { return }
         guard addNegativeHints || !cardIDs.isEmpty else { return }
-        let chop = chopPosition
         let slots = cardIDs.compactMap(slot(of:)).sorted()
+        let updated = previewHint(hint, cardIDs: cardIDs, touchCards: touchCards, addNegativeHints: addNegativeHints)
         record(.receivedHint(hint, slots: slots, marksCards: touchCards)) { state in
-            for (index, id) in state.handCardIDs.enumerated() {
-                let selected = cardIDs.contains(id)
-                guard selected || addNegativeHints else { continue }
-                var note = Note(
-                    round: state.currentRound,
-                    hint: selected ? .explicitHint(hint) : .negativeHint(hint)
-                )
-                if selected && !touchCards { note.modifiers.insert(.noTouch) }
-                if selected && index == chop { note.modifiers.insert(.touchedWhileChop) }
-                state.cards[id].notes.append(note)
-            }
+            for card in updated { state.cards[card.id] = card }
+        }
+    }
+
+    func previewHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool,
+                     addNegativeHints: Bool) -> [Card] {
+        let chop = chopPosition
+        return hand.enumerated().map { index, original in
+            let selected = cardIDs.contains(original.id)
+            guard selected || addNegativeHints else { return original }
+            var card = original
+            var note = Note(round: currentRound, hint: selected ? .explicitHint(hint) : .negativeHint(hint))
+            if selected && !touchCards { note.modifiers.insert(.noTouch) }
+            if selected && index == chop { note.modifiers.insert(.touchedWhileChop) }
+            card.notes.append(note)
+            return card
         }
     }
 

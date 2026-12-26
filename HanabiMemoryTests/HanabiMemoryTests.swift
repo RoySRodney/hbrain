@@ -4,6 +4,22 @@ import Testing
 
 @MainActor
 struct HanabiMemoryTests {
+    @Test func hintPreviewMatchesCommitWithoutChangingHistory() {
+        for negative in [true, false] {
+            for touch in [true, false] {
+                let game = GameModel()
+                game.startGame(handSize: 4)
+                let before = game.gameHistory
+                let preview = game.previewHint(.rank(.three), cardIDs: [1], touchCards: touch, addNegativeHints: negative)
+                #expect(game.gameHistory == before)
+                #expect(preview[0].notes.isEmpty == !negative)
+                #expect(preview[1].isActive == touch)
+                game.receiveHint(.rank(.three), cardIDs: [1], touchCards: touch, addNegativeHints: negative)
+                #expect(game.hand == preview)
+            }
+        }
+    }
+
     @Test func playAndUndoRestoreTheWholeHand() {
         let game = GameModel()
         game.startGame(handSize: 4)
