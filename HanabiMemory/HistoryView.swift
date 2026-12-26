@@ -186,14 +186,7 @@ struct HistoryView: View {
                                         playBadge("Played", icon: "arrow.up", prominent: true)
                                     }
                             } else if detail.ids.contains(id) {
-                                GameStyle.cardShape.stroke(Color.accentColor, lineWidth: 3)
-                                    .padding(-3)
-                                    .overlay(alignment: .topTrailing) {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .symbolRenderingMode(.palette)
-                                            .foregroundStyle(.white, Color.accentColor)
-                                            .offset(x: 6, y: -6)
-                                    }
+                                CardChangeHighlight()
                             }
                         }
                 }

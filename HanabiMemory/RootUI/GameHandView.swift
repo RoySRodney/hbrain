@@ -87,6 +87,11 @@ struct GameHandView: View {
                                 proximity: nearest?.id == card.id ? nearest?.strength ?? 0 : 0
                             ))
                             .overlay { selectionOverlay(for: card) }
+                            .overlay {
+                                if undoPreview != nil {
+                                    undoHighlight(for: card)
+                                }
+                            }
                             .rotationEffect(.degrees(departing && !reduceMotion ? -6 : 0))
                             .offset(y: departing && !reduceMotion ? -(cardFrames[card.id]?.maxY ?? 500) - 30 : 0)
                             .opacity(departing ? 0 : 1)
@@ -110,6 +115,21 @@ struct GameHandView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: inspected?.id) { _, id in id != nil }
+    }
+
+    @ViewBuilder private func undoHighlight(for card: Card) -> some View {
+        // Match by identity so cards that merely slide over after a play stay unmarked.
+        let current = gameModel.hand.first { $0.id == card.id }
+        if current != card {
+            if let current, current.notes.count > card.notes.count,
+               case .negativeHint = current.notes.last?.hint {
+                CardChangeHighlight(negative: true)
+                    .accessibilityLabel("Undo removes a negative hint")
+            } else {
+                CardChangeHighlight()
+                    .accessibilityLabel(current == nil ? "Undo restores this card" : "Undo changes this card")
+            }
+        }
     }
 
     private func approachingCard(in eligible: [Card.ID]) -> (id: Card.ID, strength: CGFloat)? {

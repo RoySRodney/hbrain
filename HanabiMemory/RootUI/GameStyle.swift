@@ -18,3 +18,20 @@ extension View {
             .padding(.vertical, 6)
     }
 }
+
+struct CardChangeHighlight: View {
+    var negative = false
+
+    var body: some View {
+        GameStyle.cardShape
+            .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: negative ? [5, 4] : []))
+            .padding(-3)
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: negative ? "minus.circle.fill" : "checkmark.circle.fill")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.accentColor)
+                    .offset(x: 6, y: -6)
+            }
+            .allowsHitTesting(false)
+    }
+}
