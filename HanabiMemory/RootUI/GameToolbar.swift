@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct GameToolbar: View {
-    @Environment(SettingsModel.self) private var settingsModel
+    @State private var showsHistory = false
     let gameModel: GameModel
 
     @State private var isPresentingUndoConfirmation = false
@@ -28,9 +28,7 @@ struct GameToolbar: View {
             }
             settingsButton
             Spacer()
-            if !didStartGame || !settingsModel.isShowingHistory {
-                newGameButton
-            }
+            newGameButton
         }
         .buttonStyle(.bordered)
     }
@@ -65,11 +63,10 @@ struct GameToolbar: View {
     }
 
     @ViewBuilder private var showHistoryButton: some View {
-        Button(settingsModel.isShowingHistory ? "Hide history" : "Show history") {
-            withAnimation(GameStyle.transition) {
-                settingsModel.isShowingHistory.toggle()
+        Button("Show history") { showsHistory = true }
+            .fullScreenCover(isPresented: $showsHistory) {
+                HistoryView(history: gameModel.gameHistory)
             }
-        }
     }
 
     @ViewBuilder private var giveHintButton: some View {

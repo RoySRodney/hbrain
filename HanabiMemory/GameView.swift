@@ -2,7 +2,6 @@ import SwiftUI
 import TipKit
 
 struct GameView: View {
-    @Environment(SettingsModel.self) private var settings
     let gameModel: GameModel
 
     @Namespace private var cardNamespace
@@ -73,10 +72,7 @@ struct GameView: View {
     }
 
     @ViewBuilder private var bottomBar: some View {
-        if settings.isShowingHistory {
-            HistoryView(history: gameModel.gameHistory)
-                .frame(height: 100)
-        } else if case .editing = interaction {
+        if case .editing = interaction {
             EmptyView()
         } else {
             BottomActionBarView(interaction: $interaction, tips: tips)

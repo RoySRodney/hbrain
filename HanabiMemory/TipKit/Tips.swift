@@ -17,8 +17,7 @@ func getAllTips() -> [any Tip] {
         PlayACardTip(),
         ChopTip(),
         CardFocusTip(),
-        ExitCardFocusTip(),
-        HistoryTip()
+        ExitCardFocusTip()
     ]
 }
 
@@ -78,20 +77,6 @@ struct ExitCardFocusTip: Tip {
     var title: Text {
         Text("Close this view using this button or by simply tapping the background or card.")
     }
-    var options: [any TipOption] {
-        MaxDisplayCount(1)
-    }
-}
-
-struct HistoryTip: Tip {
-    var title: Text {
-        Text("You can view the history of your hand.")
-    }
-
-    var message: Text? {
-        Text(#"The numbers under the noted tips denote their age in rounds. Track rounds by playing cards, and pressing the "Give Hint" button."#)
-    }
-
     var options: [any TipOption] {
         MaxDisplayCount(1)
     }

@@ -10,6 +10,19 @@ final class HanabiMemoryUITests: XCTestCase {
         return app
     }
 
+    @MainActor func testHistory() {
+        let app = startGame()
+        app.buttons["Give hint"].tap()
+        app.buttons["Show history"].tap()
+        XCTAssertTrue(app.staticTexts["Start of round 2"].waitForExistence(timeout: 5))
+        app.buttons["Round 1"].tap()
+        app.buttons["Gave hint"].tap()
+        XCTAssertTrue(app.staticTexts["You gave a hint"].exists)
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Round 2"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.item("card.0").isHittable)
+    }
+
     @MainActor func testSwitchCardsAndReopenNotes() {
         let app = startGame()
         let frame = app.item("card.2").frame

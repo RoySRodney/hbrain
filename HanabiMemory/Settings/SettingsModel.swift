@@ -14,7 +14,7 @@ final class SettingsModel {
     // Raw values are the original preferences keys.
     private enum Key: String {
         case suitIconStyle, cardOrderSetting, tiltSetting, chopSetting
-        case multiSetting, blackSetting, markStartingHandSetting, isShowingHistory
+        case multiSetting, blackSetting, markStartingHandSetting
     }
 
     private let defaults: UserDefaults?
@@ -42,7 +42,6 @@ final class SettingsModel {
             isBlackSuitEnabled: flag(.blackSetting, rules.isBlackSuitEnabled)
         )
         markStartingHandSetting = flag(.markStartingHandSetting, true)
-        isShowingHistory = flag(.isShowingHistory, false)
     }
 
     private func persist(_ value: Any, _ key: Key) {
@@ -70,9 +69,6 @@ final class SettingsModel {
     var markStartingHandSetting: Bool {
         didSet { persist(markStartingHandSetting, .markStartingHandSetting) }
     }
-    var isShowingHistory: Bool {
-        didSet { persist(isShowingHistory, .isShowingHistory) }
-    }
 
     func reset() {
         let initial = SettingsModel(defaults: nil)
@@ -82,6 +78,5 @@ final class SettingsModel {
         chopSetting = initial.chopSetting
         gameRules = initial.gameRules
         markStartingHandSetting = initial.markStartingHandSetting
-        isShowingHistory = initial.isShowingHistory
     }
 }

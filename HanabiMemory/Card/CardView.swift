@@ -11,11 +11,12 @@ import SwiftUI
 struct CardView: View {
     @Environment(SettingsModel.self) private var settings
     let card: Card
+    var showHistory = false
 
     var body: some View {
         let hints = CardHints(
             card: card, showChop: settings.chopSetting.isEnabled,
-            showHistory: settings.isShowingHistory, rules: settings.gameRules
+            showHistory: showHistory, rules: settings.gameRules
         )
         cardShape
             .overlay {
