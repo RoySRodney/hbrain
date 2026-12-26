@@ -137,7 +137,10 @@ struct GameView: View {
                 .resizable()
                 .scaledToFill()
                 .ignoresSafeArea()
-                .onTapGesture { withAnimation(GameStyle.transition) { interaction = .idle } }
+                .onTapGesture {
+                    guard interaction.departingCardID == nil else { return }
+                    withAnimation(GameStyle.transition) { interaction = .idle }
+                }
         }
         .foregroundStyle(Color(.Theme.primaryText))
         .tint(Color(.Theme.primaryButtonBackground))
@@ -176,6 +179,7 @@ struct GameView: View {
                 guard !reduceMotion, let frame = cardFrames[id] else { return }
                 drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))
             }
+            .disabled(interaction.departingCardID != nil)
         }
     }
 }

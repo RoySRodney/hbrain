@@ -4,6 +4,7 @@ import Foundation
 enum GameInteraction {
     case idle
     case playing
+    case departing(Card.ID)
     /// UUID to create new view for each edit
     case editing(Card, UUID)
     case hinting(HintSelection)
@@ -14,8 +15,15 @@ enum GameInteraction {
     }
 
     var isPlaying: Bool {
-        if case .playing = self { return true }
-        return false
+        switch self {
+        case .playing, .departing: return true
+        default: return false
+        }
+    }
+
+    var departingCardID: Card.ID? {
+        if case .departing(let id) = self { return id }
+        return nil
     }
 
     var selection: HintSelection? {

@@ -26,11 +26,13 @@ struct GameHandView: View {
         HStack(alignment: .bottom) {
             ForEach(cards) { card in
                 let targeted = drag?.target == card.id
+                let departing = interaction.departingCardID == card.id
                 VStack(spacing: 5) {
                     optionalCardChopContent(card: card)
-                        .opacity(drag == nil ? 1 : 0)
+                        .opacity(drag == nil && !departing ? 1 : 0)
                         .animation(.easeOut(duration: 0.15), value: drag != nil)
                     optionalCardStartingHandContent(card: card)
+                        .opacity(departing ? 0 : 1)
 
                     if case .editing(let focused, _) = interaction, focused.id == card.id {
                         // Reserve the slot without registering a second matched geometry source.
@@ -73,17 +75,21 @@ struct GameHandView: View {
                                 targeted: targeted,
                                 proximity: nearest?.id == card.id ? nearest?.strength ?? 0 : 0
                             ))
-                            // Keep the drop area stationary while the card lifts.
+                            .overlay { selectionOverlay(for: card) }
+                            .rotationEffect(.degrees(departing && !reduceMotion ? -6 : 0))
+                            .offset(y: departing && !reduceMotion ? -(cardFrames[card.id]?.maxY ?? 500) - 30 : 0)
+                            .opacity(departing ? 0 : 1)
+                            // Measure the slot independently of the lift and departure animations.
                             .background {
                                 GeometryReader { proxy in
                                     Color.clear.preference(key: CardFrames.self, value: [card.id: proxy.frame(in: .global)])
                                 }
                             }
-                            .overlay { selectionOverlay(for: card) }
                             .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
                             .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
                     }
                 }
+                .zIndex(departing ? 1 : 0)
             }
         }
     }
@@ -127,10 +133,7 @@ struct GameHandView: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
         case .playing:
             Button {
-                withAnimation(GameStyle.transition) {
-                    interaction = .idle
-                    gameModel.playCard(id: card.id)
-                }
+                playFromButton(card.id)
             } label: {
                 GameStyle.selection(opacity: 0.18)
                     .overlay { Image(systemName: "chevron.up.circle.fill").font(.title) }
@@ -138,6 +141,21 @@ struct GameHandView: View {
             .accessibilityLabel("Play card")
         default:
             EmptyView()
+        }
+    }
+
+    private func playFromButton(_ id: Card.ID) {
+        guard case .playing = interaction else { return }
+        let exit = reduceMotion ? Animation.easeOut(duration: 0.14) : .easeIn(duration: 0.3)
+        withAnimation(exit, completionCriteria: .removed) {
+            interaction = .departing(id)
+        } completion: {
+            guard interaction.departingCardID == id else { return }
+            // Playing also draws the replacement, so keep the original hand until the exit finishes.
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.28)) {
+                gameModel.playCard(id: id)
+                interaction = .idle
+            }
         }
     }
 
