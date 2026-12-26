@@ -8,63 +8,59 @@
 import SwiftUI
 
 struct SwipeableViewModifier: ViewModifier {
-    /// Any press in progress
-    @State private var isPressed = false
-
+    @GestureState private var pressing = false
+    @State private var moved = false
+    @State private var inspecting = false
     @State private var dragOffset: CGSize = .zero
-    @State private var isLeaving = false
 
     let triggerOnPress: () -> Void
     let removeViewOnSwipeUp: () -> Void
+    var inspect: (Bool) -> Void = { _ in }
 
     func body(content: Content) -> some View {
         content
-            .shadow(radius: isPressed ? 12 : 0)
-            .scaleEffect(isPressed ? 1.2 : 1.0)
+            .shadow(radius: pressing ? 12 : 0)
+            .scaleEffect(pressing ? 1.05 : 1)
             .offset(dragOffset)
-            .animation(.spring, value: isPressed)
-            .onLongPressGesture(minimumDuration: 0.8) {
-            } onPressingChanged: { state in
-                withAnimation {
-                    self.isPressed = state
-                    if !state && !isLeaving {
-                        if (-20..<20).contains(dragOffset.width) &&
-                            (-20..<20).contains(dragOffset.height) {
-                            triggerOnPress()
-                        }
-                        dragOffset = .zero
+            .animation(.spring, value: pressing)
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                .updating($pressing) { _, down, _ in down = true }
+                .onChanged { value in
+                    guard !inspecting else { return }
+                    let delta = value.translation
+                    if hypot(delta.width, delta.height) > 12 { moved = true }
+                    if moved {
+                        dragOffset = CGSize(width: delta.width.softClamped(in: -20..<20),
+                                            height: delta.height.softClamped(in: -200..<20))
                     }
                 }
-            }
-            .simultaneousGesture(dragGesture)
-            .rotation3DEffect(
-                .degrees(Double(dragOffset.width / 10)),
-                axis: (x: 0, y: 1, z: 0)
-            )
-            .rotation3DEffect(
-                .degrees(-Double(dragOffset.height.clamped(in: -5..<20) / 10)),
-                axis: (x: 1, y: 0, z: 0)
-            )
-            .zIndex(isPressed ? 1 : 0)
-    }
-
-    private var dragGesture: some Gesture {
-        DragGesture()
-            .onChanged { dragValue in
-                if isPressed && !isLeaving {
-                    dragOffset = CGSize(
-                        width: dragValue.translation.width.softClamped(in: -20..<20),
-                        height: dragValue.translation.height.softClamped(in: -200..<20)
-                    )
-                    if (dragValue.predictedEndTranslation.height < -400 && dragValue.translation.height < -50) || dragValue.translation.height < -200 {
-                        withAnimation {
-                            isLeaving = true
-                            dragOffset = CGSize (width: 0, height: -500)
-                            removeViewOnSwipeUp()
-                        }
+                .onEnded { value in
+                    guard !inspecting else { return }
+                    if !moved {
+                        triggerOnPress()
+                    } else if (value.predictedEndTranslation.height < -400 && value.translation.height < -50)
+                                || value.translation.height < -200 {
+                        withAnimation { removeViewOnSwipeUp() }
                     }
-                }
+                })
+            .task(id: pressing && !moved) {
+                guard pressing, !moved else { return }
+                do { try await Task.sleep(for: .milliseconds(420)) } catch { return }
+                guard !Task.isCancelled, pressing, !moved else { return }
+                inspecting = true
+                inspect(true)
             }
+            .onChange(of: pressing) { _, down in
+                guard !down else { return }
+                if inspecting { inspect(false) }
+                inspecting = false
+                moved = false
+                dragOffset = .zero
+            }
+            .onDisappear { if inspecting { inspect(false) } }
+            .rotation3DEffect(.degrees(Double(dragOffset.width / 10)), axis: (x: 0, y: 1, z: 0))
+            .rotation3DEffect(.degrees(-Double(dragOffset.height.clamped(in: -5..<20) / 10)), axis: (x: 1, y: 0, z: 0))
+            .zIndex(pressing ? 1 : 0)
     }
 }
 

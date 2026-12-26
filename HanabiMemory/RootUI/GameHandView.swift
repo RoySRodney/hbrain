@@ -11,6 +11,7 @@ struct GameHandView: View {
     let drag: HintDrag?
     let cardFrames: [Card.ID: CGRect]
     let expanded: Bool
+    @State private var inspected: Card?
 
     var body: some View {
         let cards: [Card] = switch settingsModel.cardOrderSetting {
@@ -51,11 +52,16 @@ struct GameHandView: View {
                                 removeViewOnSwipeUp: {
                                     guard interaction.isIdle, !expanded else { return }
                                     gameModel.playCard(id: card.id)
+                                },
+                                inspect: { showing in
+                                    if showing { inspected = card }
+                                    else if inspected?.id == card.id { inspected = nil }
                                 }
                             ))
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("card.\(card.id)")
                             .accessibilityLabel("Card \(card.id + 1)")
+                            .accessibilityHint("Hold to see possible identities")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction {
                                 guard interaction.isIdle, !expanded else { return }
@@ -96,6 +102,13 @@ struct GameHandView: View {
                 .zIndex(departing ? 1 : 0)
             }
         }
+        .overlay {
+            if let inspected {
+                PossibilityView(card: inspected)
+                    .allowsHitTesting(false)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: inspected?.id) { _, id in id != nil }
     }
 
     private func approachingCard(in eligible: [Card.ID]) -> (id: Card.ID, strength: CGFloat)? {
