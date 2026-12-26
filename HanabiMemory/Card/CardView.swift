@@ -8,6 +8,43 @@
 
 import SwiftUI
 
+struct RevealingCard: View {
+    @Environment(SettingsModel.self) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let card: Card
+    var showHistory = false
+
+    var body: some View {
+        let identity = settings.revealKnownCards
+            ? CardKnowledge(notes: card.notes).identity(using: settings.gameRules)
+            : nil
+        CardFlip(card: card, identity: identity, showHistory: showHistory, progress: identity == nil ? 0 : 1)
+            .animation(reduceMotion || identity == nil ? nil : .easeInOut(duration: 0.38), value: identity != nil)
+            .accessibilityValue(identity.map { "\($0.suit) \($0.rank.description)" } ?? "")
+    }
+}
+
+private struct CardFlip: View, Animatable {
+    let card: Card
+    let identity: CardKnowledge.Identity?
+    let showHistory: Bool
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        // Swap faces edge-on and rotate the front toward the viewer without mirroring it.
+        let faceUp = progress >= 0.5
+        let angle = (faceUp ? progress - 1 : progress) * 180
+        CardView(card: card, identity: faceUp ? identity : nil, showHistory: showHistory)
+            .compositingGroup()
+            .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+    }
+}
+
 struct CardView: View {
     @Environment(SettingsModel.self) private var settings
     let card: Card

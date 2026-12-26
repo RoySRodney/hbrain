@@ -124,7 +124,7 @@ struct HistoryView: View {
         return VStack(spacing: 3) {
             HStack(spacing: 12) {
                 ForEach(ids, id: \.self) { id in
-                    CardView(card: state.cards[id], showHistory: true)
+                    RevealingCard(card: state.cards[id], showHistory: true)
                         .overlay {
                             if detail.ids.contains(id) {
                                 GameStyle.cardShape.stroke(Color.accentColor, lineWidth: 3)
