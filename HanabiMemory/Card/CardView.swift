@@ -11,16 +11,23 @@ import SwiftUI
 struct CardView: View {
     @Environment(SettingsModel.self) private var settings
     let card: Card
+    var identity: CardKnowledge.Identity? = nil
     var showHistory = false
 
     var body: some View {
-        let hints = CardHints(
-            card: card, showChop: settings.chopSetting.isEnabled,
-            showHistory: showHistory, rules: settings.gameRules
-        )
         cardShape
             .overlay {
-                ZStack {
+                if let identity {
+                    IdentifiedCardFace(
+                        identity: identity,
+                        showChop: settings.chopSetting.isEnabled && card.notes.contains(where: \.touchedWhileChop)
+                    )
+                    .clipShape(GameStyle.cardShape)
+                } else {
+                    let hints = CardHints(
+                        card: card, showChop: settings.chopSetting.isEnabled,
+                        showHistory: showHistory, rules: settings.gameRules
+                    )
                     VStack {
                         suitsOverlay(hints.suits)
                         implicitsOverlay(hints.implicit)
@@ -29,10 +36,9 @@ struct CardView: View {
                     }
                     .padding(8)
 
-                    activeBorder
-                        .opacity(card.isActive ? 1 : 0)
                 }
             }
+            .overlay { activeBorder.opacity(card.isActive ? 1 : 0) }
     }
 
     @ViewBuilder private var cardShape: some View {
@@ -48,7 +54,7 @@ struct CardView: View {
 
     @ViewBuilder private var activeBorder: some View {
         GameStyle.cardShape
-            .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: 4)
+            .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: identity == nil ? 4 : 2)
     }
 
     @ViewBuilder private func ranksOverlay(_ hints: [Card.RankHintViewModel]) -> some View {

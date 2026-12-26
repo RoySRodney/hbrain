@@ -23,6 +23,10 @@ struct SettingsView: View {
                     Text("Original").tag(SettingsModel.SuitIconStyle.original)
                     Text("Fireworks").tag(SettingsModel.SuitIconStyle.fireworks)
                 }
+                Toggle(isOn: $settingsModel.revealKnownCards) {
+                    Text("Reveal known cards")
+                    Text("Flip to the illustrated face when only one rank and suit are possible.")
+                }
                 resetTipsButton
             }
             .listRowBackground(Color(.Theme.cardBackground))

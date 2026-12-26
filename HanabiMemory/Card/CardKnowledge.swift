@@ -39,6 +39,18 @@ struct CardKnowledge {
 }
 
 extension CardKnowledge {
+    struct Identity: Equatable {
+        let rank: Note.Rank
+        let suit: Note.Suit
+    }
+
+    func identity(using rules: GameRules) -> Identity? {
+        guard ranks.count == 1, let rank = ranks.first else { return nil }
+        let candidates = possibleSuits(using: rules)
+        guard candidates.count == 1, let suit = candidates.first else { return nil }
+        return Identity(rank: rank, suit: suit)
+    }
+
     enum Eligibility {
         case excluded, optional, required
     }

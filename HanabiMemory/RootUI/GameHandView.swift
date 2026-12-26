@@ -25,6 +25,9 @@ struct GameHandView: View {
 
         HStack(alignment: .bottom) {
             ForEach(cards) { card in
+                let identity = settingsModel.revealKnownCards
+                    ? CardKnowledge(notes: card.notes).identity(using: settingsModel.gameRules)
+                    : nil
                 let targeted = drag?.target == card.id
                 let departing = interaction.departingCardID == card.id
                 VStack(spacing: 5) {
@@ -38,7 +41,11 @@ struct GameHandView: View {
                         // Reserve the slot without registering a second matched geometry source.
                         CardView(card: card).hidden()
                     } else {
-                        CardView(card: card)
+                        RevealingCard(card: card, identity: identity, progress: identity == nil ? 0 : 1)
+                            .animation(
+                                reduceMotion || identity == nil ? nil : .easeInOut(duration: 0.38),
+                                value: identity != nil
+                            )
                             .modifier(SwipeableViewModifier(
                                 triggerOnPress: {
                                     guard interaction.isIdle else { return }
@@ -52,6 +59,7 @@ struct GameHandView: View {
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("card.\(card.id)")
                             .accessibilityLabel("Card \(card.id + 1)")
+                            .accessibilityValue(identity.map { "\($0.suit) \($0.rank.description)" } ?? "")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction {
                                 guard interaction.isIdle else { return }
@@ -185,6 +193,26 @@ struct GameHandView: View {
                 .background(Color(.Theme.background), in: Capsule())
                 .opacity(gameModel.wasInStartingHand(card) ? 1 : 0)
         }
+    }
+}
+
+private struct RevealingCard: View, Animatable {
+    let card: Card
+    let identity: CardKnowledge.Identity?
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        // Swap faces edge-on and rotate the front toward the viewer without mirroring it.
+        let faceUp = progress >= 0.5
+        let angle = (faceUp ? progress - 1 : progress) * 180
+        CardView(card: card, identity: faceUp ? identity : nil)
+            .compositingGroup()
+            .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
     }
 }
 
