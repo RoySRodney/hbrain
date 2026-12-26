@@ -6,6 +6,8 @@ final class HanabiMemoryUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["HANABI_UI_TEST"] = UUID().uuidString
         app.launch()
+        XCTAssertTrue(app.buttons["Continue current game"].waitForExistence(timeout: 8))
+        app.buttons["Continue current game"].tap()
         XCTAssertTrue(app.item("card.0").waitForExistence(timeout: 8))
         return app
     }
@@ -157,6 +159,8 @@ final class HanabiMemoryUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Round 2"].waitForExistence(timeout: 3))
         app.terminate()
         app.launch()
+        XCTAssertTrue(app.buttons["Continue current game"].waitForExistence(timeout: 8))
+        app.buttons["Continue current game"].tap()
         XCTAssertTrue(app.staticTexts["Round 2"].waitForExistence(timeout: 8))
         app.buttons["New game"].tap()
         app.buttons["5 Cards (2 - 3 players)"].tap()

@@ -39,6 +39,7 @@ final class HintSelection {
     let required: Set<Card.ID>
     private(set) var selected: Set<Card.ID>
     var marksCards = true
+    var addNegativeHints = true
 
     init(hint: Note.ExplicitHint, hand: [Card], rules: GameRules) {
         self.hint = hint

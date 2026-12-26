@@ -17,9 +17,9 @@ protocol GameInteractor {
 
 
     /// Marks cards with an explicit hint.
-    /// Other hand cards are marked negatively.
+    /// Optionally record negative hints on the other cards.
     /// This does not advance the round.
-    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool)
+    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool, addNegativeHints: Bool)
 
     /// Updates the selected card without affecting any others (e.g for implicit hints)
     func updateCard(card: Card)

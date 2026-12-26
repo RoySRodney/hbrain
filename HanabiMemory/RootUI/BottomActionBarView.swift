@@ -165,14 +165,15 @@ struct BottomActionBarView: View {
         if let selection = interaction.selection {
             let count = selection.selected.count
             let title = switch count {
-            case 0: "Hint no cards"
+            case 0: selection.addNegativeHints ? "Hint no cards" : "Select a card"
             case 1: "Hint 1 card"
             default: "Hint \(count) cards"
             }
             Button {
                 guard interaction.selection === selection else { return }
                 interaction = .idle
-                game.receiveHint(selection.hint, cardIDs: selection.selected, touchCards: selection.marksCards)
+                game.receiveHint(selection.hint, cardIDs: selection.selected,
+                                 touchCards: selection.marksCards, addNegativeHints: selection.addNegativeHints)
                 confirmations += 1
             } label: {
                 Label(title, systemImage: "checkmark.circle.fill")
@@ -181,6 +182,7 @@ struct BottomActionBarView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .disabled(count == 0 && !selection.addNegativeHints)
             .accessibilityIdentifier("Confirm hint")
             .transition(.opacity)
             .frame(maxWidth: 240)

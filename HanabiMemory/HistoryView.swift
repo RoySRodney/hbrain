@@ -36,7 +36,7 @@ struct HistoryRound {
         case .gaveHint:
             return ("Gave hint", "You gave a hint", [])
         case .played(let slot):
-            return ("Play", "Played card \(position(slot)) · Drew a new card",
+            return ("Play \(position(slot))", "Played card \(position(slot)) from the left · Drew a new card",
                     Set(state.handCardIDs).subtracting(previous))
         case .editedNotes(let slot):
             return ("Edit", "Edited notes on card \(position(slot))", ids([slot]))
@@ -120,14 +120,31 @@ struct HistoryView: View {
     private func review(_ round: HistoryRound) -> some View {
         let newestFirst = settings.cardOrderSetting == .chopRight
         let state = round.steps[step]
-        let ids = newestFirst ? Array(state.handCardIDs.reversed()) : state.handCardIDs
         let detail = round.detail(at: step, newestFirst: newestFirst)
+        // The next round starts with the post-play hand. Show the original slots here.
+        let playedID: Card.ID? = {
+            guard step > 0, case .played = state.lastAction else { return nil }
+            return round.steps[step - 1].handCardIDs.first { !state.handCardIDs.contains($0) }
+        }()
+        let hand = playedID == nil ? state : round.steps[step - 1]
+        let ids = newestFirst ? Array(hand.handCardIDs.reversed()) : hand.handCardIDs
+        let drawnID = playedID == nil ? nil : detail.ids.first
         return VStack(spacing: 3) {
             HStack(spacing: 12) {
+                if newestFirst, let drawnID {
+                    drawnCard(state.cards[drawnID])
+                    Divider()
+                }
                 ForEach(ids, id: \.self) { id in
-                    RevealingCard(card: state.cards[id], showHistory: true)
+                    RevealingCard(card: hand.cards[id], showHistory: true)
+                        .opacity(playedID == nil || playedID == id ? 1 : 0.62)
                         .overlay {
-                            if detail.ids.contains(id) {
+                            if playedID == id {
+                                GameStyle.cardShape.strokeBorder(.tint, lineWidth: 3)
+                                    .overlay(alignment: .top) {
+                                        playBadge("Played", icon: "arrow.up", prominent: true)
+                                    }
+                            } else if detail.ids.contains(id) {
                                 GameStyle.cardShape.stroke(Color.accentColor, lineWidth: 3)
                                     .padding(-3)
                                     .overlay(alignment: .topTrailing) {
@@ -138,6 +155,10 @@ struct HistoryView: View {
                                     }
                             }
                         }
+                }
+                if !newestFirst, let drawnID {
+                    Divider()
+                    drawnCard(state.cards[drawnID])
                 }
             }
             .padding(9)
@@ -168,6 +189,25 @@ struct HistoryView: View {
                 selectedRound = $0
             }
         }
+    }
+
+    private func drawnCard(_ card: Card) -> some View {
+        RevealingCard(card: card, showHistory: true)
+            .overlay(alignment: .top) {
+                playBadge("Drawn", icon: "arrow.down", prominent: false)
+            }
+    }
+
+    private func playBadge(_ title: String, icon: String, prominent: Bool) -> some View {
+        Label(title, systemImage: icon)
+            .font(.caption.bold())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(prominent ? Color(.Theme.buttonText) : Color(.Theme.primaryText))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(prominent ? Color(.Theme.primaryButtonBackground) : Color(.Theme.background), in: Capsule())
+            .offset(y: -9)
     }
 
     private func strip(count: Int, selection: Int, isRound: Bool,

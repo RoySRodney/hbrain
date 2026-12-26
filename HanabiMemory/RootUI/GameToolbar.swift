@@ -7,15 +7,9 @@ struct GameToolbar: View {
     let giveHintTip: GiveHintTip?
 
     @State private var isPresentingUndoConfirmation = false
-    @State private var isPresentingNewGameMenu: Bool
+    @Binding var isPresentingNewGameMenu: Bool
     @State private var isPresentingSettings = false
     @State private var restartHandSize: Int?
-
-    init(gameModel: GameModel, giveHintTip: GiveHintTip?) {
-        self.gameModel = gameModel
-        self.giveHintTip = giveHintTip
-        _isPresentingNewGameMenu = State(initialValue: gameModel.handCardIDs.isEmpty)
-    }
 
     private var didStartGame: Bool { !gameModel.handCardIDs.isEmpty }
 
@@ -84,9 +78,16 @@ struct GameToolbar: View {
             .buttonStyle(.borderedProminent)
             .foregroundStyle(Color(.Theme.buttonText))
             .padding(.vertical, 6)
-            .confirmationDialog("Start new game?", isPresented: $isPresentingNewGameMenu) {
+            .confirmationDialog("Start new game?", isPresented: $isPresentingNewGameMenu, titleVisibility: .visible) {
+                if didStartGame {
+                    Button("Continue current game") { isPresentingNewGameMenu = false }
+                }
                 Button("4 Cards (4 - 5 players)") { chooseHandSize(4) }
                 Button("5 Cards (2 - 3 players)") { chooseHandSize(5) }
+            } message: {
+                if didStartGame {
+                    Text("Your current game is on round \(gameModel.currentRound).")
+                }
             }
             .confirmationDialog(
                 "Your current game will end and can’t be recovered.",

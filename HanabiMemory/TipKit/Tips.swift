@@ -21,6 +21,7 @@ func getAllTips() -> [any Tip] {
         ExpandHandTip(),
         ChopTip(),
         MarkCardsTip(),
+        NegativeHintsTip(),
         HistoryNavigationTip(),
         CardFocusTip(),
         ExitCardFocusTip()
@@ -116,6 +117,14 @@ struct ExpandHandTip: Tip {
     var title: Text { Text("Get a closer look") }
     var message: Text? {
         Text("Expand your hand to hide the controls. Tap anywhere to bring them back. Cards are view-only while expanded.")
+    }
+    var options: [any TipOption] { MaxDisplayCount(1) }
+}
+
+struct NegativeHintsTip: Tip {
+    var title: Text { Text("What happens to the other cards?") }
+    var message: Text? {
+        Text("When you mark a card as 3, the others get “not 3” automatically. Turn this off to leave them unchanged.")
     }
     var options: [any TipOption] { MaxDisplayCount(1) }
 }

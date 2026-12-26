@@ -36,7 +36,13 @@ struct GameView: View {
     @State private var drag: HintDrag?
     @Namespace private var cardNamespace
     @State private var expanded = false
+    // The toolbar is recreated after each interaction. Only prompt on initial launch.
+    @State private var showingNewGameMenu = true
     @State private var interaction: GameInteraction = .idle
+    @State private var hintTips = TipGroup {
+        MarkCardsTip()
+        NegativeHintsTip()
+    }
     @State private var tips = TipGroup {
         IntroTip()
         ReceiveHintTip()
@@ -207,7 +213,9 @@ struct GameView: View {
     private var topBar: some View {
         HStack {
             if interaction.isIdle {
-                GameToolbar(gameModel: gameModel, giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil)
+                GameToolbar(gameModel: gameModel,
+                            giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil,
+                            isPresentingNewGameMenu: $showingNewGameMenu)
                 if !gameModel.handCardIDs.isEmpty {
                     Button("Expand hand", systemImage: "arrow.up.left.and.arrow.down.right") {
                         guard interaction.isIdle, drag == nil else { return }
@@ -221,13 +229,14 @@ struct GameView: View {
             } else {
                 if let selection = interaction.selection {
                     @Bindable var draft = selection
-                    Toggle(
-                        selection.marksCards ? "Marking touched cards" : "Not marking touched cards",
-                        isOn: $draft.marksCards
-                    )
-                    .fixedSize()
-                    .popoverTip(MarkCardsTip(), arrowEdge: .top)
-                    .padding([.top, .leading])
+                    Toggle("Mark touched cards", isOn: $draft.marksCards)
+                        .fixedSize()
+                        .popoverTip(hintTips.currentTip as? MarkCardsTip, arrowEdge: .top)
+                    Divider().frame(height: 22)
+                    Toggle("Mark non-matches", isOn: $draft.addNegativeHints)
+                        .fixedSize()
+                        .accessibilityHint("Record that unselected cards do not match this hint.")
+                        .popoverTip(hintTips.currentTip as? NegativeHintsTip, arrowEdge: .top)
                 }
                 Spacer()
             }

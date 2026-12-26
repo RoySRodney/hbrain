@@ -89,13 +89,16 @@ extension GameModel: GameInteractor {
         }
     }
 
-    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool = true) {
+    func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool = true,
+                     addNegativeHints: Bool = true) {
         guard !handCardIDs.isEmpty, cardIDs.isSubset(of: handCardIDs) else { return }
+        guard addNegativeHints || !cardIDs.isEmpty else { return }
         let chop = chopPosition
         let slots = cardIDs.compactMap(slot(of:)).sorted()
         record(.receivedHint(hint, slots: slots, marksCards: touchCards)) { state in
             for (index, id) in state.handCardIDs.enumerated() {
                 let selected = cardIDs.contains(id)
+                guard selected || addNegativeHints else { continue }
                 var note = Note(
                     round: state.currentRound,
                     hint: selected ? .explicitHint(hint) : .negativeHint(hint)

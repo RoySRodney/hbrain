@@ -123,10 +123,11 @@ struct CardView: View {
                     VStack(spacing: 0) {
                         Text(rankHint.rank.description)
                             .font(.title)
-                        if rankHint.touchedWhileChop {
-                            Text("C")
-                                .modifier(TiltVisibility(.chop))
-                        }
+                            .overlay(alignment: .top) {
+                                if rankHint.touchedWhileChop {
+                                    chopMarker.alignmentGuide(.top) { $0[.bottom] }
+                                }
+                            }
                         if let givenInRound = rankHint.givenInRound {
                             Text("\(givenInRound)")
                         }
@@ -202,14 +203,23 @@ struct CardView: View {
                             .opacity(0.7)
                     }
                 }
-            if suitHint.touchedWhileChop {
-                Text("C")
-                    .modifier(TiltVisibility(.chop))
-            }
+                .overlay(alignment: .bottom) {
+                    if suitHint.touchedWhileChop {
+                        chopMarker.alignmentGuide(.bottom) { $0[.top] }
+                    }
+                }
             if let givenInRound = suitHint.givenInRound {
                 Text("\(givenInRound)")
+                    .padding(.top, settings.chopSetting.isEnabled ? 16 : 0)
             }
         }
+    }
+
+    private var chopMarker: some View {
+        Text("C")
+            .font(.caption.bold())
+            .fixedSize()
+            .modifier(TiltVisibility(.chop))
     }
 
     @ViewBuilder private func implicitsOverlay(_ hints: [Card.ImplicitHintViewModel]) -> some View {
