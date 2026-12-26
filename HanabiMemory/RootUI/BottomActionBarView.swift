@@ -15,6 +15,7 @@ struct BottomActionBarView: View {
     let tips: TipGroup
     let cardFrames: [Card.ID: CGRect]
     let dragState: GestureState<HintDrag?>
+    let onDrop: (Note.ExplicitHint, CGPoint, Card.ID) -> Void
     private var drag: HintDrag? { dragState.wrappedValue }
     @State private var heldHint: Note.ExplicitHint?
 
@@ -100,6 +101,7 @@ struct BottomActionBarView: View {
                 let selection = HintSelection(hint: hint, hand: game.hand, rules: settings.gameRules)
                 guard let id = target(at: movement.location, for: selection) else { return }
                 game.receiveHint(hint, cardIDs: selection.required.union([id]))
+                onDrop(hint, movement.location, id)
             }
     }
 

@@ -9,6 +9,7 @@ struct GameHandView: View {
     let gameViewNamespace: Namespace.ID
     let tips: TipGroup
     let drag: HintDrag?
+    let cardFrames: [Card.ID: CGRect]
 
     var body: some View {
         let cards: [Card] = switch settingsModel.cardOrderSetting {
@@ -18,8 +19,13 @@ struct GameHandView: View {
             gameModel.hand
         }
 
+        let eligible = cards.filter { drag?.selection.allowed.contains($0.id) == true }.map(\.id)
+
+        let nearest = approachingCard(in: eligible)
+
         HStack(alignment: .bottom) {
             ForEach(cards) { card in
+                let targeted = drag?.target == card.id
                 VStack(spacing: 5) {
                     optionalCardChopContent(card: card)
                         .opacity(drag == nil ? 1 : 0)
@@ -52,11 +58,22 @@ struct GameHandView: View {
                             .accessibilityHidden(!interaction.isIdle)
                             .allowsHitTesting(interaction.isIdle)
                             .overlay {
-                                if interaction.isIdle && drag?.target == card.id {
-                                    GameStyle.selection(opacity: 0.25)
-                                        .overlay(GameStyle.cardShape.strokeBorder(.tint, lineWidth: 3))
-                                }
+                                GameStyle.selection(opacity: 0.16)
+                                    .overlay(GameStyle.cardShape.strokeBorder(.tint, lineWidth: 3))
+                                    .shadow(color: Color(.Theme.primaryButtonBackground).opacity(0.65), radius: 6)
+                                    .opacity(targeted ? 1 : 0)
+                                    .animation(.easeOut(duration: 0.12), value: targeted)
+                                    .allowsHitTesting(false)
                             }
+                            .compositingGroup()
+                            .opacity(drag?.selection.allowed.contains(card.id) == false ? 0.55 : 1)
+                            .animation(.easeOut(duration: 0.16), value: drag != nil)
+                            .modifier(HintLift(
+                                order: reduceMotion ? nil : eligible.firstIndex(of: card.id),
+                                targeted: targeted,
+                                proximity: nearest?.id == card.id ? nearest?.strength ?? 0 : 0
+                            ))
+                            // Keep the drop area stationary while the card lifts.
                             .background {
                                 GeometryReader { proxy in
                                     Color.clear.preference(key: CardFrames.self, value: [card.id: proxy.frame(in: .global)])
@@ -65,11 +82,28 @@ struct GameHandView: View {
                             .overlay { selectionOverlay(for: card) }
                             .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
                             .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
-                            .modifier(HintBounce(active: !reduceMotion && drag?.selection.allowed.contains(card.id) == true))
                     }
                 }
             }
         }
+    }
+
+    private func approachingCard(in eligible: [Card.ID]) -> (id: Card.ID, strength: CGFloat)? {
+        guard let drag, drag.target == nil, !reduceMotion else { return nil }
+        var nearest: (id: Card.ID, distance: CGFloat)?
+        for id in eligible {
+            guard let frame = cardFrames[id], !frame.isEmpty else { continue }
+            // Measure from the edge so approaching a corner feels like approaching a side.
+            let dx = max(0, abs(drag.location.x - frame.midX) - frame.width / 2)
+            let dy = max(0, abs(drag.location.y - frame.midY) - frame.height / 2)
+            let distance = hypot(dx, dy)
+            if distance < (nearest?.distance ?? 72) {
+                nearest = (id, distance)
+            }
+        }
+        guard let nearest else { return nil }
+        let t = 1 - nearest.distance / 72
+        return (nearest.id, t * t * (3 - 2 * t))
     }
 
     @ViewBuilder private func selectionOverlay(for card: Card) -> some View {
@@ -136,14 +170,36 @@ struct GameHandView: View {
     }
 }
 
-private struct HintBounce: ViewModifier {
-    let active: Bool
+private struct HintLift: ViewModifier {
+    let order: Int?
+    let targeted: Bool
+    let proximity: CGFloat
+    @State private var rippleHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
-        content.phaseAnimator(active ? [false, true] : [false]) { view, lifted in
-            view.offset(y: active && lifted ? -7 : 0)
-        } animation: { lifted in
-            lifted ? .easeOut(duration: 0.32) : .spring(duration: 0.45, bounce: 0.4)
+        let lift: CGFloat = if order == nil {
+            0
+        } else if targeted {
+            12
+        } else {
+            rippleHeight + (9 - rippleHeight) * proximity
         }
+
+        content
+            .offset(y: -lift)
+            .animation(.spring(duration: 0.24, bounce: 0.12), value: lift)
+            .task(id: order) {
+                rippleHeight = 0
+                guard let order else { return }
+                // Only stagger pickup. Moving the finger must not restart the ripple.
+                do {
+                    try await Task.sleep(for: .milliseconds(order * 55))
+                    rippleHeight = 8
+                    try await Task.sleep(for: .milliseconds(180))
+                    rippleHeight = 4
+                } catch {
+                    // A release cancels pending lifts.
+                }
+            }
     }
 }

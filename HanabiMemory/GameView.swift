@@ -18,6 +18,9 @@ struct HintDrag {
 struct GameView: View {
     let gameModel: GameModel
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drop: HintDrop?
+    @State private var dropCount = 0
     @State private var cardFrames: [Card.ID: CGRect] = [:]
     @GestureState private var drag: HintDrag?
     @Namespace private var cardNamespace
@@ -31,7 +34,7 @@ struct GameView: View {
     var body: some View {
         ZStack {
             GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
-                         tips: tips, drag: drag)
+                         tips: tips, drag: drag, cardFrames: cardFrames)
                 .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
 
             if case .editing(let card, let editId) = interaction {
@@ -69,9 +72,9 @@ struct GameView: View {
                                 Text("No eligible cards. Release to cancel.")
                             } else if let target = drag.target {
                                 let count = drag.selection.required.union([target]).count
-                                Text(count == 1 ? "Release to hint this card" : "Release to hint \(count) cards")
+                                Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
                             } else {
-                                Text("Drag to an eligible card, then release")
+                                Text("Drop on a card")
                             }
                         }
                         .font(.subheadline)
@@ -91,13 +94,42 @@ struct GameView: View {
                     let location = drag.location
                     let frame = proxy.frame(in: .global)
                     let y = location.y - frame.minY
-                    HintPointer(drag: drag, showBadge: y > 115)
+                    HintPointer(drag: drag, showBadge: y > HintPointer.badgeThreshold)
                         .position(x: location.x - frame.minX, y: y)
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
         }
+        .overlay {
+            if let drop, !reduceMotion {
+                GeometryReader { proxy in
+                    let frame = proxy.frame(in: .global)
+                    let startY = drop.start.y - frame.minY
+                    let badgeOffset = startY > HintPointer.badgeThreshold ? HintPointer.badgeOffset : 0
+                    HintSymbol(hint: drop.hint)
+                        .padding(7)
+                        .background(.regularMaterial, in: Circle())
+                        .scaleEffect(drop.arrived ? 0.25 : 1.12)
+                        .opacity(drop.arrived ? 0 : 1)
+                        .position(
+                            x: (drop.arrived ? drop.end.x : drop.start.x) - frame.minX,
+                            y: drop.arrived ? drop.end.y - frame.minY : startY - badgeOffset
+                        )
+                        .onAppear {
+                            withAnimation(.easeIn(duration: 0.22)) {
+                                self.drop?.arrived = true
+                            } completion: {
+                                if self.drop?.id == drop.id { self.drop = nil }
+                            }
+                        }
+                }
+                .id(drop.id)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: dropCount)
         .sensoryFeedback(.impact(weight: .light), trigger: drag != nil) { _, active in active }
         .sensoryFeedback(.selection, trigger: drag?.target) { _, target in target != nil }
         .background {
@@ -138,12 +170,27 @@ struct GameView: View {
             EmptyView()
         } else {
             BottomActionBarView(interaction: $interaction, tips: tips,
-                                cardFrames: cardFrames, dragState: $drag)
+                                cardFrames: cardFrames, dragState: $drag) { hint, point, id in
+                dropCount += 1
+                guard !reduceMotion, let frame = cardFrames[id] else { return }
+                drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))
+            }
         }
     }
 }
 
+private struct HintDrop: Identifiable {
+    let id = UUID()
+    let hint: Note.ExplicitHint
+    let start: CGPoint
+    let end: CGPoint
+    var arrived = false
+}
+
 private struct HintPointer: View {
+    static let badgeThreshold: CGFloat = 115
+    static let badgeOffset: CGFloat = 58
+
     let drag: HintDrag
     let showBadge: Bool
 
@@ -168,7 +215,7 @@ private struct HintPointer: View {
                     .background(.regularMaterial, in: Circle())
                     .overlay(Circle().strokeBorder(.white, lineWidth: 2))
                     .scaleEffect(ready ? 1.12 : 1)
-                    .offset(y: -58)
+                    .offset(y: -Self.badgeOffset)
             }
         }
         .frame(width: 50, height: 50)
