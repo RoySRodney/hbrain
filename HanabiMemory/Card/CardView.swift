@@ -125,6 +125,7 @@ struct CardView: View {
                             .font(.title)
                         if rankHint.touchedWhileChop {
                             Text("C")
+                                .modifier(TiltVisibility(.chop))
                         }
                         if let givenInRound = rankHint.givenInRound {
                             Text("\(givenInRound)")
@@ -203,6 +204,7 @@ struct CardView: View {
                 }
             if suitHint.touchedWhileChop {
                 Text("C")
+                    .modifier(TiltVisibility(.chop))
             }
             if let givenInRound = suitHint.givenInRound {
                 Text("\(givenInRound)")
