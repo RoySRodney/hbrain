@@ -58,6 +58,34 @@ struct HistoryView: View {
     private let rounds: [HistoryRound]
     @State private var selectedRound: Int
     @State private var step = 0
+    @State private var playing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var atEnd: Bool {
+        guard let last = rounds.last else { return true }
+        return selectedRound == rounds.count - 1 && step == last.steps.count - 1
+    }
+
+    private var playbackControls: some View {
+        HStack {
+            Button("Restart playback", systemImage: "backward.end.fill") {
+                selectedRound = 0
+                step = 0
+                playing = true
+            }
+            Button(playing ? "Pause history" : "Play history", systemImage: playing ? "pause.fill" : "play.fill") {
+                if atEnd {
+                    selectedRound = 0
+                    step = 0
+                }
+                playing.toggle()
+            }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
+        .disabled(rounds.count == 1 && rounds.first?.steps.count == 1)
+    }
 
     init(history: GameModel.GameHistory) {
         rounds = HistoryRound.group(history)
@@ -74,6 +102,7 @@ struct HistoryView: View {
                         .monospacedDigit()
                 }
                 Spacer()
+                if !rounds.isEmpty { playbackControls }
                 Button("Done") { dismiss() }
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(Color(.Theme.buttonText))
@@ -86,6 +115,18 @@ struct HistoryView: View {
             } else {
                 review(rounds[selectedRound])
             }
+        }
+        .task(id: playing) {
+            guard playing else { return }
+            while !atEnd {
+                do { try await Task.sleep(for: .seconds(1.6)) } catch { return }
+                guard playing, !Task.isCancelled else { return }
+                moveStep(by: 1)
+            }
+            playing = false
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { playing = false }
         }
         .padding(.horizontal)
         .foregroundStyle(Color(.Theme.primaryText))
@@ -107,7 +148,7 @@ struct HistoryView: View {
     private func moveStep(by direction: Int) {
         let next = step + direction
         let adjacent = selectedRound + direction
-        withAnimation(GameStyle.transition) {
+        withAnimation(reduceMotion ? nil : GameStyle.transition) {
             if rounds[selectedRound].steps.indices.contains(next) {
                 step = next
             } else if rounds.indices.contains(adjacent) {
@@ -169,10 +210,12 @@ struct HistoryView: View {
                     let delta = drag.translation
                     guard abs(delta.width) > 40,
                           abs(delta.width) > abs(delta.height) * 1.3 else { return }
+                    playing = false
                     moveStep(by: delta.width < 0 ? 1 : -1)
                 }
             )
             Text(detail.summary)
+                .contentTransition(.opacity)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .padding(.horizontal, 14).padding(.vertical, 4)
@@ -180,11 +223,12 @@ struct HistoryView: View {
             .popoverTip(HistoryNavigationTip(), arrowEdge: .bottom)
             strip(count: round.steps.count, selection: step, isRound: false) { index in
                 round.detail(at: index, newestFirst: newestFirst).title
-            } select: { step = $0 }
+            } select: { playing = false; step = $0 }
             .id(round.number)
             strip(count: rounds.count, selection: selectedRound, isRound: true) {
                 String(rounds[$0].number)
             } select: {
+                playing = false
                 step = 0
                 selectedRound = $0
             }
