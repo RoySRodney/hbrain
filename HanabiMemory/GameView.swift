@@ -12,7 +12,17 @@ struct CardFrames: PreferenceKey {
 struct HintDrag {
     let selection: HintSelection
     let location: CGPoint
-    var target: Card.ID?
+    enum Destination: Equatable {
+        case card(Card.ID)
+        case noCards
+    }
+
+    let destination: Destination?
+
+    var target: Card.ID? {
+        if case .card(let id) = destination { return id }
+        return nil
+    }
 }
 
 struct GameView: View {
@@ -22,6 +32,7 @@ struct GameView: View {
     @State private var drop: HintDrop?
     @State private var dropCount = 0
     @State private var cardFrames: [Card.ID: CGRect] = [:]
+    @State private var noCardsFrame: CGRect = .zero
     @State private var drag: HintDrag?
     @Namespace private var cardNamespace
     @State private var interaction: GameInteraction = .idle
@@ -68,13 +79,19 @@ struct GameView: View {
                                 .background(.background, in: Circle())
                                 .accessibilityLabel(drag.selection.hint.description)
                             Divider().frame(height: 16)
-                            if drag.selection.allowed.isEmpty {
-                                Text("No eligible cards. Release to cancel.")
+                            if drag.destination == .noCards {
+                                Text("Release to hint no cards")
                             } else if let target = drag.target {
                                 let count = drag.selection.quickHintCards(for: target).count
                                 Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
                             } else {
-                                Text("Drop on a card")
+                                if drag.selection.allowed.isEmpty {
+                                    Text("Drop on “No cards”")
+                                } else if drag.selection.required.isEmpty {
+                                    Text("Drop on a card or “No cards”")
+                                } else {
+                                    Text("Drop on a card")
+                                }
                             }
                         }
                         .font(.subheadline)
@@ -131,7 +148,7 @@ struct GameView: View {
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: dropCount)
         .sensoryFeedback(.impact(weight: .light), trigger: drag != nil) { _, active in active }
-        .sensoryFeedback(.selection, trigger: drag?.target) { _, target in target != nil }
+        .sensoryFeedback(.selection, trigger: drag?.destination) { _, target in target != nil }
         .background {
             Image(.Theme.festivalSky)
                 .resizable()
@@ -147,6 +164,20 @@ struct GameView: View {
         .animation(.default, value: interaction.selection?.hint)
         .environment(gameModel)
         .overlay { TipView(tips.currentTip as? IntroTip) }
+    }
+
+    private func noCardsTarget(active: Bool) -> some View {
+        Label("No cards", systemImage: "circle.slash")
+            .font(.subheadline.bold())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(active ? Color(.Theme.buttonText) : Color(.Theme.primaryText))
+            .background(active ? Color(.Theme.primaryButtonBackground) : Color(.Theme.background), in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(.tint, style: StrokeStyle(lineWidth: 2, dash: active ? [] : [5, 4]))
+            }
+            .allowsHitTesting(false)
     }
 
     private var topBar: some View {
@@ -174,10 +205,17 @@ struct GameView: View {
             EmptyView()
         } else {
             BottomActionBarView(interaction: $interaction, tips: tips,
-                                cardFrames: cardFrames, drag: $drag) { hint, point, id in
+                                cardFrames: cardFrames, noCardsFrame: noCardsFrame, drag: $drag) { hint, point, frame in
                 dropCount += 1
-                guard !reduceMotion, let frame = cardFrames[id] else { return }
+                guard !reduceMotion else { return }
                 drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { noCardsFrame = $0 }
+            .overlay {
+                if let drag, drag.selection.required.isEmpty {
+                    noCardsTarget(active: drag.destination == .noCards)
+                        .padding(.vertical, 6)
+                }
             }
             .disabled(interaction.departingCardID != nil)
         }
@@ -200,7 +238,7 @@ private struct HintPointer: View {
     let showBadge: Bool
 
     var body: some View {
-        let ready = drag.target != nil
+        let ready = drag.destination != nil
         ZStack {
             Circle()
                 .stroke(.black.opacity(0.45), lineWidth: 6)

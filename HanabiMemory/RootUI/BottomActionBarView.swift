@@ -14,8 +14,9 @@ struct BottomActionBarView: View {
     @Binding var interaction: GameInteraction
     let tips: TipGroup
     let cardFrames: [Card.ID: CGRect]
+    let noCardsFrame: CGRect
     @Binding var drag: HintDrag?
-    let onDrop: (Note.ExplicitHint, CGPoint, Card.ID) -> Void
+    let onDrop: (Note.ExplicitHint, CGPoint, CGRect) -> Void
     @GestureState private var touching = false
     @State private var confirmations = 0
 
@@ -120,23 +121,34 @@ struct BottomActionBarView: View {
                 let selection = drag?.selection ?? HintSelection(hint: hint, hand: game.hand, rules: settings.gameRules)
                 guard selection.hint == hint else { return }
                 drag = HintDrag(selection: selection, location: value.location,
-                                target: target(at: value.location, for: selection))
+                                destination: destination(at: value.location, for: selection))
             }
             .onEnded { value in
                 defer { drag = nil }
                 guard interaction.isIdle else { return }
                 let selection = HintSelection(hint: hint, hand: game.hand, rules: settings.gameRules)
-                guard let id = target(at: value.location, for: selection) else { return }
-                game.receiveHint(hint, cardIDs: selection.quickHintCards(for: id))
-                onDrop(hint, value.location, id)
+                guard let destination = destination(at: value.location, for: selection) else { return }
+                switch destination {
+                case .card(let id):
+                    guard let frame = cardFrames[id] else { return }
+                    game.receiveHint(hint, cardIDs: selection.quickHintCards(for: id))
+                    onDrop(hint, value.location, frame)
+                case .noCards:
+                    game.receiveHint(hint, cardIDs: [])
+                    onDrop(hint, value.location, noCardsFrame)
+                }
             }
             .exclusively(before: TapGesture().onEnded {
                 isSelected.wrappedValue.toggle()
             })
     }
 
-    private func target(at point: CGPoint, for selection: HintSelection) -> Card.ID? {
-        cardFrames.first { selection.allowed.contains($0.key) && $0.value.contains(point) }?.key
+    private func destination(at point: CGPoint, for selection: HintSelection) -> HintDrag.Destination? {
+        if selection.required.isEmpty && noCardsFrame.contains(point) { return .noCards }
+        guard let id = cardFrames.first(where: {
+            selection.allowed.contains($0.key) && $0.value.contains(point)
+        })?.key else { return nil }
+        return .card(id)
     }
 
     @ViewBuilder private var optionalConfirmButton: some View {
