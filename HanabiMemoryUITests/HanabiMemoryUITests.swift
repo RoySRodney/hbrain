@@ -75,6 +75,16 @@ final class HanabiMemoryUITests: XCTestCase {
         XCTAssertFalse(app.item("card.4").exists)
     }
 
+    @MainActor func testQuickHintByDragging() {
+        let app = startGame()
+        let hint = app.item("hint.Rank hint: two")
+        hint.press(forDuration: 0.35, thenDragTo: app.item("card.2"))
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 3))
+        hint.tap()
+        XCTAssertTrue(app.item("select.2").isSelected)
+        XCTAssertFalse(app.item("select.0").isEnabled)
+    }
+
     @MainActor func testCancelAndConfirmHint() {
         let app = startGame()
         let hint = app.item("hint.Rank hint: two")

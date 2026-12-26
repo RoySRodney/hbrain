@@ -1,9 +1,25 @@
 import SwiftUI
 import TipKit
 
+struct CardFrames: PreferenceKey {
+    static let defaultValue: [Card.ID: CGRect] = [:]
+
+    static func reduce(value: inout [Card.ID: CGRect], nextValue: () -> [Card.ID: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+
+struct HintDrag {
+    let selection: HintSelection
+    let location: CGPoint
+    var target: Card.ID?
+}
+
 struct GameView: View {
     let gameModel: GameModel
 
+    @State private var cardFrames: [Card.ID: CGRect] = [:]
+    @GestureState private var drag: HintDrag?
     @Namespace private var cardNamespace
     @State private var interaction: GameInteraction = .idle
     @State private var tips = TipGroup {
@@ -14,7 +30,9 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace, tips: tips)
+            GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
+                         tips: tips, drag: drag)
+                .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
 
             if case .editing(let card, let editId) = interaction {
                 FocusedCardView(
@@ -37,7 +55,51 @@ struct GameView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .opacity(gameModel.handCardIDs.isEmpty ? 0 : 1)
-        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            topBar
+                .opacity(drag == nil ? 1 : 0)
+                .overlay {
+                    if let drag {
+                        HStack(spacing: 10) {
+                            HintSymbol(hint: drag.selection.hint)
+                                .background(.background, in: Circle())
+                                .accessibilityLabel(drag.selection.hint.description)
+                            Divider().frame(height: 16)
+                            if drag.selection.allowed.isEmpty {
+                                Text("No eligible cards. Release to cancel.")
+                            } else if let target = drag.target {
+                                let count = drag.selection.required.union([target]).count
+                                Text(count == 1 ? "Release to hint this card" : "Release to hint \(count) cards")
+                            } else {
+                                Text("Drag to an eligible card, then release")
+                            }
+                        }
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(.regularMaterial, in: Capsule())
+                        .allowsHitTesting(false)
+                    }
+                }
+                .animation(.easeOut(duration: 0.15), value: drag != nil)
+        }
+        .overlay {
+            if let drag {
+                GeometryReader { proxy in
+                    let location = drag.location
+                    let frame = proxy.frame(in: .global)
+                    let y = location.y - frame.minY
+                    HintPointer(drag: drag, showBadge: y > 115)
+                        .position(x: location.x - frame.minX, y: y)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: drag != nil) { _, active in active }
+        .sensoryFeedback(.selection, trigger: drag?.target) { _, target in target != nil }
         .background {
             Image(.Theme.festivalSky)
                 .resizable()
@@ -75,7 +137,42 @@ struct GameView: View {
         if case .editing = interaction {
             EmptyView()
         } else {
-            BottomActionBarView(interaction: $interaction, tips: tips)
+            BottomActionBarView(interaction: $interaction, tips: tips,
+                                cardFrames: cardFrames, dragState: $drag)
         }
+    }
+}
+
+private struct HintPointer: View {
+    let drag: HintDrag
+    let showBadge: Bool
+
+    var body: some View {
+        let ready = drag.target != nil
+        ZStack {
+            Circle()
+                .stroke(.black.opacity(0.45), lineWidth: 6)
+            Circle()
+                .stroke(.white, style: StrokeStyle(lineWidth: 3, dash: ready ? [] : [6, 4]))
+            Circle()
+                .fill(.white)
+                .frame(width: 6, height: 6)
+
+            if showBadge {
+                Capsule()
+                    .fill(.white)
+                    .frame(width: 3, height: 14)
+                    .offset(y: -31)
+                HintSymbol(hint: drag.selection.hint)
+                    .padding(7)
+                    .background(.regularMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                    .scaleEffect(ready ? 1.12 : 1)
+                    .offset(y: -58)
+            }
+        }
+        .frame(width: 50, height: 50)
+        .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+        .animation(.snappy(duration: 0.15), value: ready)
     }
 }

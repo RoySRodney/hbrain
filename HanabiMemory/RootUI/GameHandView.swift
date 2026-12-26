@@ -2,11 +2,13 @@ import SwiftUI
 import TipKit
 
 struct GameHandView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(SettingsModel.self) private var settingsModel
     @Environment(GameModel.self) private var gameModel
     @Binding var interaction: GameInteraction
     let gameViewNamespace: Namespace.ID
     let tips: TipGroup
+    let drag: HintDrag?
 
     var body: some View {
         let cards: [Card] = switch settingsModel.cardOrderSetting {
@@ -20,6 +22,8 @@ struct GameHandView: View {
             ForEach(cards) { card in
                 VStack(spacing: 5) {
                     optionalCardChopContent(card: card)
+                        .opacity(drag == nil ? 1 : 0)
+                        .animation(.easeOut(duration: 0.15), value: drag != nil)
                     optionalCardStartingHandContent(card: card)
 
                     if case .editing(let focused, _) = interaction, focused.id == card.id {
@@ -47,9 +51,21 @@ struct GameHandView: View {
                             }
                             .accessibilityHidden(!interaction.isIdle)
                             .allowsHitTesting(interaction.isIdle)
+                            .overlay {
+                                if interaction.isIdle && drag?.target == card.id {
+                                    GameStyle.selection(opacity: 0.25)
+                                        .overlay(GameStyle.cardShape.strokeBorder(.tint, lineWidth: 3))
+                                }
+                            }
+                            .background {
+                                GeometryReader { proxy in
+                                    Color.clear.preference(key: CardFrames.self, value: [card.id: proxy.frame(in: .global)])
+                                }
+                            }
                             .overlay { selectionOverlay(for: card) }
                             .opacity(interaction.selection?.allowed.contains(card.id) == false ? 0.5 : 1)
                             .matchedGeometryEffect(id: card.id, in: gameViewNamespace)
+                            .modifier(HintBounce(active: !reduceMotion && drag?.selection.allowed.contains(card.id) == true))
                     }
                 }
             }
@@ -116,6 +132,18 @@ struct GameHandView: View {
                 .padding(.horizontal, 6)
                 .background(Color(.Theme.background), in: Capsule())
                 .opacity(gameModel.wasInStartingHand(card) ? 1 : 0)
+        }
+    }
+}
+
+private struct HintBounce: ViewModifier {
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        content.phaseAnimator(active ? [false, true] : [false]) { view, lifted in
+            view.offset(y: active && lifted ? -7 : 0)
+        } animation: { lifted in
+            lifted ? .easeOut(duration: 0.32) : .spring(duration: 0.45, bounce: 0.4)
         }
     }
 }
