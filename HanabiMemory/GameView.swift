@@ -71,7 +71,7 @@ struct GameView: View {
                             if drag.selection.allowed.isEmpty {
                                 Text("No eligible cards. Release to cancel.")
                             } else if let target = drag.target {
-                                let count = drag.selection.required.union([target]).count
+                                let count = drag.selection.quickHintCards(for: target).count
                                 Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
                             } else {
                                 Text("Drop on a card")

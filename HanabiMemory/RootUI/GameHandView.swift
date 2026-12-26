@@ -22,13 +22,16 @@ struct GameHandView: View {
         let eligible = cards.filter { drag?.selection.allowed.contains($0.id) == true }.map(\.id)
 
         let nearest = approachingCard(in: eligible)
+        let recipients = drag.flatMap { hint in
+            hint.target.map { hint.selection.quickHintCards(for: $0) }
+        } ?? []
 
         HStack(alignment: .bottom) {
             ForEach(cards) { card in
                 let identity = settingsModel.revealKnownCards
                     ? CardKnowledge(notes: card.notes).identity(using: settingsModel.gameRules)
                     : nil
-                let targeted = drag?.target == card.id
+                let targeted = recipients.contains(card.id)
                 let departing = interaction.departingCardID == card.id
                 VStack(spacing: 5) {
                     optionalCardChopContent(card: card)

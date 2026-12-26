@@ -58,6 +58,10 @@ final class HintSelection {
         selected = mandatory
     }
 
+    func quickHintCards(for target: Card.ID) -> Set<Card.ID> {
+        required.union([target])
+    }
+
     func toggle(_ id: Card.ID) {
         guard allowed.contains(id), !required.contains(id) else { return }
         selected.formSymmetricDifference([id])
