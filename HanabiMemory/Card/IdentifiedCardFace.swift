@@ -4,7 +4,6 @@ struct IdentifiedCardFace: View {
     @Environment(SettingsModel.self) private var settings
     @Environment(\.colorScheme) private var colorScheme
     let identity: CardKnowledge.Identity
-    let showChop: Bool
 
     private var original: Bool { settings.suitIconStyle == .original }
     private var dark: Bool { colorScheme == .dark }
@@ -32,16 +31,6 @@ struct IdentifiedCardFace: View {
                         .rotationEffect(.degrees(180))
                 }
                 .padding(margin + width * 0.034)
-
-                if showChop {
-                    Text("C")
-                        .font(.system(size: width * 0.09, weight: .bold, design: .rounded))
-                        .foregroundStyle(.indigo)
-                        .padding(width * 0.025)
-                        .background(paper, in: Circle())
-                        .frame(maxHeight: .infinity, alignment: .top)
-                        .padding(.top, margin + 4)
-                }
             }
         }
     }

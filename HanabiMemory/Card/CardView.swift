@@ -18,11 +18,8 @@ struct CardView: View {
         cardShape
             .overlay {
                 if let identity {
-                    IdentifiedCardFace(
-                        identity: identity,
-                        showChop: settings.chopSetting.isEnabled && card.notes.contains(where: \.touchedWhileChop)
-                    )
-                    .clipShape(GameStyle.cardShape)
+                    IdentifiedCardFace(identity: identity)
+                        .clipShape(GameStyle.cardShape)
                 } else {
                     let hints = CardHints(
                         card: card, showChop: settings.chopSetting.isEnabled,
