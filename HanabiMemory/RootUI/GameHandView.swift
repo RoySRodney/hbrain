@@ -54,6 +54,7 @@ struct GameHandView: View {
                                     guard interaction.isIdle, !expanded else { return }
                                     gameModel.playCard(id: card.id)
                                 },
+                                slotBottom: cardFrames[card.id]?.maxY ?? 500,
                                 inspect: { showing in
                                     inspected = showing ? card : nil
                                 },
@@ -112,6 +113,7 @@ struct GameHandView: View {
                 .zIndex(departing ? 1 : 0)
             }
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.28), value: gameModel.handCardIDs)
         .overlay {
             if let inspected, let index = cards.firstIndex(where: { $0.id == inspected.id }) {
                 PossibilityView(card: inspected, position: index + 1)
