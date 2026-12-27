@@ -51,8 +51,7 @@ struct GameHandView: View {
                         )
                             .modifier(SwipeableViewModifier(
                                 triggerOnPress: {
-                                    guard interaction.isIdle, !expanded else { return }
-                                    interaction = .editing(card, UUID())
+                                    focus(card)
                                 },
                                 removeViewOnSwipeUp: {
                                     guard interaction.isIdle, !expanded, undoPreview == nil, drag == nil else { return }
@@ -74,8 +73,7 @@ struct GameHandView: View {
                             .accessibilityHint("Hold to see possible identities, then slide across the hand.")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction {
-                                guard interaction.isIdle, !expanded else { return }
-                                interaction = .editing(card, UUID())
+                                focus(card)
                             }
                             .accessibilityHidden(!interaction.isIdle)
                             .allowsHitTesting(interaction.isIdle)
@@ -192,6 +190,13 @@ struct GameHandView: View {
             .accessibilityLabel("Play card")
         default:
             EmptyView()
+        }
+    }
+
+    private func focus(_ card: Card) {
+        guard interaction.isIdle, !expanded else { return }
+        withAnimation(reduceMotion ? nil : GameStyle.transition) {
+            interaction = .editing(card, UUID())
         }
     }
 
