@@ -134,7 +134,6 @@ struct CardView: View {
             rankHints(hints, isMini: true)
         }
         .fontWeight(.semibold)
-        .frame(maxHeight: 20, alignment: .bottom)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity,
@@ -156,16 +155,16 @@ struct CardView: View {
                                     .font(isMini ? .footnote : nil)
                                     .padding(.horizontal, isMini ? 1 : 5)
                             }
+                            .frame(height: 20)
                             .padding(.horizontal, -1)
                     } else {
                         VStack(spacing: 0) {
+                            if rankHint.touchedWhileChop {
+                                chopMarker
+                            }
                             Text(rankHint.rank.description)
                                 .font(.title)
-                                .overlay(alignment: .top) {
-                                    if rankHint.touchedWhileChop {
-                                        chopMarker.alignmentGuide(.top) { $0[.bottom] }
-                                    }
-                                }
+                                .fixedSize()
                             if let givenInRound = rankHint.givenInRound {
                                 Text("\(givenInRound)")
                             }
@@ -243,14 +242,13 @@ struct CardView: View {
                             .opacity(0.7)
                     }
                 }
-                .overlay(alignment: .bottom) {
-                    if suitHint.touchedWhileChop {
-                        chopMarker.alignmentGuide(.bottom) { $0[.top] }
-                    }
-                }
+            if suitHint.touchedWhileChop {
+                chopMarker
+                    .padding(.bottom, 2)
+            }
             if let givenInRound = suitHint.givenInRound {
                 Text("\(givenInRound)")
-                    .padding(.top, settings.chopSetting.isEnabled ? 16 : 0)
+                    .padding(.top, settings.chopSetting.isEnabled && !suitHint.touchedWhileChop ? 16 : 0)
             }
         }
         .forecast(confirmedHints?.suits.contains(suitHint) == false)
