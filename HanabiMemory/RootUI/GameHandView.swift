@@ -55,10 +55,10 @@ struct GameHandView: View {
                                     interaction = .editing(card, UUID())
                                 },
                                 removeViewOnSwipeUp: {
-                                    guard interaction.isIdle, !expanded else { return }
-                                    gameModel.playCard(id: card.id)
+                                    guard interaction.isIdle, !expanded, undoPreview == nil, drag == nil else { return }
+                                    dismissCard(card.id, swiped: true)
                                 },
-                                slotBottom: cardFrames[card.id]?.maxY ?? 500,
+                                leaving: departing,
                                 inspect: { showing in
                                     inspected = showing ? card : nil
                                 },
@@ -183,7 +183,8 @@ struct GameHandView: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
         case .playing:
             Button {
-                playFromButton(card.id)
+                guard case .playing = interaction else { return }
+                dismissCard(card.id, swiped: false)
             } label: {
                 GameStyle.selection(opacity: 0.18)
                     .overlay { Image(systemName: "chevron.up.circle.fill").font(.title) }
@@ -194,9 +195,9 @@ struct GameHandView: View {
         }
     }
 
-    private func playFromButton(_ id: Card.ID) {
-        guard case .playing = interaction else { return }
-        let exit = reduceMotion ? Animation.easeOut(duration: 0.14) : .easeIn(duration: 0.3)
+    private func dismissCard(_ id: Card.ID, swiped: Bool) {
+        let motion = swiped ? Animation.linear(duration: 0.2) : .easeIn(duration: 0.3)
+        let exit = reduceMotion ? Animation.easeOut(duration: 0.14) : motion
         withAnimation(exit, completionCriteria: .removed) {
             interaction = .departing(id)
         } completion: {

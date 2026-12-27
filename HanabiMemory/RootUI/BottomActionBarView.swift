@@ -267,6 +267,7 @@ struct BottomActionBarView: View {
             Toggle(isOn: Binding(
                 get: { interaction.isPlaying },
                 set: { playing in
+                    guard interaction.departingCardID == nil else { return }
                     guard interaction.isPlaying || interaction.isIdle else { return }
                     interaction = playing ? .playing : .idle
                 }

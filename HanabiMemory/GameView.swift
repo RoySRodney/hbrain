@@ -214,7 +214,7 @@ struct GameView: View {
 
     private var topBar: some View {
         HStack {
-            if interaction.isIdle {
+            if interaction.isIdle || interaction.isPlaying {
                 GameToolbar(gameModel: gameModel,
                             giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil,
                             isPresentingUndoConfirmation: $previewingUndo,
@@ -245,6 +245,7 @@ struct GameView: View {
             }
         }
         .gameToolbarStyle()
+        .disabled(interaction.isPlaying)
     }
 
     @ViewBuilder private var bottomBar: some View {

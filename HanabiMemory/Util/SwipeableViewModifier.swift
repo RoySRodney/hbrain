@@ -13,11 +13,10 @@ struct SwipeableViewModifier: ViewModifier {
     @State private var moved = false
     @State private var inspecting = false
     @State private var dragOffset: CGSize = .zero
-    @State private var leaving = false
 
     let triggerOnPress: () -> Void
     let removeViewOnSwipeUp: () -> Void
-    var slotBottom: CGFloat = 500
+    var leaving = false
     var inspect: (Bool) -> Void = { _ in }
     var moveInspection: (CGPoint) -> Void = { _ in }
 
@@ -26,16 +25,8 @@ struct SwipeableViewModifier: ViewModifier {
             .shadow(radius: (pressing || leaving) && !inspecting ? 12 : 0)
             .scaleEffect((pressing || leaving) && !inspecting ? 1.05 : 1)
             .animation(reduceMotion ? nil : .spring, value: pressing)
-            .offset(x: dragOffset.width, y: leaving && !reduceMotion ? -slotBottom - 48 : dragOffset.height)
-            .opacity(leaving && reduceMotion ? 0 : 1)
-            .transaction(value: leaving) { transaction in
-                guard leaving else { return }
-                // Keep the same card in the hand until its final frame has left the screen.
-                transaction.addAnimationCompletion(criteria: .removed) {
-                    removeViewOnSwipeUp()
-                }
-            }
-            .animation(reduceMotion ? .easeOut(duration: 0.12) : .linear(duration: 0.2), value: leaving)
+            // The hand animates the departure from the current drag position.
+            .offset(leaving ? .zero : dragOffset)
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
                 .updating($pressing) { _, down, _ in down = true }
                 .onChanged { value in
@@ -56,7 +47,7 @@ struct SwipeableViewModifier: ViewModifier {
                         triggerOnPress()
                     } else if (value.predictedEndTranslation.height < -400 && value.translation.height < -50)
                                 || value.translation.height < -200 {
-                        leaving = true
+                        removeViewOnSwipeUp()
                     }
                 })
             .allowsHitTesting(!leaving)
@@ -72,7 +63,7 @@ struct SwipeableViewModifier: ViewModifier {
                 if inspecting { inspect(false) }
                 inspecting = false
                 moved = false
-                if !leaving { dragOffset = .zero }
+                dragOffset = .zero
             }
             .onDisappear { if inspecting { inspect(false) } }
             .rotation3DEffect(.degrees(Double(dragOffset.width / 10)), axis: (x: 0, y: 1, z: 0))
