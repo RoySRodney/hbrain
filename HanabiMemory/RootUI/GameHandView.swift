@@ -44,7 +44,11 @@ struct GameHandView: View {
                         // Reserve the slot without registering a second matched geometry source.
                         CardView(card: card).hidden()
                     } else {
-                        RevealingCard(card: card)
+                        RevealingCard(
+                            card: card,
+                            confirmedCard: interaction.selection != nil && undoPreview == nil
+                                ? gameModel.cards[card.id] : nil
+                        )
                             .modifier(SwipeableViewModifier(
                                 triggerOnPress: {
                                     guard interaction.isIdle, !expanded else { return }

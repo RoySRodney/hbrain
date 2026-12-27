@@ -12,13 +12,24 @@ struct RevealingCard: View {
     @Environment(SettingsModel.self) private var settings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let card: Card
+    var confirmedCard: Card? = nil
     var showHistory = false
 
     var body: some View {
         let identity = settings.revealKnownCards
             ? CardKnowledge(notes: card.notes).identity(using: settings.gameRules)
             : nil
-        CardFlip(card: card, identity: identity, showHistory: showHistory, progress: identity == nil ? 0 : 1)
+        let confirmedHints = confirmedCard.map {
+            CardHints(card: $0, showChop: settings.chopSetting.isEnabled,
+                      showHistory: showHistory, rules: settings.gameRules)
+        }
+        let previewFace = identity != nil && confirmedCard.map {
+            CardKnowledge(notes: $0.notes).identity(using: settings.gameRules) != identity
+        } == true
+        CardFlip(card: card, identity: identity, showHistory: showHistory,
+                 confirmedHints: confirmedHints, previewFace: previewFace,
+                 previewTouch: card.isActive && confirmedCard?.isActive == false,
+                 progress: identity == nil ? 0 : 1)
             .animation(reduceMotion || identity == nil ? nil : .easeInOut(duration: 0.38), value: identity != nil)
             .accessibilityValue(identity.map { "\($0.suit) \($0.rank.description)" } ?? "")
     }
@@ -28,6 +39,9 @@ private struct CardFlip: View, Animatable {
     let card: Card
     let identity: CardKnowledge.Identity?
     let showHistory: Bool
+    let confirmedHints: CardHints?
+    let previewFace: Bool
+    let previewTouch: Bool
     var progress: Double
 
     var animatableData: Double {
@@ -39,9 +53,24 @@ private struct CardFlip: View, Animatable {
         // Swap faces edge-on and rotate the front toward the viewer without mirroring it.
         let faceUp = progress >= 0.5
         let angle = (faceUp ? progress - 1 : progress) * 180
-        CardView(card: card, identity: faceUp ? identity : nil, showHistory: showHistory)
+        CardView(card: card, identity: faceUp ? identity : nil, showHistory: showHistory,
+                 confirmedHints: confirmedHints, previewFace: previewFace, previewTouch: previewTouch)
             .compositingGroup()
             .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+    }
+}
+
+private extension View {
+    func forecast(_ pending: Bool, radius: CGFloat = 6, outset: CGFloat = 0) -> some View {
+        self.opacity(pending ? 0.6 : 1)
+            .overlay {
+                if pending {
+                    RoundedRectangle(cornerRadius: radius)
+                        .strokeBorder(Color(.Theme.primaryText), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                        .padding(-outset)
+                        .allowsHitTesting(false)
+                }
+            }
     }
 }
 
@@ -51,12 +80,18 @@ struct CardView: View {
     var identity: CardKnowledge.Identity? = nil
     var showHistory = false
 
+    var confirmedHints: CardHints? = nil
+    var previewFace = false
+    var previewTouch = false
+
     var body: some View {
         cardShape
             .overlay {
                 if let identity {
                     IdentifiedCardFace(identity: identity)
                         .clipShape(GameStyle.cardShape)
+                        .forecast(previewFace, radius: 8)
+                        .padding(previewFace ? 4 : 0)
                 } else {
                     let hints = CardHints(
                         card: card, showChop: settings.chopSetting.isEnabled,
@@ -88,7 +123,9 @@ struct CardView: View {
 
     @ViewBuilder private var activeBorder: some View {
         GameStyle.cardShape
-            .strokeBorder(Color(.Theme.primaryButtonBackground), lineWidth: identity == nil ? 4 : 2)
+            .strokeBorder(Color(.Theme.primaryButtonBackground),
+                          style: StrokeStyle(lineWidth: identity == nil ? 4 : 2,
+                                             dash: previewTouch ? [7, 5] : []))
     }
 
     @ViewBuilder private func ranksOverlay(_ hints: [Card.RankHintViewModel]) -> some View {
@@ -108,31 +145,34 @@ struct CardView: View {
     @ViewBuilder private func rankHints(_ hints: [Card.RankHintViewModel], isMini: Bool) -> some View {
         HStack(spacing: isMini ? 2 : 4) {
             ForEach(hints, id: \.self) { rankHint in
-                if rankHint.isNegativeHint {
-                    Image(systemName: "circle.slash")
-                        .resizable()
-                        .scaledToFit()
-                        .opacity(0.5)
-                        .background {
-                            Text(rankHint.rank.description)
-                                .font(isMini ? .footnote : nil)
-                                .padding(.horizontal, isMini ? 1 : 5)
-                        }
-                        .padding(.horizontal, -1)
-                } else {
-                    VStack(spacing: 0) {
-                        Text(rankHint.rank.description)
-                            .font(.title)
-                            .overlay(alignment: .top) {
-                                if rankHint.touchedWhileChop {
-                                    chopMarker.alignmentGuide(.top) { $0[.bottom] }
-                                }
+                Group {
+                    if rankHint.isNegativeHint {
+                        Image(systemName: "circle.slash")
+                            .resizable()
+                            .scaledToFit()
+                            .opacity(0.5)
+                            .background {
+                                Text(rankHint.rank.description)
+                                    .font(isMini ? .footnote : nil)
+                                    .padding(.horizontal, isMini ? 1 : 5)
                             }
-                        if let givenInRound = rankHint.givenInRound {
-                            Text("\(givenInRound)")
+                            .padding(.horizontal, -1)
+                    } else {
+                        VStack(spacing: 0) {
+                            Text(rankHint.rank.description)
+                                .font(.title)
+                                .overlay(alignment: .top) {
+                                    if rankHint.touchedWhileChop {
+                                        chopMarker.alignmentGuide(.top) { $0[.bottom] }
+                                    }
+                                }
+                            if let givenInRound = rankHint.givenInRound {
+                                Text("\(givenInRound)")
+                            }
                         }
                     }
                 }
+                .forecast(confirmedHints?.ranks.contains(rankHint) == false, outset: rankHint.isNegativeHint ? 1 : 3)
             }
         }
     }
@@ -213,6 +253,7 @@ struct CardView: View {
                     .padding(.top, settings.chopSetting.isEnabled ? 16 : 0)
             }
         }
+        .forecast(confirmedHints?.suits.contains(suitHint) == false)
     }
 
     private var chopMarker: some View {
@@ -235,6 +276,7 @@ struct CardView: View {
                     .opacity(noteViewModel.modifier == .negation ? 0.2 : 0)
             }
             .clipShape(GameStyle.cardShape)
+            .forecast(confirmedHints?.implicit.contains(noteViewModel) == false)
         }
     }
 }
