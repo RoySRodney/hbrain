@@ -54,148 +54,163 @@ struct GameView: View {
         ChopTip()
     }
 
-    var body: some View {
-        ZStack {
-            GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
-                         tips: tips, drag: drag, cardFrames: cardFrames, expanded: expanded,
-                         undoPreview: previewingUndo ? gameModel.gameHistory.dropLast().last : nil)
-                .allowsHitTesting(!expanded && !previewingUndo)
-                .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
+    private var isEditing: Bool {
+        if case .editing = interaction { return true }
+        return false
+    }
 
-            if case .editing(let card, let editId) = interaction {
-                FocusedCardView(
-                    gameViewNamespace: cardNamespace,
-                    onDismiss: { edited in
-                        guard case .editing(let current, _) = interaction, current.id == edited.id else { return }
-                        withAnimation(GameStyle.transition) {
-                            gameModel.updateCard(card: edited)
-                            interaction = .idle
-                        }
-                    },
-                    focusCard: card
-                )
-                // A new card needs its own draft even while the previous editor is animating out.
-                .id(editId)
-                .padding(.vertical)
+    private var hand: some View {
+        GameHandView(interaction: $interaction, gameViewNamespace: cardNamespace,
+                     tips: tips, drag: drag, cardFrames: cardFrames, expanded: expanded,
+                     undoPreview: previewingUndo ? gameModel.gameHistory.dropLast().last : nil)
+            .allowsHitTesting(!expanded && !previewingUndo)
+            .onPreferenceChange(CardFrames.self) { cardFrames = $0 }
+    }
+
+    var body: some View {
+        hand
+            .padding(.horizontal)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .center : .bottom)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !expanded {
+                    bottomBar
+                        .opacity(isEditing ? 0 : 1)
+                        .transition(.opacity)
+                }
             }
-        }
-        .padding(.horizontal)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .center : .bottom)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !expanded { bottomBar.transition(.opacity) }
-        }
-        .opacity(gameModel.handCardIDs.isEmpty ? 0 : 1)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if !expanded {
-                topBar
-                    .opacity(drag == nil ? 1 : 0)
-                    .overlay {
-                        if let drag {
-                            HStack(spacing: 10) {
-                                HintSymbol(hint: drag.selection.hint)
-                                    .background(.background, in: Circle())
-                                    .accessibilityLabel(drag.selection.hint.description)
-                                Divider().frame(height: 16)
-                                if drag.destination == .noCards {
-                                    Text("Release to hint no cards")
-                                } else if let target = drag.target {
-                                    let count = drag.selection.quickHintCards(for: target).count
-                                    Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
-                                } else {
-                                    if drag.selection.allowed.isEmpty {
-                                        Text("Drop on “No cards”")
-                                    } else if drag.selection.required.isEmpty {
-                                        Text("Drop on a card or “No cards”")
+            .opacity(gameModel.handCardIDs.isEmpty ? 0 : 1)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !expanded {
+                    topBar
+                        .opacity(drag == nil && !isEditing ? 1 : 0)
+                        .overlay {
+                            if let drag {
+                                HStack(spacing: 10) {
+                                    HintSymbol(hint: drag.selection.hint)
+                                        .background(.background, in: Circle())
+                                        .accessibilityLabel(drag.selection.hint.description)
+                                    Divider().frame(height: 16)
+                                    if drag.destination == .noCards {
+                                        Text("Release to hint no cards")
+                                    } else if let target = drag.target {
+                                        let count = drag.selection.quickHintCards(for: target).count
+                                        Text(count == 1 ? "Release to hint" : "Release to hint \(count) cards")
                                     } else {
-                                        Text("Drop on a card")
+                                        if drag.selection.allowed.isEmpty {
+                                            Text("Drop on “No cards”")
+                                        } else if drag.selection.required.isEmpty {
+                                            Text("Drop on a card or “No cards”")
+                                        } else {
+                                            Text("Drop on a card")
+                                        }
                                     }
                                 }
+                                .font(.subheadline)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 8)
+                                .background(.regularMaterial, in: Capsule())
+                                .allowsHitTesting(false)
                             }
-                            .font(.subheadline)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(.regularMaterial, in: Capsule())
-                            .allowsHitTesting(false)
                         }
+                        .animation(.easeOut(duration: 0.15), value: drag != nil)
+                        .transition(.opacity)
+                }
+            }
+            // Keep both toolbar insets on the hand while the editor uses the full screen.
+            .allowsHitTesting(!isEditing)
+            .accessibilityHidden(isEditing)
+            .overlay {
+                if case .editing(let card, let editId) = interaction {
+                    FocusedCardView(
+                        gameViewNamespace: cardNamespace,
+                        onDismiss: { edited in
+                            guard case .editing(let current, _) = interaction, current.id == edited.id else { return }
+                            withAnimation(GameStyle.transition) {
+                                gameModel.updateCard(card: edited)
+                                interaction = .idle
+                            }
+                        },
+                        focusCard: card
+                    )
+                    // A new card needs its own draft even while the previous editor is animating out.
+                    .id(editId)
+                    .padding()
+                }
+            }
+            .overlay {
+                if let drag {
+                    GeometryReader { proxy in
+                        let location = drag.location
+                        let frame = proxy.frame(in: .global)
+                        let y = location.y - frame.minY
+                        HintPointer(drag: drag, showBadge: y > HintPointer.badgeThreshold)
+                            .position(x: location.x - frame.minX, y: y)
                     }
-                    .animation(.easeOut(duration: 0.15), value: drag != nil)
-                    .transition(.opacity)
-            }
-        }
-        .overlay {
-            if let drag {
-                GeometryReader { proxy in
-                    let location = drag.location
-                    let frame = proxy.frame(in: .global)
-                    let y = location.y - frame.minY
-                    HintPointer(drag: drag, showBadge: y > HintPointer.badgeThreshold)
-                        .position(x: location.x - frame.minX, y: y)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
-        }
-        .overlay {
-            if let drop, !reduceMotion {
-                GeometryReader { proxy in
-                    let frame = proxy.frame(in: .global)
-                    let startY = drop.start.y - frame.minY
-                    let badgeOffset = startY > HintPointer.badgeThreshold ? HintPointer.badgeOffset : 0
-                    HintSymbol(hint: drop.hint)
-                        .padding(7)
-                        .background(.regularMaterial, in: Circle())
-                        .scaleEffect(drop.arrived ? 0.25 : 1.12)
-                        .opacity(drop.arrived ? 0 : 1)
-                        .position(
-                            x: (drop.arrived ? drop.end.x : drop.start.x) - frame.minX,
-                            y: drop.arrived ? drop.end.y - frame.minY : startY - badgeOffset
-                        )
-                        .onAppear {
-                            withAnimation(.easeIn(duration: 0.22)) {
-                                self.drop?.arrived = true
-                            } completion: {
-                                if self.drop?.id == drop.id { self.drop = nil }
+            .overlay {
+                if let drop, !reduceMotion {
+                    GeometryReader { proxy in
+                        let frame = proxy.frame(in: .global)
+                        let startY = drop.start.y - frame.minY
+                        let badgeOffset = startY > HintPointer.badgeThreshold ? HintPointer.badgeOffset : 0
+                        HintSymbol(hint: drop.hint)
+                            .padding(7)
+                            .background(.regularMaterial, in: Circle())
+                            .scaleEffect(drop.arrived ? 0.25 : 1.12)
+                            .opacity(drop.arrived ? 0 : 1)
+                            .position(
+                                x: (drop.arrived ? drop.end.x : drop.start.x) - frame.minX,
+                                y: drop.arrived ? drop.end.y - frame.minY : startY - badgeOffset
+                            )
+                            .onAppear {
+                                withAnimation(.easeIn(duration: 0.22)) {
+                                    self.drop?.arrived = true
+                                } completion: {
+                                    if self.drop?.id == drop.id { self.drop = nil }
+                                }
                             }
-                        }
+                    }
+                    .id(drop.id)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .id(drop.id)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
-        }
-        .sensoryFeedback(.impact(weight: .medium), trigger: dropCount)
-        .sensoryFeedback(.impact(weight: .light), trigger: drag != nil) { _, active in active }
-        .sensoryFeedback(.selection, trigger: drag?.destination) { _, target in target != nil }
-        .background {
-            Image(.Theme.festivalSky)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-                .onTapGesture {
-                    guard interaction.departingCardID == nil else { return }
-                    withAnimation(GameStyle.transition) { interaction = .idle }
-                }
-        }
-        .foregroundStyle(Color(.Theme.primaryText))
-        .tint(Color(.Theme.primaryButtonBackground))
-        .animation(.default, value: interaction.selection?.hint)
-        .environment(gameModel)
-        .overlay {
-            if expanded {
-                Button { expanded = false } label: {
-                    Color.clear.contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .ignoresSafeArea()
-                .accessibilityLabel("Show controls")
-                .accessibilityAction(.escape) { expanded = false }
-            } else {
-                TipView(tips.currentTip as? IntroTip)
+            .sensoryFeedback(.impact(weight: .medium), trigger: dropCount)
+            .sensoryFeedback(.impact(weight: .light), trigger: drag != nil) { _, active in active }
+            .sensoryFeedback(.selection, trigger: drag?.destination) { _, target in target != nil }
+            .background {
+                Image(.Theme.festivalSky)
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        guard interaction.departingCardID == nil else { return }
+                        withAnimation(GameStyle.transition) { interaction = .idle }
+                    }
             }
-        }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: expanded)
+            .foregroundStyle(Color(.Theme.primaryText))
+            .tint(Color(.Theme.primaryButtonBackground))
+            .animation(.default, value: interaction.selection?.hint)
+            .environment(gameModel)
+            .overlay {
+                if expanded {
+                    Button { expanded = false } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .ignoresSafeArea()
+                    .accessibilityLabel("Show controls")
+                    .accessibilityAction(.escape) { expanded = false }
+                } else {
+                    TipView(tips.currentTip as? IntroTip)
+                }
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: expanded)
     }
 
     private func noCardsTarget(active: Bool) -> some View {
@@ -214,9 +229,9 @@ struct GameView: View {
 
     private var topBar: some View {
         HStack {
-            if interaction.isIdle || interaction.isPlaying {
+            if interaction.selection == nil {
                 GameToolbar(gameModel: gameModel,
-                            giveHintTip: drag == nil ? tips.currentTip as? GiveHintTip : nil,
+                            giveHintTip: interaction.isIdle && drag == nil ? tips.currentTip as? GiveHintTip : nil,
                             isPresentingUndoConfirmation: $previewingUndo,
                             isPresentingNewGameMenu: $showingNewGameMenu)
                 if !gameModel.handCardIDs.isEmpty {
@@ -227,7 +242,7 @@ struct GameView: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
                     .disabled(drag != nil)
-                    .popoverTip(drag == nil ? tips.currentTip as? ExpandHandTip : nil)
+                    .popoverTip(interaction.isIdle && drag == nil ? tips.currentTip as? ExpandHandTip : nil)
                 }
             } else {
                 if let selection = interaction.selection {
@@ -248,25 +263,21 @@ struct GameView: View {
         .disabled(interaction.isPlaying)
     }
 
-    @ViewBuilder private var bottomBar: some View {
-        if case .editing = interaction {
-            EmptyView()
-        } else {
-            BottomActionBarView(interaction: $interaction, tips: tips,
-                                cardFrames: cardFrames, noCardsFrame: noCardsFrame, drag: $drag) { hint, point, frame in
-                dropCount += 1
-                guard !reduceMotion else { return }
-                drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))
-            }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { noCardsFrame = $0 }
-            .overlay {
-                if let drag, drag.selection.required.isEmpty {
-                    noCardsTarget(active: drag.destination == .noCards)
-                        .padding(.vertical, 6)
-                }
-            }
-            .disabled(interaction.departingCardID != nil)
+    private var bottomBar: some View {
+        BottomActionBarView(interaction: $interaction, tips: tips,
+                            cardFrames: cardFrames, noCardsFrame: noCardsFrame, drag: $drag) { hint, point, frame in
+            dropCount += 1
+            guard !reduceMotion else { return }
+            drop = HintDrop(hint: hint, start: point, end: CGPoint(x: frame.midX, y: frame.midY))
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { noCardsFrame = $0 }
+        .overlay {
+            if let drag, drag.selection.required.isEmpty {
+                noCardsTarget(active: drag.destination == .noCards)
+                    .padding(.vertical, 6)
+            }
+        }
+        .disabled(interaction.departingCardID != nil)
     }
 }
 
