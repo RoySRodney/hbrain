@@ -18,6 +18,8 @@ struct BottomActionBarView: View {
     @Binding var drag: HintDrag?
     let onDrop: (Note.ExplicitHint, CGPoint, CGRect) -> Void
     @GestureState private var touching = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hintError: (id: UUID, message: String)?
     @State private var confirmations = 0
 
     var body: some View {
@@ -55,6 +57,13 @@ struct BottomActionBarView: View {
             }
         }
         .gameToolbarStyle()
+        .overlay(alignment: .top) {
+            hintErrorMessage
+                .alignmentGuide(.top) { $0[.bottom] + 4 }
+                .allowsHitTesting(false)
+        }
+        .onChange(of: interaction.selection?.selected) { hintError = nil }
+        .onChange(of: interaction.selection?.addNegativeHints) { hintError = nil }
         .sensoryFeedback(.impact(weight: .medium), trigger: confirmations)
         .onChange(of: touching) { _, down in
             // SwiftUI resets gesture state even when the system cancels without onEnded.
@@ -64,6 +73,71 @@ struct BottomActionBarView: View {
             if !idle { drag = nil }
         }
         .onDisappear { drag = nil }
+    }
+
+    private var hintErrorMessage: some View {
+        let message = hintError?.message ?? ""
+        return Label(message, systemImage: "exclamationmark.triangle.fill")
+            .font(.subheadline.bold())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Color(red: 0.65, green: 0.12, blue: 0.12), in: Capsule())
+            .fixedSize(horizontal: false, vertical: true)
+            .opacity(hintError == nil ? 0 : 1)
+            .keyframeAnimator(initialValue: CGFloat.zero, trigger: hintError?.id) { content, offset in
+                content.offset(x: reduceMotion ? 0 : offset)
+            } keyframes: { _ in
+                CubicKeyframe(-8, duration: 0.06)
+                CubicKeyframe(8, duration: 0.08)
+                CubicKeyframe(-5, duration: 0.08)
+                CubicKeyframe(5, duration: 0.08)
+                CubicKeyframe(0, duration: 0.06)
+            }
+            .task(id: hintError?.id) {
+                guard hintError != nil else { return }
+                AccessibilityNotification.Announcement(message).post()
+                do { try await Task.sleep(for: .seconds(3)) } catch { return }
+                hintError = nil
+            }
+    }
+
+    private func submit(_ selection: HintSelection, cards: Set<Card.ID>) -> Bool {
+        let result = game.receiveHint(selection.hint, cardIDs: cards, touchCards: selection.marksCards,
+                                        addNegativeHints: selection.addNegativeHints, rules: settings.gameRules)
+        guard case .failure(let failure) = result else {
+            hintError = nil
+            return true
+        }
+
+        func position(_ slot: Int) -> Int {
+            settings.cardOrderSetting == .chopRight ? game.hand.count - slot : slot + 1
+        }
+
+        let message: String
+        switch failure {
+        case .invalidSelection:
+            message = String(localized: "Select a card before giving this hint.")
+        case .noRank(let slot):
+            if case .rank(let rank) = selection.hint {
+                message = cards.contains(game.hand[slot].id)
+                    ? String(localized: "Card \(position(slot)) from the left can’t be a \(rank.description).")
+                    : String(localized: "Card \(position(slot)) from the left must be a \(rank.description). Include it in the hint.")
+            } else {
+                message = String(localized: "Card \(position(slot)) from the left has no possible rank left.")
+            }
+        case .noSuit(let slot):
+            if case .suit(let suit) = selection.hint {
+                let color = String(describing: suit)
+                message = cards.contains(game.hand[slot].id)
+                    ? String(localized: "Card \(position(slot)) from the left can’t match \(color).")
+                    : String(localized: "Card \(position(slot)) from the left must match \(color). Include it in the hint.")
+            } else {
+                message = String(localized: "Card \(position(slot)) from the left has no possible suit left.")
+            }
+        }
+        hintError = (UUID(), message)
+        return false
     }
 
     @ViewBuilder private func optionalHintButton(hint: Note.ExplicitHint) -> some View {
@@ -141,10 +215,10 @@ struct BottomActionBarView: View {
                 switch destination {
                 case .card(let id):
                     guard let frame = cardFrames[id] else { return }
-                    game.receiveHint(hint, cardIDs: selection.quickHintCards(for: id))
+                    guard submit(selection, cards: selection.quickHintCards(for: id)) else { return }
                     onDrop(hint, value.location, frame)
                 case .noCards:
-                    game.receiveHint(hint, cardIDs: [])
+                    guard submit(selection, cards: []) else { return }
                     onDrop(hint, value.location, noCardsFrame)
                 }
             }
@@ -171,9 +245,8 @@ struct BottomActionBarView: View {
             }
             Button {
                 guard interaction.selection === selection else { return }
+                guard submit(selection, cards: selection.selected) else { return }
                 interaction = .idle
-                game.receiveHint(selection.hint, cardIDs: selection.selected,
-                                 touchCards: selection.marksCards, addNegativeHints: selection.addNegativeHints)
                 confirmations += 1
             } label: {
                 Label(title, systemImage: "checkmark.circle.fill")

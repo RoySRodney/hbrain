@@ -89,15 +89,29 @@ extension GameModel: GameInteractor {
         }
     }
 
+    @discardableResult
     func receiveHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool = true,
-                     addNegativeHints: Bool = true) {
-        guard !handCardIDs.isEmpty, cardIDs.isSubset(of: handCardIDs) else { return }
-        guard addNegativeHints || !cardIDs.isEmpty else { return }
+                     addNegativeHints: Bool = true, rules: GameRules = GameRules()) -> Result<Void, HintFailure> {
+        guard !handCardIDs.isEmpty, cardIDs.isSubset(of: handCardIDs) else { return .failure(.invalidSelection) }
+        guard addNegativeHints || !cardIDs.isEmpty else { return .failure(.invalidSelection) }
         let slots = cardIDs.compactMap(slot(of:)).sorted()
         let updated = previewHint(hint, cardIDs: cardIDs, touchCards: touchCards, addNegativeHints: addNegativeHints)
+        for (slot, card) in updated.enumerated() where addNegativeHints || cardIDs.contains(card.id) {
+            let knowledge = CardKnowledge(notes: card.notes)
+            guard !knowledge.ranks.isEmpty else { return .failure(.noRank(slot: slot)) }
+            guard !knowledge.possibleSuits(using: rules).isEmpty else { return .failure(.noSuit(slot: slot)) }
+            // Explicit ranks override exclusions for display, so check the prior evidence too.
+            if case .rank(let rank) = hint {
+                let prior = CardKnowledge(notes: cards[card.id].notes)
+                guard cardIDs.contains(card.id) ? prior.ranks.contains(rank) : prior.ranks != [rank] else {
+                    return .failure(.noRank(slot: slot))
+                }
+            }
+        }
         record(.receivedHint(hint, slots: slots, marksCards: touchCards)) { state in
             for card in updated { state.cards[card.id] = card }
         }
+        return .success(())
     }
 
     func previewHint(_ hint: Note.ExplicitHint, cardIDs: Set<Card.ID>, touchCards: Bool,
