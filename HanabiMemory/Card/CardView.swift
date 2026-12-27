@@ -17,17 +17,14 @@ struct RevealingCard: View {
 
     var body: some View {
         let identity = settings.revealKnownCards
-            ? CardKnowledge(notes: card.notes).identity(using: settings.gameRules)
+            ? CardKnowledge(notes: (confirmedCard ?? card).notes).identity(using: settings.gameRules)
             : nil
         let confirmedHints = confirmedCard.map {
             CardHints(card: $0, showChop: settings.chopSetting.isEnabled,
                       showHistory: showHistory, rules: settings.gameRules)
         }
-        let previewFace = identity != nil && confirmedCard.map {
-            CardKnowledge(notes: $0.notes).identity(using: settings.gameRules) != identity
-        } == true
         CardFlip(card: card, identity: identity, showHistory: showHistory,
-                 confirmedHints: confirmedHints, previewFace: previewFace,
+                 confirmedHints: confirmedHints,
                  previewTouch: card.isActive && confirmedCard?.isActive == false,
                  progress: identity == nil ? 0 : 1)
             .animation(reduceMotion || identity == nil ? nil : .easeInOut(duration: 0.38), value: identity != nil)
@@ -40,7 +37,6 @@ private struct CardFlip: View, Animatable {
     let identity: CardKnowledge.Identity?
     let showHistory: Bool
     let confirmedHints: CardHints?
-    let previewFace: Bool
     let previewTouch: Bool
     var progress: Double
 
@@ -54,18 +50,18 @@ private struct CardFlip: View, Animatable {
         let faceUp = progress >= 0.5
         let angle = (faceUp ? progress - 1 : progress) * 180
         CardView(card: card, identity: faceUp ? identity : nil, showHistory: showHistory,
-                 confirmedHints: confirmedHints, previewFace: previewFace, previewTouch: previewTouch)
+                 confirmedHints: confirmedHints, previewTouch: previewTouch)
             .compositingGroup()
             .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
     }
 }
 
 private extension View {
-    func forecast(_ pending: Bool, radius: CGFloat = 6, outset: CGFloat = 0) -> some View {
+    func forecast(_ pending: Bool, outset: CGFloat = 0) -> some View {
         self.opacity(pending ? 0.6 : 1)
             .overlay {
                 if pending {
-                    RoundedRectangle(cornerRadius: radius)
+                    RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(Color(.Theme.primaryText), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                         .padding(-outset)
                         .allowsHitTesting(false)
@@ -81,7 +77,6 @@ struct CardView: View {
     var showHistory = false
 
     var confirmedHints: CardHints? = nil
-    var previewFace = false
     var previewTouch = false
 
     var body: some View {
@@ -90,8 +85,6 @@ struct CardView: View {
                 if let identity {
                     IdentifiedCardFace(identity: identity)
                         .clipShape(GameStyle.cardShape)
-                        .forecast(previewFace, radius: 8)
-                        .padding(previewFace ? 4 : 0)
                 } else {
                     let hints = CardHints(
                         card: card, showChop: settings.chopSetting.isEnabled,
