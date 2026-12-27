@@ -57,7 +57,7 @@ struct FocusedCardView: View {
                 }
                 .simultaneousGesture(dismissDrag)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 4) {
             toolbar
                 .padding(.horizontal)
                 .padding(.vertical, 4)

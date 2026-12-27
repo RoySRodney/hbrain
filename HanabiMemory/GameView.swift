@@ -136,7 +136,7 @@ struct GameView: View {
                     )
                     // A new card needs its own draft even while the previous editor is animating out.
                     .id(editId)
-                    .padding()
+                    .padding([.horizontal, .top])
                 }
             }
             .overlay {
