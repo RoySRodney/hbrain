@@ -21,7 +21,7 @@ struct RevealingCard: View {
             : nil
         let confirmedHints = confirmedCard.map {
             CardHints(card: $0, showChop: settings.chopSetting.isEnabled,
-                      showHistory: showHistory, rules: settings.gameRules)
+                      showHistory: showHistory, rules: settings.gameRules, showAllRanks: identity != nil)
         }
         CardFlip(card: card, identity: identity, showHistory: showHistory,
                  confirmedHints: confirmedHints,
@@ -85,19 +85,31 @@ struct CardView: View {
                 if let identity {
                     IdentifiedCardFace(identity: identity)
                         .clipShape(GameStyle.cardShape)
-                } else {
+                }
+                if identity == nil || confirmedHints != nil {
                     let hints = CardHints(
                         card: card, showChop: settings.chopSetting.isEnabled,
-                        showHistory: showHistory, rules: settings.gameRules
+                        showHistory: showHistory, rules: settings.gameRules, showAllRanks: identity != nil
                     )
-                    VStack {
-                        suitsOverlay(hints.suits)
-                        implicitsOverlay(hints.implicit)
-                            .modifier(TiltVisibility(.notes))
-                        ranksOverlay(hints.ranks)
+                    if identity != nil {
+                        VStack(spacing: 6) {
+                            suitRows(hints.suits)
+                            rankRow(hints.ranks)
+                        }
+                        .padding(6)
+                        .background(Color(.Theme.cardBackground), in: GameStyle.cardShape)
+                        .padding(4)
+                    } else {
+                        VStack {
+                            suitRows(hints.suits)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            implicitsOverlay(hints.implicit)
+                                .modifier(TiltVisibility(.notes))
+                            rankRow(hints.ranks)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        }
+                        .padding(8)
                     }
-                    .padding(8)
-
                 }
             }
             .overlay { activeBorder.opacity(card.isActive ? 1 : 0) }
@@ -121,17 +133,12 @@ struct CardView: View {
                                              dash: previewTouch ? [7, 5] : []))
     }
 
-    @ViewBuilder private func ranksOverlay(_ hints: [Card.RankHintViewModel]) -> some View {
+    @ViewBuilder private func rankRow(_ hints: [Card.RankHintViewModel]) -> some View {
         ViewThatFits {
             rankHints(hints, isMini: false)
             rankHints(hints, isMini: true)
         }
         .fontWeight(.semibold)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity,
-            alignment: .bottomTrailing
-        )
     }
 
     @ViewBuilder private func rankHints(_ hints: [Card.RankHintViewModel], isMini: Bool) -> some View {
@@ -169,7 +176,7 @@ struct CardView: View {
         }
     }
 
-    @ViewBuilder private func suitsOverlay(_ hints: [Card.SuitHintViewModel]) -> some View {
+    @ViewBuilder private func suitRows(_ hints: [Card.SuitHintViewModel]) -> some View {
         ViewThatFits {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(hints, id: \.self) {
@@ -198,11 +205,6 @@ struct CardView: View {
                 }
             }
         }
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity,
-            alignment: .topLeading
-        )
     }
 
     @ViewBuilder private func defaultSuitView(_ suitHint: Card.SuitHintViewModel) -> some View {

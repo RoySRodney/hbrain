@@ -41,7 +41,7 @@ struct CardHints {
     let suits: [Card.SuitHintViewModel]
     let implicit: [Card.ImplicitHintViewModel]
 
-    init(card: Card, showChop: Bool, showHistory: Bool, rules: GameRules) {
+    init(card: Card, showChop: Bool, showHistory: Bool, rules: GameRules, showAllRanks: Bool = false) {
         let knowledge = CardKnowledge(notes: card.notes)
         var rankHints = Set<Card.RankHintViewModel>()
         var suitHints = Set<Card.SuitHintViewModel>()
@@ -68,7 +68,7 @@ struct CardHints {
             let round = showHistory ? note.round : nil
             switch hint {
             case .rank(let rank):
-                guard !negative || !knowledge.hasExplicitRank else { continue }
+                guard showAllRanks || !negative || !knowledge.hasExplicitRank else { continue }
                 rankHints.insert(.init(rank: rank, touchedWhileChop: chop,
                                        isNegativeHint: negative, givenInRound: round))
             case .suit(let suit):
